@@ -97,17 +97,36 @@ export interface ExamSet {
   part4: StepOrderingQuestion[];
 }
 
+export interface FormulaTableData {
+  cornerTopRight?: string; // Ví dụ: '$\\alpha$'
+  cornerBottomLeft?: string; // Ví dụ: 'GTLG'
+  headers: string[]; // Các cột tiêu đề (ví dụ: ['$0^\\circ$', '$30^\\circ$', ...])
+  rows: {
+    rowHeader: string; // Tiêu đề hàng (ví dụ: '$\\sin\\alpha$')
+    cells: string[]; // Giá trị từng ô trong hàng
+  }[];
+}
+
 export interface FormulaHighlightBox {
   label: string; // Tiêu đề khung kiến thức / công thức cần nhớ
   formula: string; // Nội dung công thức / định lí chính xác 100% theo SGK (hỗ trợ LaTeX)
-  note?: string; // Chú ý / Nhận xét đi kèm trong SGK
+  table?: FormulaTableData; // Bảng dữ liệu chuẩn SGK (giữ nguyên cấu trúc bảng của sách)
+  note?: string; // Ghi chú bổ sung đi kèm trong khung (nếu có)
+}
+
+export interface TheoryNoteBox {
+  type: 'chu_y' | 'nhan_xet';
+  title?: string; // Tiêu đề tuỳ chọn (mặc định: "Chú ý quan trọng" hoặc "Nhận xét quan trọng")
+  content: string; // Nội dung chú ý / nhận xét trọng tâm chuẩn SGK (hỗ trợ LaTeX)
 }
 
 export interface TheorySection {
   id: string;
   title: string; // Đúng tên mục trong bài học SGK (ví dụ: "1. Mệnh đề, mệnh đề chứa biến")
   theoryPoints: string[]; // Các ý lý thuyết trọng tâm chính xác 100% theo bài học SGK
-  formulas: FormulaHighlightBox[]; // Các khung kiến thức / công thức cần nhớ trong mục
+  formulas: FormulaHighlightBox[]; // Các khung kiến thức / công thức đóng khung nổi bật trong mục
+  notes?: TheoryNoteBox[]; // Các khung Chú ý / Nhận xét quan trọng của mục theo SGK
+  tikzType?: string; // Mã định danh hình vẽ chuẩn SGK + TikZ
   tikzCode?: string; // Hình minh họa chuẩn TikZ (nếu có)
   tikzCaption?: string;
 }

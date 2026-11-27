@@ -40,6 +40,16 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
               '• Vectơ là một đoạn thẳng có hướng (đã chỉ rõ điểm đầu, điểm cuối).\n• Độ dài của vectơ $\\overrightarrow{AB}$ là khoảng cách giữa điểm đầu $A$ và điểm cuối $B$: $|\\overrightarrow{AB}| = AB$.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý về kí hiệu vectơ (SGK trang 47)',
+            content:
+              '• Hai điểm phân biệt $A, B$ xác định **hai vectơ khác nhau** là $\\overrightarrow{AB}$ và $\\overrightarrow{BA}$ (chúng có cùng độ dài $|\\overrightarrow{AB}| = |\\overrightarrow{BA}| = AB$ nhưng ngược hướng).\n• Vectơ $\\overrightarrow{AA}$ có điểm đầu và điểm cuối trùng nhau, gọi là vectơ-không $\\vec{0}$.',
+          },
+        ],
+        tikzType: 'theory_bai7_vector_def',
+        tikzCaption: 'Hình 4.2 (SGK Tập 1, trang 47): Khái niệm vectơ AB và độ dài |AB| = AB',
       },
       {
         id: 'bai-7-sec-2',
@@ -59,6 +69,16 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
               '$$\\vec{a} = \\vec{b} \\iff \\begin{cases} |\\vec{a}| = |\\vec{b}| \\\\ \\vec{a}, \\vec{b} \\text{ cùng hướng} \\end{cases}$$\n$$\\text{Ba điểm phân biệt } A, B, C \\text{ thẳng hàng} \\iff \\overrightarrow{AB}, \\overrightarrow{AC} \\text{ cùng phương.}$$',
           },
         ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét quan trọng (SGK trang 48–49)',
+            content:
+              '• Chỉ khi hai vectơ **cùng phương**, ta mới xét đến chúng cùng hướng hay ngược hướng.\n• Vectơ-không $\\vec{0}$ có độ dài bằng $0$, cùng phương và cùng hướng với **mọi vectơ** (mọi vectơ-không đều bằng nhau).\n• Với bốn điểm $A, B, C, D$ không thẳng hàng, tứ giác $ABCD$ là hình bình hành khi và chỉ khi $\\overrightarrow{AB} = \\overrightarrow{DC}$ (hoặc $\\overrightarrow{AD} = \\overrightarrow{BC}$).',
+          },
+        ],
+        tikzType: 'theory_bai7_collinear_equal',
+        tikzCaption: 'Minh hoạ hai vectơ cùng phương (cùng hướng, ngược hướng) và hai vectơ bằng nhau (Hình 4.5 – 4.7 SGK)',
       },
     ],
     quickFormulas: [
@@ -70,7 +90,7 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
       {
         name: 'Hai vectơ bằng nhau',
         expression: '\\vec{a} = \\vec{b} \\iff |\\vec{a}| = |\\vec{b}| \\text{ và } \\vec{a}, \\vec{b} \\text{ cùng hướng}',
-        description: 'Trong hình bình hành ABCD: Vec(AB) = Vec(DC) và Vec(AD) = Vec(BC).',
+        description: 'Trong hình bình hành $ABCD$: $\\overrightarrow{AB} = \\overrightarrow{DC}$ và $\\overrightarrow{AD} = \\overrightarrow{BC}$.',
       },
       {
         name: 'Điều kiện 3 điểm thẳng hàng',
@@ -115,6 +135,16 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
               '• Quy tắc ba điểm: Với ba điểm bất kì $A, B, C$, ta có:\n  $$\\overrightarrow{AB} + \\overrightarrow{BC} = \\overrightarrow{AC}$$\n• Quy tắc hình bình hành: Nếu $ABCD$ là một hình bình hành thì:\n  $$\\overrightarrow{AB} + \\overrightarrow{AD} = \\overrightarrow{AC}$$\n• Tính chất của phép cộng vectơ (với ba vectơ $\\vec{a}, \\vec{b}, \\vec{c}$ tuỳ ý):\n  – Tính chất giao hoán: $\\vec{a} + \\vec{b} = \\vec{b} + \\vec{a}$;\n  – Tính chất kết hợp: $(\\vec{a} + \\vec{b}) + \\vec{c} = \\vec{a} + (\\vec{b} + \\vec{c})$;\n  – Tính chất của vectơ-không: $\\vec{a} + \\vec{0} = \\vec{0} + \\vec{a} = \\vec{a}$.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý về độ dài tổng hai vectơ',
+            content:
+              '• Với mọi vectơ $\\vec{a}, \\vec{b}$ ta luôn có bất đẳng thức: $||\\vec{a}| - |\\vec{b}|| \\le |\\vec{a} + \\vec{b}| \\le |\\vec{a}| + |\\vec{b}|$.\n• Đặc biệt, $|\\vec{a} + \\vec{b}| = |\\vec{a}| + |\\vec{b}|$ khi $\\vec{a}, \\vec{b}$ cùng hướng; $|\\vec{a} + \\vec{b}| = ||\\vec{a}| - |\\vec{b}||$ khi $\\vec{a}, \\vec{b}$ ngược hướng (không được nhầm $|\\vec{a} + \\vec{b}|$ luôn bằng $|\\vec{a}| + |\\vec{b}|$).',
+          },
+        ],
+        tikzType: 'theory_bai8_vector_sum',
+        tikzCaption: 'Quy tắc ba điểm và Quy tắc hình bình hành cho phép cộng vectơ (Hình 4.12 – 4.14 SGK)',
       },
       {
         id: 'bai-8-sec-2',
@@ -130,6 +160,16 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
               '• Quy tắc hiệu: Với ba điểm $O, M, N$ tuỳ ý, ta có:\n  $$\\overrightarrow{MN} = \\overrightarrow{ON} - \\overrightarrow{OM} \\quad (\\text{hay } \\overrightarrow{OB} - \\overrightarrow{OA} = \\overrightarrow{AB})$$\n• Hệ thức trung điểm: $I$ là trung điểm của đoạn thẳng $AB \\iff \\overrightarrow{IA} + \\overrightarrow{IB} = \\vec{0}$.\n• Hệ thức trọng tâm: $G$ là trọng tâm của tam giác $ABC \\iff \\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} = \\vec{0}$.',
           },
         ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét nhớ nhanh Quy tắc hiệu (SGK trang 53)',
+            content:
+              '• Khi trừ hai vectơ **chung điểm đầu** $O$: $\\overrightarrow{OB} - \\overrightarrow{OA} = \\overrightarrow{AB}$ (đọc ngược từ điểm cuối của vectơ bị trừ sang điểm cuối của vectơ trừ).\n• Khi chèn điểm $O$ bất kì vào vectơ $\\overrightarrow{AB}$: theo phép cộng $\\overrightarrow{AB} = \\overrightarrow{AO} + \\overrightarrow{OB}$; theo phép trừ $\\overrightarrow{AB} = \\overrightarrow{OB} - \\overrightarrow{OA}$.',
+          },
+        ],
+        tikzType: 'theory_bai8_vector_diff',
+        tikzCaption: 'Vectơ đối và Quy tắc hiệu OB − OA = AB (Hình 4.16 – 4.17 SGK Tập 1, trang 53)',
       },
     ],
     quickFormulas: [
@@ -186,6 +226,16 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
               '• Vectơ $k\\vec{a}$ có độ dài $|k\\vec{a}| = |k|\\cdot|\\vec{a}|$, cùng hướng với $\\vec{a}$ nếu $k \\ge 0$, ngược hướng với $\\vec{a}$ nếu $\\vec{a} \\ne \\vec{0}$ và $k < 0$.\n• Điều kiện hai vectơ cùng phương: Hai vectơ $\\vec{a}$ và $\\vec{b}$ ($\\vec{b} \\ne \\vec{0}$) cùng phương khi và chỉ khi tồn tại số thực $k$ để $\\vec{a} = k\\vec{b}$.\n• Điều kiện 3 điểm thẳng hàng: Ba điểm phân biệt $A, B, C$ thẳng hàng $\\iff \\exists k \\ne 0$ sao cho $\\overrightarrow{AB} = k\\overrightarrow{AC}$.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý (SGK trang 55–56)',
+            content:
+              '• Tích của một vectơ với một số thực $k$ là **một vectơ** (không phải số thực), với $k\\vec{a} = \\vec{0} \\iff k = 0$ hoặc $\\vec{a} = \\vec{0}$.\n• Khi tính độ dài: $|k\\vec{a}| = |k|\\cdot|\\vec{a}|$, luôn có dấu giá trị tuyệt đối $|k|$ khi $k < 0$.',
+          },
+        ],
+        tikzType: 'theory_bai9_scalar_mult',
+        tikzCaption: 'Hình 4.21 (SGK Tập 1, trang 55): Tích k·a⃗ cùng hướng khi k > 0 và ngược hướng khi k < 0',
       },
       {
         id: 'bai-9-sec-2',
@@ -197,26 +247,36 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
           {
             label: 'Khung kiến thức: Tính chất phép nhân vectơ với một số & Hệ thức trung điểm, trọng tâm (SGK trang 57)',
             formula:
-              '• Với hai vectơ $\\vec{a}, \\vec{b}$ và hai số thực $k, t$, ta luôn có:\n  $k(t\\vec{a}) = (kt)\\vec{a}$;\\quad $(k + t)\\vec{a} = k\\vec{a} + t\\vec{a}$;\\quad $k(\\vec{a} \\pm \\vec{b}) = k\\vec{a} \\pm k\\vec{b}$;\\quad $1\\vec{a} = \\vec{a}$;\\quad $(-1)\\vec{a} = -\\vec{a}$.\n• Nếu $I$ là trung điểm của đoạn thẳng $AB$ thì với điểm $O$ tuỳ ý: $\\overrightarrow{OA} + \\overrightarrow{OB} = 2\\overrightarrow{OI}$.\n• Nếu $G$ là trọng tâm của tam giác $ABC$ thì với điểm $O$ tuỳ ý: $\\overrightarrow{OA} + \\overrightarrow{OB} + \\overrightarrow{OC} = 3\\overrightarrow{OG}$.\n• Phân tích vectơ: Cho hai vectơ không cùng phương $\\vec{a}, \\vec{b}$. Khi đó mọi vectơ $\\vec{u}$ đều biểu thị (phân tích) được một cách duy nhất theo $\\vec{a}, \\vec{b}$, nghĩa là có duy nhất cặp số $(x; y)$ sao cho $\\vec{u} = x\\vec{a} + y\\vec{b}$.',
+              '• Với hai vectơ $\\vec{a}, \\vec{b}$ và hai số thực $k, t$, ta luôn có:\n  $$k(t\\vec{a}) = (kt)\\vec{a};\\quad (k + t)\\vec{a} = k\\vec{a} + t\\vec{a};\\quad k(\\vec{a} \\pm \\vec{b}) = k\\vec{a} \\pm k\\vec{b};\\quad 1\\vec{a} = \\vec{a};\\quad (-1)\\vec{a} = -\\vec{a}$$\n• Nếu $I$ là trung điểm của đoạn thẳng $AB$ thì với điểm $O$ tuỳ ý: $\\overrightarrow{OA} + \\overrightarrow{OB} = 2\\overrightarrow{OI}$.\n• Nếu $G$ là trọng tâm của tam giác $ABC$ thì với điểm $O$ tuỳ ý: $\\overrightarrow{OA} + \\overrightarrow{OB} + \\overrightarrow{OC} = 3\\overrightarrow{OG}$.\n• Phân tích vectơ: Cho hai vectơ không cùng phương $\\vec{a}, \\vec{b}$. Khi đó mọi vectơ $\\vec{u}$ đều biểu thị (phân tích) được một cách duy nhất theo $\\vec{a}, \\vec{b}$, nghĩa là có duy nhất cặp số $(x; y)$ sao cho $\\vec{u} = x\\vec{a} + y\\vec{b}$.',
           },
         ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét ứng dụng chứng minh 3 điểm thẳng hàng',
+            content:
+              '• Để chứng minh ba điểm phân biệt $M, N, P$ thẳng hàng, ta thường phân tích hai vectơ $\\overrightarrow{MN}$ và $\\overrightarrow{MP}$ theo cùng một cặp vectơ gốc không cùng phương $\\vec{a}, \\vec{b}$ rồi chỉ ra $\\overrightarrow{MN} = k\\overrightarrow{MP}$.\n• Hệ thức trung tuyến: Với $AM$ là đường trung tuyến của $\\triangle ABC$, ta có $\\overrightarrow{AM} = \\dfrac{1}{2}(\\overrightarrow{AB} + \\overrightarrow{AC})$ và $\\overrightarrow{AG} = \\dfrac{2}{3}\\overrightarrow{AM} = \\dfrac{1}{3}(\\overrightarrow{AB} + \\overrightarrow{AC})$.',
+          },
+        ],
+        tikzType: 'theory_bai9_midpoint_centroid',
+        tikzCaption: 'Minh hoạ hệ thức vectơ của trung điểm I và trọng tâm G trong tam giác ABC (SGK trang 57)',
       },
     ],
     quickFormulas: [
       {
         name: 'Hệ thức trung điểm với điểm O bất kì',
         expression: 'I \\text{ là trung điểm } AB \\iff \\overrightarrow{OA} + \\overrightarrow{OB} = 2\\overrightarrow{OI}',
-        description: 'Đặc biệt khi O trùng A: Vec(AB) = 2 Vec(AI).',
+        description: 'Đặc biệt khi $O$ trùng $A$: $\\overrightarrow{AB} = 2\\overrightarrow{AI}$.',
       },
       {
         name: 'Hệ thức trọng tâm với điểm O bất kì',
         expression: 'G \\text{ là trọng tâm } \\triangle ABC \\iff \\overrightarrow{OA} + \\overrightarrow{OB} + \\overrightarrow{OC} = 3\\overrightarrow{OG}',
-        description: 'Với AM là trung tuyến: Vec(AG) = (2/3) Vec(AM), Vec(GA) = -2 Vec(GM).',
+        description: 'Với $AM$ là trung tuyến: $\\overrightarrow{AG} = \\dfrac{2}{3}\\overrightarrow{AM}$, $\\overrightarrow{GA} = -2\\overrightarrow{GM}$.',
       },
       {
         name: 'Điều kiện cùng phương & phân tích vectơ',
         expression: '\\vec{a} \\parallel \\vec{b}\\; (\\vec{b} \\ne \\vec{0}) \\iff \\exists k \\in \\mathbb{R}: \\vec{a} = k\\vec{b}',
-        description: 'Mọi vectơ u đều biểu thị duy nhất: u = x.a + y.b với a, b không cùng phương.',
+        description: 'Mọi vectơ $\\vec{u}$ đều biểu thị duy nhất: $\\vec{u} = x\\vec{a} + y\\vec{b}$ với $\\vec{a}, \\vec{b}$ không cùng phương.',
       },
     ],
   },
@@ -256,6 +316,16 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
               '$$\\vec{u} = x_0\\vec{i} + y_0\\vec{j} \\iff \\vec{u} = (x_0; y_0)$$\n$$\\vec{u}(x; y) = \\vec{v}(x\'; y\') \\iff \\begin{cases} x = x\' \\\\ y = y\' \\end{cases}$$',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý về toạ độ điểm và vectơ (SGK trang 61)',
+            content:
+              '• Toạ độ của điểm $M(x_0; y_0)$ chính là toạ độ của vectơ $\\overrightarrow{OM} = (x_0; y_0)$.\n• Điểm nằm trên trục $Ox$ có tung độ bằng $0$: $M(x; 0)$; điểm nằm trên trục $Oy$ có hoành độ bằng $0$: $N(0; y)$.',
+          },
+        ],
+        tikzType: 'theory_bai10_coord_plane',
+        tikzCaption: 'Mặt phẳng toạ độ Oxy với cặp vectơ đơn vị i⃗, j⃗ và toạ độ OM⃗ = (x₀; y₀) (Hình 4.30–4.31 SGK)',
       },
       {
         id: 'bai-10-sec-2',
@@ -267,14 +337,24 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
           {
             label: 'Khung kiến thức: Biểu thức toạ độ của các phép toán vectơ & Độ dài vectơ (SGK trang 61–63)',
             formula:
-              '• Cho hai vectơ $\\vec{u} = (x; y)$ và $\\vec{v} = (x\'; y\')$. Khi đó:\n  $$\\vec{u} + \\vec{v} = (x + x\';\\; y + y\');\\qquad \\vec{u} - \\vec{v} = (x - x\';\\; y - y\');\\qquad k\\vec{u} = (kx;\\; ky)\\; (k \\in \\mathbb{R})$$\n• Hai vectơ cùng phương: $\\vec{v}(x\'; y\')$ cùng phương với $\\vec{u}(x; y) \\ne \\vec{0} \\iff \\exists k \\in \\mathbb{R}: x\' = kx,\\; y\' = ky$ (hay $\\dfrac{x\'}{x} = \\dfrac{y\'}{y}$ nếu $xy \\ne 0$).\n• Độ dài của vectơ $\\vec{u} = (x; y)$: $|\\vec{u}| = \\sqrt{x^2 + y^2}$.\n• Với hai điểm $M(x; y)$ và $N(x\'; y\')$:\n  $$\\overrightarrow{MN} = (x\' - x;\\; y\' - y);\\qquad MN = |\\overrightarrow{MN}| = \\sqrt{(x\' - x)^2 + (y\' - y)^2}$$',
+              '• Cho hai vectơ $\\vec{u} = (x; y)$ và $\\vec{v} = (x\'; y\')$. Khi đó:\n  $$\\vec{u} + \\vec{v} = (x + x\';\\; y + y\');\\qquad \\vec{u} - \\vec{v} = (x - x\';\\; y - y\');\\qquad k\\vec{u} = (kx;\\; ky)\\; (k \\in \\mathbb{R})$$\n• Hai vectơ cùng phương: $\\vec{v}(x\'; y\')$ cùng phương với $\\vec{u}(x; y) \\ne \\vec{0} \\iff \\exists k \\in \\mathbb{R}: x\' = kx,\\; y\' = ky$ (hay $xy\' - x\'y = 0$).\n• Độ dài của vectơ $\\vec{u} = (x; y)$: $|\\vec{u}| = \\sqrt{x^2 + y^2}$.\n• Với hai điểm $M(x; y)$ và $N(x\'; y\')$:\n  $$\\overrightarrow{MN} = (x\' - x;\\; y\' - y);\\qquad MN = |\\overrightarrow{MN}| = \\sqrt{(x\' - x)^2 + (y\' - y)^2}$$',
           },
           {
-            label: 'Chú ý: Toạ độ trung điểm đoạn thẳng và Trọng tâm tam giác (SGK trang 64)',
+            label: 'Khung kiến thức: Toạ độ trung điểm đoạn thẳng & Trọng tâm tam giác (SGK trang 64)',
             formula:
               '• Trung điểm $M$ của đoạn thẳng $AB$ với $A(x_A; y_A), B(x_B; y_B)$ có toạ độ là:\n  $$M\\left(\\frac{x_A + x_B}{2};\\; \\frac{y_A + y_B}{2}\\right)$$\n• Trọng tâm $G$ của tam giác $ABC$ với $A(x_A; y_A), B(x_B; y_B), C(x_C; y_C)$ có toạ độ là:\n  $$G\\left(\\frac{x_A + x_B + x_C}{3};\\; \\frac{y_A + y_B + y_C}{3}\\right)$$',
           },
         ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét quan trọng về điều kiện cùng phương (SGK trang 62)',
+            content:
+              '• Dạng điều kiện $xy\' - x\'y = 0$ (tích chéo bằng nhau) dùng được cho **mọi toạ độ kể cả khi có toạ độ bằng $0$**, tránh lỗi chia cho $0$ như tỉ số $\\dfrac{x\'}{x} = \\dfrac{y\'}{y}$.\n• Để tìm đỉnh thứ tư $D$ của hình bình hành $ABCD$, ta giải đẳng thức vectơ $\\overrightarrow{AB} = \\overrightarrow{DC}$ (tức $x_D = x_A + x_C - x_B$ và $y_D = y_A + y_C - y_B$).',
+          },
+        ],
+        tikzType: 'theory_bai10_vector_mn',
+        tikzCaption: 'Biểu thức toạ độ vectơ MN⃗ = (x\' − x; y\' − y) và công thức khoảng cách MN trên Oxy',
       },
     ],
     quickFormulas: [
@@ -326,7 +406,23 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
           '• Nếu $(\\vec{u}, \\vec{v}) = 90^\\circ$ thì ta nói rằng $\\vec{u}$ và $\\vec{v}$ **vuông góc** với nhau, kí hiệu là $\\vec{u} \\perp \\vec{v}$ hoặc $\\vec{v} \\perp \\vec{u}$.',
           '• Hai vectơ cùng hướng thì $(\\vec{u}, \\vec{v}) = 0^\\circ$; hai vectơ ngược hướng thì $(\\vec{u}, \\vec{v}) = 180^\\circ$.',
         ],
-        formulas: [],
+        formulas: [
+          {
+            label: 'Khung kiến thức: Định nghĩa góc giữa hai vectơ & Các trường hợp đặc biệt (SGK trang 66)',
+            formula:
+              '• Với $\\vec{u} \\ne \\vec{0}, \\vec{v} \\ne \\vec{0}$, vẽ $\\overrightarrow{AB} = \\vec{u}$ và $\\overrightarrow{AC} = \\vec{v}$ thì $(\\vec{u}, \\vec{v}) = \\widehat{BAC}$ với $0^\\circ \\le (\\vec{u}, \\vec{v}) \\le 180^\\circ$.\n• $\\vec{u}, \\vec{v}$ cùng hướng $\\iff (\\vec{u}, \\vec{v}) = 0^\\circ$.\n• $\\vec{u}, \\vec{v}$ ngược hướng $\\iff (\\vec{u}, \\vec{v}) = 180^\\circ$.\n• $\\vec{u} \\perp \\vec{v} \\iff (\\vec{u}, \\vec{v}) = 90^\\circ$.',
+          },
+        ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý rất dễ nhầm khi xác định góc giữa hai vectơ',
+            content:
+              '• Để xác định đúng góc $(\\overrightarrow{AB}, \\overrightarrow{BC})$, phải đưa hai vectơ về **chung điểm đầu**: $(\\overrightarrow{AB}, \\overrightarrow{BC}) = 180^\\circ - \\widehat{ABC}$ (góc ngoài tại $B$), **không phải** góc trong $\\widehat{ABC}$!\n• Quy ước $(\\vec{u}, \\vec{0})$ có thể nhận giá trị tuỳ ý từ $0^\\circ$ đến $180^\\circ$ và $\\vec{0} \\perp \\vec{u}$ với mọi vectơ $\\vec{u}$.',
+          },
+        ],
+        tikzType: 'theory_bai11_vector_angle',
+        tikzCaption: 'Hình 4.39 (SGK Tập 1, trang 66): Góc giữa hai vectơ (u⃗, v⃗) và các trường hợp đặc biệt 0°, 90°, 180°',
       },
       {
         id: 'bai-11-sec-2',
@@ -340,9 +436,19 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
             label: 'Khung kiến thức: Định nghĩa tích vô hướng của hai vectơ (SGK trang 67)',
             formula:
               '$$\\vec{u}\\cdot\\vec{v} = |\\vec{u}|\\cdot|\\vec{v}|\\cdot\\cos(\\vec{u}, \\vec{v})$$',
-            note: 'Chú ý: $\\vec{u} \\perp \\vec{v} \\iff \\vec{u}\\cdot\\vec{v} = 0$. Bình phương vô hướng của một vectơ bằng bình phương độ dài của vectơ đó: $\\vec{u}^2 = \\vec{u}\\cdot\\vec{u} = |\\vec{u}|^2$.',
+            note: 'Bình phương vô hướng của một vectơ bằng bình phương độ dài của vectơ đó: $\\vec{u}^2 = \\vec{u}\\cdot\\vec{u} = |\\vec{u}|^2$.',
           },
         ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét về dấu của tích vô hướng (SGK trang 67)',
+            content:
+              'Với hai vectơ khác $\\vec{0}$:\n• $\\vec{u}\\cdot\\vec{v} > 0 \\iff (\\vec{u}, \\vec{v})$ là **góc nhọn** (hoặc $0^\\circ$);\n• $\\vec{u}\\cdot\\vec{v} = 0 \\iff \\vec{u} \\perp \\vec{v}$ (góc $90^\\circ$);\n• $\\vec{u}\\cdot\\vec{v} < 0 \\iff (\\vec{u}, \\vec{v})$ là **góc tù** (hoặc $180^\\circ$).',
+          },
+        ],
+        tikzType: 'theory_bai11_dot_work',
+        tikzCaption: 'Hình 4.41 (SGK Tập 1, trang 67): Công của lực F⃗ khi vật dịch chuyển theo MN⃗',
       },
       {
         id: 'bai-11-sec-3',
@@ -354,7 +460,15 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
           {
             label: 'Khung kiến thức: Biểu thức toạ độ & Tính chất của tích vô hướng (SGK trang 68–69)',
             formula:
-              '• Biểu thức toạ độ: Cho $\\vec{u} = (x; y)$ và $\\vec{v} = (x\'; y\')$:\n  $$\\vec{u}\\cdot\\vec{v} = xx\' + yy\'$$\n• Điều kiện vuông góc: $\\vec{u} \\perp \\vec{v} \\iff xx\' + yy\' = 0$.\n• Côsin góc giữa hai vectơ khác $\\vec{0}$:\n  $$\\cos(\\vec{u}, \\vec{v}) = \\frac{\\vec{u}\\cdot\\vec{v}}{|\\vec{u}|\\cdot|\\vec{v}|} = \\frac{xx\' + yy\'}{\\sqrt{x^2 + y^2}\\cdot\\sqrt{x\'^2 + y\'^2}}$$\n• Tính chất của tích vô hướng (với mọi $\\vec{u}, \\vec{v}, \\vec{w}$ và $k \\in \\mathbb{R}$):\n  – $\\vec{u}\\cdot\\vec{v} = \\vec{v}\\cdot\\vec{u}$ (giao hoán);\n  – $\\vec{u}\\cdot(\\vec{v} \\pm \\vec{w}) = \\vec{u}\\cdot\\vec{v} \\pm \\vec{u}\\cdot\\vec{w}$ (phân phối);\n  – $(k\\vec{u})\\cdot\\vec{v} = k(\\vec{u}\\cdot\\vec{v}) = \\vec{u}\\cdot(k\\vec{v})$;\n  – $(\\vec{u} \\pm \\vec{v})^2 = \\vec{u}^2 \\pm 2\\vec{u}\\cdot\\vec{v} + \\vec{v}^2$;\\quad $(\\vec{u} + \\vec{v})\\cdot(\\vec{u} - \\vec{v}) = \\vec{u}^2 - \\vec{v}^2$.',
+              '• Biểu thức toạ độ: Cho $\\vec{u} = (x; y)$ và $\\vec{v} = (x\'; y\')$:\n  $$\\vec{u}\\cdot\\vec{v} = xx\' + yy\'$$\n• Điều kiện vuông góc: $\\vec{u} \\perp \\vec{v} \\iff xx\' + yy\' = 0$.\n• Côsin góc giữa hai vectơ khác $\\vec{0}$:\n  $$\\cos(\\vec{u}, \\vec{v}) = \\frac{\\vec{u}\\cdot\\vec{v}}{|\\vec{u}|\\cdot|\\vec{v}|} = \\frac{xx\' + yy\'}{\\sqrt{x^2 + y^2}\\cdot\\sqrt{x\'^2 + y\'^2}}$$\n• Tính chất của tích vô hướng (với mọi $\\vec{u}, \\vec{v}, \\vec{w}$ và $k \\in \\mathbb{R}$):\n  – $\\vec{u}\\cdot\\vec{v} = \\vec{v}\\cdot\\vec{u}$ (giao hoán);\n  – $\\vec{u}\\cdot(\\vec{v} \\pm \\vec{w}) = \\vec{u}\\cdot\\vec{v} \\pm \\vec{u}\\cdot\\vec{w}$ (phân phối);\n  – $(k\\vec{u})\\cdot\\vec{v} = k(\\vec{u}\\cdot\\vec{v}) = \\vec{u}\\cdot(k\\vec{v})$;\n  – $(\\vec{u} \\pm \\vec{v})^2 = \\vec{u}^2 \\pm 2\\vec{u}\\cdot\\vec{v} + \\vec{v}^2$ và $(\\vec{u} + \\vec{v})\\cdot(\\vec{u} - \\vec{v}) = \\vec{u}^2 - \\vec{v}^2$.',
+          },
+        ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý so sánh với phép nhân số thực',
+            content:
+              '• Từ $\\vec{u}\\cdot\\vec{v} = 0$ **không suy ra được** $\\vec{u} = \\vec{0}$ hoặc $\\vec{v} = \\vec{0}$ (vì hai vectơ khác $\\vec{0}$ vuông góc với nhau cũng có tích vô hướng bằng $0$).\n• Trong công thức $\\cos(\\vec{u}, \\vec{v})$, tử số **không có dấu giá trị tuyệt đối** vì góc giữa hai vectơ có thể là góc tù (khác với góc giữa hai đường thẳng).',
           },
         ],
       },
@@ -410,7 +524,21 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
         theoryPoints: [
           'Trong nhiều trường hợp, ta không biết hoặc khó biết **số đúng** (kí hiệu là $\\bar{a}$) mà chỉ tìm được giá trị khác xấp xỉ nó. Giá trị này được gọi là **số gần đúng**, kí hiệu là $a$.',
         ],
-        formulas: [],
+        formulas: [
+          {
+            label: 'Khung kiến thức: Số đúng và Số gần đúng (SGK trang 74)',
+            formula:
+              '• Trong nhiều trường hợp, ta không biết hoặc khó biết **số đúng** (kí hiệu $\\bar{a}$) mà chỉ tìm được giá trị khác xấp xỉ nó.\n• Giá trị xấp xỉ này được gọi là **số gần đúng** (kí hiệu $a$).',
+          },
+        ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét (SGK trang 74)',
+            content:
+              'Kết quả của hầu hết các phép đo thực tế (chiều dài, khối lượng, nhiệt độ, dân số...) và giá trị thập phân hữu hạn của các số vô tỉ ($\\pi \\approx 3{,}14$; $\\sqrt{2} \\approx 1{,}414$) đều là **số gần đúng**.',
+          },
+        ],
       },
       {
         id: 'bai-12-sec-2',
@@ -425,9 +553,18 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
             label: 'Khung kiến thức: Sai số tuyệt đối, Độ chính xác & Sai số tương đối (SGK trang 75–76)',
             formula:
               '$$\\Delta_a = |a - \\bar{a}| \\le d \\iff \\bar{a} = a \\pm d \\iff \\bar{a} \\in [a - d;\\; a + d]$$\n$$\\delta_a = \\frac{\\Delta_a}{|a|} \\le \\frac{d}{|a|}$$',
-            note: 'Trong các phép đo, độ chính xác $d$ của số gần đúng bằng một nửa đơn vị của thước đo. Nếu $\\dfrac{d}{|a|}$ càng nhỏ thì chất lượng của phép đo hay tính toán càng cao.',
           },
         ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét quan trọng (SGK trang 75–76)',
+            content:
+              '• Trong các phép đo thực tế, độ chính xác $d$ của số gần đúng thường lấy bằng **một nửa đơn vị nhỏ nhất** của dụng cụ đo.\n• Để so sánh độ chính xác của hai phép đo có độ lớn khác nhau, ta phải dùng **sai số tương đối** $\\delta_a$ (thường viết dưới dạng phần trăm): $\\dfrac{d}{|a|}$ càng nhỏ thì chất lượng phép đo càng cao.',
+          },
+        ],
+        tikzType: 'theory_bai12_approx_interval',
+        tikzCaption: 'Biểu diễn số đúng ā nằm trong đoạn [a − d; a + d] trên trục số (SGK Tập 1, trang 75)',
       },
       {
         id: 'bai-12-sec-3',
@@ -439,9 +576,17 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
         ],
         formulas: [
           {
-            label: 'Quy tắc làm tròn số & Quy tròn theo độ chính xác d (SGK trang 76–77)',
+            label: 'Khung kiến thức: Quy tắc làm tròn số & Quy tròn theo độ chính xác d (SGK trang 76–77)',
             formula:
-              '• Đối với chữ số hàng làm tròn: giữ nguyên nếu chữ số ngay bên phải nó nhỏ hơn $5$; tăng $1$ đơn vị nếu chữ số ngay bên phải nó lớn hơn hoặc bằng $5$.\n• Đối với chữ số sau hàng làm tròn: bỏ đi nếu ở phần thập phân; thay bởi các chữ số $0$ nếu ở phần số nguyên.\n• Quy tròn $a$ theo độ chính xác $d$: làm tròn $a$ đến hàng thấp nhất mà $d < 1$ đơn vị của hàng đó (ví dụ: $d = 200 < 1000 \\Rightarrow$ quy tròn đến hàng nghìn; $d = 0{,}01 < 0{,}1 \\Rightarrow$ quy tròn đến hàng phần chục).',
+              '• Đối với chữ số hàng làm tròn: giữ nguyên nếu chữ số ngay bên phải nó nhỏ hơn $5$; tăng $1$ đơn vị nếu chữ số ngay bên phải nó lớn hơn hoặc bằng $5$.\n• Đối với chữ số sau hàng làm tròn: bỏ đi nếu ở phần thập phân; thay bởi các chữ số $0$ nếu ở phần số nguyên.\n• Quy tròn $a$ theo độ chính xác $d$: làm tròn $a$ đến **hàng lớn hơn một bậc** so với hàng lớn nhất khác $0$ của $d$ (tức hàng thấp nhất mà $d < 1$ đơn vị của hàng đó).',
+          },
+        ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý xác định đúng hàng quy tròn theo độ chính xác d',
+            content:
+              '• Ví dụ $d = 200$ (hàng trăm) $\\Rightarrow$ quy tròn $a$ đến **hàng nghìn** (vì $200 < 1000$).\n• Ví dụ $d = 0{,}01$ (hàng phần trăm) $\\Rightarrow$ quy tròn $a$ đến **hàng phần chục** (vì $0{,}01 < 0{,}1$).\n• Khi quy tròn một số nguyên đến hàng trăm, hàng nghìn... **không được bỏ** các chữ số $0$ ở cuối phần nguyên.',
           },
         ],
       },
@@ -502,6 +647,14 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
               '• Số trung bình cộng của mẫu số liệu $x_1, x_2, \\dots, x_n$:\n  $$\\bar{x} = \\frac{x_1 + x_2 + \\dots + x_n}{n}$$\n• Nếu mẫu số liệu cho dưới dạng bảng tần số (giá trị $x_k$ có tần số $m_k$, với $n = m_1 + m_2 + \\dots + m_k$):\n  $$\\bar{x} = \\frac{m_1x_1 + m_2x_2 + \\dots + m_kx_k}{n}$$\n• Cách tìm trung vị $M_e$: Sắp xếp các giá trị trong mẫu số liệu theo thứ tự không giảm:\n  – Nếu cỡ mẫu $n$ là số lẻ ($n = 2k - 1$) thì giá trị chính giữa $x_k$ là trung vị: $M_e = x_k$.\n  – Nếu cỡ mẫu $n$ là số chẵn ($n = 2k$) thì trung vị là trung bình cộng của hai giá trị chính giữa: $M_e = \\dfrac{x_k + x_{k+1}}{2}$.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý quan trọng khi tìm trung vị & chọn số đại diện (SGK trang 79)',
+            content:
+              '• **Bắt buộc** phải sắp xếp mẫu số liệu theo thứ tự không giảm (từ bé đến lớn) trước khi tìm trung vị $M_e$.\n• Khi mẫu số liệu có **giá trị bất thường** (quá lớn hoặc quá nhỏ so với phần còn lại), ta nên dùng **trung vị $M_e$** thay vì số trung bình $\\bar{x}$ để đại diện cho mẫu.',
+          },
+        ],
       },
       {
         id: 'bai-13-sec-2',
@@ -517,16 +670,39 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
               'Để tìm các tứ phân vị của mẫu số liệu có $n$ giá trị, ta làm như sau:\n• Sắp xếp mẫu số liệu theo thứ tự không giảm.\n• Tìm trung vị của mẫu. Giá trị này là $Q_2$.\n• Tìm trung vị của nửa số liệu bên trái $Q_2$ (không bao gồm $Q_2$ nếu $n$ lẻ). Giá trị này là $Q_1$.\n• Tìm trung vị của nửa số liệu bên phải $Q_2$ (không bao gồm $Q_2$ nếu $n$ lẻ). Giá trị này là $Q_3$.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý phân chia hai nửa khi n lẻ và n chẵn (SGK trang 80)',
+            content:
+              '• Nếu $n$ lẻ ($n = 2k + 1$): bỏ giá trị chính giữa $Q_2$, mỗi nửa bên trái và bên phải đều có đúng $k$ giá trị.\n• Nếu $n$ chẵn ($n = 2k$): chia mẫu thành nửa trái gồm $k$ giá trị đầu và nửa phải gồm $k$ giá trị cuối, rồi tìm trung vị của mỗi nửa để được $Q_1$ và $Q_3$.',
+          },
+        ],
+        tikzType: 'theory_bai13_quartiles_bar',
+        tikzCaption: 'Sơ đồ tứ phân vị Q₁, Q₂ (= Mₑ), Q₃ chia mẫu số liệu thành 4 phần 25% bằng nhau (SGK trang 80)',
       },
       {
         id: 'bai-13-sec-3',
         title: '3. Mốt',
         theoryPoints: [
           '**Mốt** của mẫu số liệu là giá trị xuất hiện với **tần số lớn nhất**.',
-          '**Ý nghĩa:** Có thể dùng mốt để đo xu thế trung tâm của mẫu số liệu khi mẫu số liệu có nhiều giá trị trùng nhau (hoặc mẫu dữ liệu định tính).',
-          '**Nhận xét:** Mốt có thể không là duy nhất (mẫu có hai hay nhiều mốt). Khi các giá trị trong mẫu số liệu xuất hiện với tần số như nhau thì mẫu số liệu không có mốt.',
+          '**Ý nghĩa:** Có thể dùng mốt để đo xu thế trung tâm của mẫu số liệu khi mẫu số liệu có nhiều giá trị trùng nhau (hoặc mẫu dữ liệu định tính như cỡ giày, cỡ áo, màu sắc yêu thích...).',
         ],
-        formulas: [],
+        formulas: [
+          {
+            label: 'Khung kiến thức: Định nghĩa Mốt của mẫu số liệu (SGK trang 81)',
+            formula:
+              '• **Mốt** (kí hiệu $M_o$) của mẫu số liệu là giá trị xuất hiện với **tần số lớn nhất** trong mẫu số liệu đó.\n• Mốt đặc biệt thích hợp cho mẫu số liệu có nhiều giá trị lặp lại hoặc dữ liệu không phải là số (dữ liệu định tính).',
+          },
+        ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét quan trọng về Mốt (SGK trang 81)',
+            content:
+              '• Mốt có thể **không duy nhất**: một mẫu số liệu có thể có $2$ hoặc nhiều mốt (khi nhiều giá trị cùng đạt tần số lớn nhất).\n• Khi tất cả các giá trị trong mẫu số liệu xuất hiện với **tần số như nhau** thì mẫu số liệu **không có mốt**.\n• Lưu ý không nhầm Mốt (giá trị $x_i$) với tần số lớn nhất ($m_i$) của nó!',
+          },
+        ],
       },
     ],
     quickFormulas: [
@@ -585,6 +761,14 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
               '$$R = x_{\\max} - x_{\\min}$$\n$$\\Delta_Q = Q_3 - Q_1$$',
           },
         ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét so sánh R và ΔQ (SGK trang 84–85)',
+            content:
+              '• Khoảng biến thiên $R$ chỉ dùng $2$ giá trị đầu mút nên **rất dễ bị ảnh hưởng** bởi giá trị bất thường.\n• Khoảng tứ phân vị $\\Delta_Q$ đo độ phân tán của $50\\%$ số liệu chính giữa nên **không bị ảnh hưởng** bởi các giá trị bất thường ở hai đầu.',
+          },
+        ],
       },
       {
         id: 'bai-14-sec-2',
@@ -598,7 +782,14 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
             label: 'Khung kiến thức: Phương sai s² và Độ lệch chuẩn s (SGK trang 86)',
             formula:
               '$$s^2 = \\frac{(x_1 - \\bar{x})^2 + (x_2 - \\bar{x})^2 + \\dots + (x_n - \\bar{x})^2}{n} = \\frac{1}{n}\\sum_{i=1}^{n} x_i^2 - \\bar{x}^2$$\n$$s = \\sqrt{s^2}$$',
-            note: 'Chú ý: Người ta còn sử dụng đại lượng phương sai mẫu hiệu chỉnh $\\hat{s}^2 = \\dfrac{(x_1 - \\bar{x})^2 + (x_2 - \\bar{x})^2 + \\dots + (x_n - \\bar{x})^2}{n - 1}$. Khi cộng thêm cùng một hằng số $c$ vào mọi giá trị của mẫu thì $R, \\Delta_Q, s^2, s$ không đổi; khi nhân mọi giá trị của mẫu với hằng số $k > 0$ thì $R, \\Delta_Q, s$ gấp lên $k$ lần còn $s^2$ gấp lên $k^2$ lần.',
+          },
+        ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý về phương sai hiệu chỉnh & phép biến đổi mẫu (SGK trang 86)',
+            content:
+              '• Trong thống kê còn dùng phương sai mẫu hiệu chỉnh: $\\hat{s}^2 = \\dfrac{1}{n - 1}\\sum_{i=1}^{n}(x_i - \\bar{x})^2$ (cẩn thận phân biệt kí hiệu $\\sigma_x$ và $s_x$ trên máy tính cầm tay: theo SGK lớp 10 ta dùng $\\sigma_x^2$ và $\\sigma_x$ chia cho $n$).\n• Nếu cộng thêm cùng một số $c$ vào mọi giá trị của mẫu thì $R, \\Delta_Q, s^2, s$ **không đổi**.\n• Nếu nhân mọi giá trị của mẫu với số $k > 0$ thì $R, \\Delta_Q, s$ gấp $k$ lần còn $s^2$ gấp $k^2$ lần.',
           },
         ],
       },
@@ -615,6 +806,16 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
               'Các giá trị $x$ trong mẫu số liệu lớn hơn $Q_3 + 1{,}5\\cdot\\Delta_Q$ hoặc bé hơn $Q_1 - 1{,}5\\cdot\\Delta_Q$ được xem là **giá trị bất thường**:\n$$x > Q_3 + 1{,}5\\Delta_Q \\quad \\text{hoặc} \\quad x < Q_1 - 1{,}5\\Delta_Q$$',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý đọc và kiểm tra giá trị ngoại lai',
+            content:
+              '• Hai ngưỡng kiểm tra là **ngưỡng dưới** $Q_1 - 1{,}5\\Delta_Q$ và **ngưỡng trên** $Q_3 + 1{,}5\\Delta_Q$.\n• Mọi giá trị nằm **ngoài** đoạn $[Q_1 - 1{,}5\\Delta_Q;\\; Q_3 + 1{,}5\\Delta_Q]$ đều là giá trị bất thường; các giá trị bằng đúng biên thì không phải giá trị bất thường.',
+          },
+        ],
+        tikzType: 'theory_bai14_boxplot_outliers',
+        tikzCaption: 'Biểu đồ hộp và hai ngưỡng phát hiện giá trị bất thường Q₁ − 1,5ΔQ và Q₃ + 1,5ΔQ (SGK trang 87)',
       },
     ],
     quickFormulas: [

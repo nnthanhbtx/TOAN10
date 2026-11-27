@@ -1,10 +1,4 @@
 import { LessonTheoryData } from '../../types/exam';
-import {
-  tikzLineAndNormal,
-  tikzParabola,
-  tikzPointToLineDistance,
-  tikzQuadraticSignRoots,
-} from '../lessons/lessonExamBuilder';
 
 export const THEORY_TAP_2_A: LessonTheoryData[] = [
   // =========================================================================
@@ -48,6 +42,14 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
               '• Khi cho hàm số bằng công thức $y = f(x)$ mà không chỉ rõ tập xác định của nó thì ta quy ước **tập xác định của hàm số** là tập hợp tất cả các số thực $x$ sao cho biểu thức $f(x)$ có nghĩa:\n  – Biểu thức phân thức $\\dfrac{A(x)}{B(x)}$ có nghĩa khi $B(x) \\ne 0$;\n  – Biểu thức căn bậc hai $\\sqrt{A(x)}$ có nghĩa khi $A(x) \\ge 0$;\n  – Biểu thức $\\dfrac{1}{\\sqrt{A(x)}}$ có nghĩa khi $A(x) > 0$.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý nhận diện hàm số (SGK trang 5–6)',
+            content:
+              '• Điều kiện cốt lõi của hàm số: mỗi giá trị $x \\in D$ chỉ tương ứng với **duy nhất một** giá trị $y$. Nếu tồn tại một $x$ ứng với $2$ giá trị $y$ khác nhau (ví dụ $y^2 = x$ với $x > 0$) thì đó **không phải** là hàm số.\n• Một hàm số có thể được cho bởi **nhiều công thức** trên các tập con rời nhau của tập xác định $D$.',
+          },
+        ],
       },
       {
         id: 'bai-15-sec-2',
@@ -63,6 +65,16 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
               '$$\\text{Đồ thị } (G) = \\{M(x; f(x)) \\mid x \\in D\\}$$',
           },
         ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét đọc Tập xác định và Tập giá trị từ đồ thị',
+            content:
+              '• Hình chiếu của đồ thị hàm số lên **trục hoành $Ox$** cho ta **tập xác định $D$**; hình chiếu của đồ thị lên **trục tung $Oy$** cho ta **tập giá trị $T$**.\n• Mọi đường thẳng song song (hoặc trùng) với trục $Oy$ cắt đồ thị của một hàm số tại **tối đa một điểm**.',
+          },
+        ],
+        tikzType: 'theory_bai15_graph_h62',
+        tikzCaption: 'Hình 6.2 (SGK Tập 2, trang 7): Đồ thị hàm số y = ½x² với các điểm (−2; 2), (0; 0), (2; 2)',
       },
       {
         id: 'bai-15-sec-3',
@@ -79,6 +91,16 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
               '• Hàm số $y = f(x)$ được gọi là **đồng biến** (tăng) trên khoảng $(a; b)$, nếu:\n  $$\\forall x_1, x_2 \\in (a; b),\\; x_1 < x_2 \\Rightarrow f(x_1) < f(x_2)$$\n• Hàm số $y = f(x)$ được gọi là **nghịch biến** (giảm) trên khoảng $(a; b)$, nếu:\n  $$\\forall x_1, x_2 \\in (a; b),\\; x_1 < x_2 \\Rightarrow f(x_1) > f(x_2)$$',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý khi kết luận các khoảng đồng biến, nghịch biến',
+            content:
+              '• Các khoảng đồng biến, nghịch biến phải được đọc theo **biến $x$** (trên trục hoành), không đọc theo giá trị $y$.\n• Nếu hàm số đồng biến trên hai khoảng rời nhau $(a; b)$ và $(c; d)$, **không được viết dấu hợp $\\cup$** mà phải kết luận "đồng biến trên mỗi khoảng $(a; b)$ và $(c; d)$".',
+          },
+        ],
+        tikzType: 'theory_bai15_monotonic_h66',
+        tikzCaption: 'Hình 6.6 (SGK Tập 2, trang 8): Đồ thị hàm số nghịch biến ("đi xuống") và đồng biến ("đi lên")',
       },
     ],
     quickFormulas: [
@@ -141,6 +163,14 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
               '$$y = ax^2 + bx + c \\quad (a, b, c \\in \\mathbb{R},\\; a \\ne 0,\\; D = \\mathbb{R})$$',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý nhận diện hàm số bậc hai',
+            content:
+              'Điều kiện bắt buộc là hệ số của $x^2$ phải khác $0$ ($a \\ne 0$). Nếu $a = 0$ thì hàm số suy biến thành hàm số bậc nhất (hoặc hàm hằng), không còn là hàm số bậc hai.',
+          },
+        ],
       },
       {
         id: 'bai-16-sec-2',
@@ -157,14 +187,21 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
               '• Đồ thị hàm số $y = ax^2 + bx + c$ ($a \\ne 0$) là một đường parabol có:\n  – **Đỉnh** là điểm $I\\left(-\\dfrac{b}{2a};\\; -\\dfrac{\\Delta}{4a}\\right)$ với $\\Delta = b^2 - 4ac$;\n  – **Trục đối xứng** là đường thẳng $x = -\\dfrac{b}{2a}$;\n  – Parabol quay bề lõm lên trên nếu $a > 0$, xuống dưới nếu $a < 0$.\n• Để vẽ đường parabol $y = ax^2 + bx + c$, ta tiến hành các bước:\n  1. Xác định toạ độ đỉnh $I\\left(-\\dfrac{b}{2a}; -\\dfrac{\\Delta}{4a}\\right)$;\n  2. Xác định trục đối xứng $x = -\\dfrac{b}{2a}$;\n  3. Xác định toạ độ các giao điểm của parabol với trục tung $(0; c)$, trục hoành (nếu có) và một vài điểm đặc biệt trên parabol;\n  4. Vẽ parabol.',
           },
           {
-            label: 'Bảng tính chất biến thiên và Cực trị của hàm số bậc hai y = ax² + bx + c (SGK trang 15)',
+            label: 'Khung kiến thức: Tính chất biến thiên & Cực trị của hàm số bậc hai (SGK trang 15)',
             formula:
               '• **Với $a > 0$:**\n  – Hàm số **nghịch biến** trên khoảng $\\left(-\\infty; -\\dfrac{b}{2a}\\right)$ và **đồng biến** trên khoảng $\\left(-\\dfrac{b}{2a}; +\\infty\\right)$;\n  – $-\\dfrac{\\Delta}{4a}$ là **giá trị nhỏ nhất** của hàm số (đạt tại $x = -\\dfrac{b}{2a}$); tập giá trị $T = \\left[-\\dfrac{\\Delta}{4a}; +\\infty\\right)$.\n• **Với $a < 0$:**\n  – Hàm số **đồng biến** trên khoảng $\\left(-\\infty; -\\dfrac{b}{2a}\\right)$ và **nghịch biến** trên khoảng $\\left(-\\dfrac{b}{2a}; +\\infty\\right)$;\n  – $-\\dfrac{\\Delta}{4a}$ là **giá trị lớn nhất** của hàm số (đạt tại $x = -\\dfrac{b}{2a}$); tập giá trị $T = \\left(-\\infty; -\\dfrac{\\Delta}{4a}\\right]$.',
-            note: 'Gợi ý (SGK trang 16): Phương trình parabol có đỉnh $I(h; k)$ có thể viết dưới dạng $y = a(x - h)^2 + k$ ($a \\ne 0$).',
           },
         ],
-        tikzCode: tikzParabola(1, -2, -1, 'y=x^2-2x-1'),
-        tikzCaption: 'Đồ thị parabol y = ax² + bx + c với đỉnh I(−b/(2a); −Δ/(4a)) và trục đối xứng x = −b/(2a)',
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét lập nhanh phương trình Parabol & tìm GTLN/GTNN (SGK trang 16)',
+            content:
+              '• Parabol có đỉnh $I(h; k)$ luôn viết được dạng $y = a(x - h)^2 + k$ ($a \\ne 0$).\n• Parabol cắt trục hoành tại hai điểm $(x_1; 0)$ và $(x_2; 0)$ có dạng $y = a(x - x_1)(x - x_2)$.\n• Khi tìm GTLN, GTNN của hàm số bậc hai trên đoạn $[m; n]$, cần kiểm tra hoành độ đỉnh $x_I = -\\dfrac{b}{2a}$ có thuộc $[m; n]$ hay không trước khi so sánh với $f(m), f(n)$.',
+          },
+        ],
+        tikzType: 'theory_bai16_parabola_h611',
+        tikzCaption: 'Hình 6.11 (SGK Tập 2, trang 14): Đồ thị parabol y = ax² + bx + c cho cả hai trường hợp a > 0 và a < 0',
       },
     ],
     quickFormulas: [
@@ -221,11 +258,18 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
             label: 'Khung kiến thức: Định lí về dấu của tam thức bậc hai f(x) = ax² + bx + c (a ≠ 0) (SGK trang 21)',
             formula:
               '• **Nếu $\\Delta < 0$** thì $f(x)$ **cùng dấu với hệ số $a$** với mọi $x \\in \\mathbb{R}$.\n• **Nếu $\\Delta = 0$** thì $f(x)$ **cùng dấu với hệ số $a$** với mọi $x \\ne -\\dfrac{b}{2a}$ và $f\\left(-\\dfrac{b}{2a}\\right) = 0$.\n• **Nếu $\\Delta > 0$** thì tam thức $f(x)$ có hai nghiệm phân biệt $x_1$ và $x_2$ ($x_1 < x_2$). Khi đó:\n  – $f(x)$ **cùng dấu với hệ số $a$** với mọi $x \\in (-\\infty; x_1) \\cup (x_2; +\\infty)$;\n  – $f(x)$ **trái dấu với hệ số $a$** với mọi $x \\in (x_1; x_2)$ *(Quy tắc: "Trong trái, ngoài cùng")*.',
-            note: 'Chú ý: Trong định lí về dấu của tam thức bậc hai có thể thay $\\Delta$ bởi $\\Delta\' = b\'^2 - ac$.',
           },
         ],
-        tikzCode: tikzQuadraticSignRoots(1, -2, 1),
-        tikzCaption: 'Minh hoạ quy tắc xét dấu tam thức bậc hai khi Δ > 0: "Trong trái, ngoài cùng"',
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý (SGK trang 21)',
+            content:
+              '• Trong định lí về dấu của tam thức bậc hai, có thể thay biệt thức $\\Delta = b^2 - 4ac$ bằng biệt thức thu gọn $\\Delta\' = b\'^2 - ac$ (với $b = 2b\'$).\n• Ý nghĩa hình học: $f(x) > 0$ ứng với phần đồ thị parabol nằm **phía trên** trục $Ox$; $f(x) < 0$ ứng với phần đồ thị nằm **phía dưới** trục $Ox$.',
+          },
+        ],
+        tikzType: 'theory_bai17_quadratic_sign_hd4',
+        tikzCaption: 'Bảng đồ thị HĐ4 (SGK Tập 2, trang 20–21): Ba trường hợp Δ < 0, Δ = 0, Δ > 0 của dấu tam thức bậc hai',
       },
       {
         id: 'bai-17-sec-2',
@@ -237,9 +281,17 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
         ],
         formulas: [
           {
-            label: 'Điều kiện để tam thức bậc hai f(x) = ax² + bx + c (a ≠ 0) luôn giữ một dấu trên ℝ',
+            label: 'Khung kiến thức: Điều kiện để f(x) = ax² + bx + c (a ≠ 0) không đổi dấu trên ℝ',
             formula:
               '$$f(x) > 0,\\; \\forall x \\in \\mathbb{R} \\iff \\begin{cases} a > 0 \\\\ \\Delta < 0 \\end{cases};\\qquad f(x) \\ge 0,\\; \\forall x \\in \\mathbb{R} \\iff \\begin{cases} a > 0 \\\\ \\Delta \\le 0 \\end{cases}$$\n$$f(x) < 0,\\; \\forall x \\in \\mathbb{R} \\iff \\begin{cases} a < 0 \\\\ \\Delta < 0 \\end{cases};\\qquad f(x) \\le 0,\\; \\forall x \\in \\mathbb{R} \\iff \\begin{cases} a < 0 \\\\ \\Delta \\le 0 \\end{cases}$$',
+          },
+        ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý đặc biệt với bài toán chứa tham số m',
+            content:
+              'Khi hệ số $a$ của $x^2$ chứa tham số $m$ (ví dụ $f(x) = (m - 1)x^2 + 2mx + 3 > 0,\\; \\forall x \\in \\mathbb{R}$), **bắt buộc phải xét riêng trường hợp $a = 0$** (thay trực tiếp $m$ vào để kiểm tra) trước khi xét trường hợp $a \\ne 0$ áp dụng định lí dấu tam thức bậc hai.',
           },
         ],
       },
@@ -295,6 +347,14 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
             note: 'Cách biến đổi tương đương: $\\sqrt{A} = \\sqrt{B} \\iff \\begin{cases} A \\ge 0 \\text{ (hoặc } B \\ge 0\\text{)} \\\\ A = B \\end{cases}$.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý tránh nghiệm ngoại lai (SGK trang 25)',
+            content:
+              '• Phép bình phương hai vế chỉ cho **phương trình hệ quả**, do đó **không được quên bước thử lại nghiệm** (hoặc kiểm tra biểu thức trong căn $\\ge 0$).\n• Nếu dùng biến đổi tương đương, chỉ cần đặt điều kiện cho **một trong hai vế** ($A \\ge 0$ hoặc $B \\ge 0$, chọn biểu thức đơn giản hơn) vì khi $A = B$ thì vế còn lại tự động không âm.',
+          },
+        ],
       },
       {
         id: 'bai-18-sec-2',
@@ -308,6 +368,14 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
             formula:
               'Để giải phương trình $\\sqrt{ax^2 + bx + c} = dx + e$, ta thực hiện như sau:\n• **Bước 1:** Bình phương hai vế để được phương trình $ax^2 + bx + c = (dx + e)^2$ và giải phương trình nhận được;\n• **Bước 2:** Thử lại các giá trị $x$ tìm được ở trên có thoả mãn phương trình đã cho hay không và kết luận nghiệm.',
             note: 'Cách biến đổi tương đương: $\\sqrt{A} = B \\iff \\begin{cases} B \\ge 0 \\\\ A = B^2 \\end{cases}$.',
+          },
+        ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý quan trọng khi giải √A = B (SGK trang 26)',
+            content:
+              '• Khi biến đổi tương đương $\\sqrt{A} = B \\iff \\begin{cases} B \\ge 0 \\\\ A = B^2 \\end{cases}$, ta **không cần** đặt thêm điều kiện $A \\ge 0$ vì $A = B^2$ đã tự động không âm.\n• Mọi giá trị $x$ làm cho vế phải $dx + e < 0$ phải **loại ngay lập tức**.',
           },
         ],
       },
@@ -366,8 +434,16 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
             note: 'Phương trình đoạn chắn (Bài 7.5 SGK trang 34): Đường thẳng đi qua $A(a; 0)$ và $B(0; b)$ ($ab \\ne 0$) có phương trình $\\dfrac{x}{a} + \\dfrac{y}{b} = 1$.',
           },
         ],
-        tikzCode: tikzLineAndNormal(2, 1, '\\Delta'),
-        tikzCaption: 'Đường thẳng Δ đi qua A(x₀; y₀) có vectơ pháp tuyến n vuông góc với Δ và vectơ chỉ phương u song song với Δ',
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét các trường hợp đặc biệt của đường thẳng (SGK trang 31–32)',
+            content:
+              '• Mỗi đường thẳng có **vô số** vectơ pháp tuyến, tất cả đều cùng phương với nhau ($k\\vec{n}$ với $k \\ne 0$).\n• Nếu $a = 0, b \\ne 0$: đường thẳng $y = -\\dfrac{c}{b}$ song song (hoặc trùng) trục $Ox$.\n• Nếu $b = 0, a \\ne 0$: đường thẳng $x = -\\dfrac{c}{a}$ song song (hoặc trùng) trục $Oy$ (không phải là đồ thị của hàm số bậc nhất).',
+          },
+        ],
+        tikzType: 'theory_bai19_line_normal_h71',
+        tikzCaption: 'Hình 7.1b (SGK Tập 2, trang 31): Đường thẳng Δ và vectơ pháp tuyến n⃗ có giá vuông góc với Δ',
       },
       {
         id: 'bai-19-sec-2',
@@ -383,6 +459,16 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
               'Cho đường thẳng $\\Delta$ đi qua điểm $A(x_0; y_0)$ và có vectơ chỉ phương $\\vec{u}(a; b)$. Khi đó điểm $M(x; y)$ thuộc đường thẳng $\\Delta$ khi và chỉ khi tồn tại số thực $t$ sao cho $\\overrightarrow{AM} = t\\vec{u}$, hay:\n$$\\begin{cases} x = x_0 + at \\\\ y = y_0 + bt \\end{cases} \\quad (t \\in \\mathbb{R} \\text{ là tham số})$$',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý chuyển đổi giữa PTTQ và PTTS (SGK trang 33)',
+            content:
+              '• Từ đường thẳng đi qua hai điểm phân biệt $A, B$: chọn $\\overrightarrow{AB}$ làm **vectơ chỉ phương**, rồi đổi vị trí và đổi $1$ dấu để được **vectơ pháp tuyến**.\n• Khi $M(x; y)$ thuộc $\\Delta$ có phương trình tham số $\\begin{cases} x = x_0 + at \\\\ y = y_0 + bt \\end{cases}$, ta có thể tham số hoá ngay toạ độ $M(x_0 + at;\\; y_0 + bt)$ theo một ẩn $t$ duy nhất.',
+          },
+        ],
+        tikzType: 'theory_bai19_line_dir_h72',
+        tikzCaption: 'Hình 7.2b (SGK Tập 2, trang 32): Đường thẳng Δ và vectơ chỉ phương u⃗ có giá song song hoặc trùng với Δ',
       },
     ],
     quickFormulas: [
@@ -441,6 +527,16 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
               'Xét hệ phương trình $(*): \\begin{cases} a_1x + b_1y + c_1 = 0 \\\\ a_2x + b_2y + c_2 = 0 \\end{cases}$\n• $\\Delta_1$ **cắt** $\\Delta_2$ tại $M(x_0; y_0)$ khi và chỉ khi hệ $(*)$ có **nghiệm duy nhất** $(x_0; y_0)$.\n• $\\Delta_1$ **song song** với $\\Delta_2$ khi và chỉ khi hệ $(*)$ **vô nghiệm**.\n• $\\Delta_1$ **trùng** $\\Delta_2$ khi và chỉ khi hệ $(*)$ có **vô số nghiệm**.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý xét nhanh bằng tỉ số hệ số (khi a₂, b₂, c₂ ≠ 0)',
+            content:
+              '• $\\Delta_1$ cắt $\\Delta_2 \\iff \\dfrac{a_1}{a_2} \\ne \\dfrac{b_1}{b_2}$ (tổng quát với mọi hệ số: $a_1b_2 - a_2b_1 \\ne 0$).\n• $\\Delta_1 \\parallel \\Delta_2 \\iff \\dfrac{a_1}{a_2} = \\dfrac{b_1}{b_2} \\ne \\dfrac{c_1}{c_2}$; $\\quad \\Delta_1 \\equiv \\Delta_2 \\iff \\dfrac{a_1}{a_2} = \\dfrac{b_1}{b_2} = \\dfrac{c_1}{c_2}$.\n• Nếu có hệ số bằng $0$, nên kiểm tra tính cùng phương của $\\vec{n}_1, \\vec{n}_2$ và thay $1$ điểm thuộc $\\Delta_1$ vào $\\Delta_2$ để tránh chia cho $0$.',
+          },
+        ],
+        tikzType: 'theory_bai20_relative_pos',
+        tikzCaption: 'Ba vị trí tương đối giữa hai đường thẳng Δ₁ và Δ₂: cắt nhau, song song, trùng nhau (SGK trang 36)',
       },
       {
         id: 'bai-20-sec-2',
@@ -454,9 +550,18 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
             label: 'Khung kiến thức: Công thức tính góc φ giữa hai đường thẳng Δ₁, Δ₂ (SGK trang 38)',
             formula:
               'Cho $\\Delta_1: a_1x + b_1y + c_1 = 0$ (VTPT $\\vec{n}_1(a_1; b_1)$) và $\\Delta_2: a_2x + b_2y + c_2 = 0$ (VTPT $\\vec{n}_2(a_2; b_2)$):\n$$\\cos\\varphi = |\\cos(\\vec{n}_1, \\vec{n}_2)| = \\frac{|\\vec{n}_1\\cdot\\vec{n}_2|}{|\\vec{n}_1|\\cdot|\\vec{n}_2|} = \\frac{|a_1a_2 + b_1b_2|}{\\sqrt{a_1^2 + b_1^2}\\cdot\\sqrt{a_2^2 + b_2^2}}$$\n• Điều kiện vuông góc: $\\Delta_1 \\perp \\Delta_2 \\iff \\vec{n}_1 \\perp \\vec{n}_2 \\iff a_1a_2 + b_1b_2 = 0$.',
-            note: 'Nếu $\\Delta_1, \\Delta_2$ có các vectơ chỉ phương $\\vec{u}_1, \\vec{u}_2$ thì $\\cos\\varphi = |\\cos(\\vec{u}_1, \\vec{u}_2)|$. Nếu $d_1: y = k_1x + b_1$ và $d_2: y = k_2x + b_2$ thì $d_1 \\perp d_2 \\iff k_1k_2 = -1$.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý quan trọng (SGK trang 38–39)',
+            content:
+              '• Góc giữa hai đường thẳng luôn thoả mãn $0^\\circ \\le \\varphi \\le 90^\\circ$ nên $\\cos\\varphi \\ge 0$; tử số **bắt buộc có dấu giá trị tuyệt đối** $|a_1a_2 + b_1b_2|$.\n• Nếu $\\Delta_1, \\Delta_2$ có các VTCP $\\vec{u}_1, \\vec{u}_2$ thì $\\cos\\varphi = |\\cos(\\vec{u}_1, \\vec{u}_2)|$.\n• Với hai đường thẳng $y = k_1x + b_1$ và $y = k_2x + b_2$: vuông góc $\\iff k_1k_2 = -1$.',
+          },
+        ],
+        tikzType: 'theory_bai20_angle_h77',
+        tikzCaption: 'Hình 7.7 (SGK Tập 2, trang 38): Góc φ giữa hai đường thẳng Δ₁, Δ₂ và hai vectơ pháp tuyến n⃗₁, n⃗₂',
       },
       {
         id: 'bai-20-sec-3',
@@ -471,8 +576,16 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
               '$$d(M, \\Delta) = \\frac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$$',
           },
         ],
-        tikzCode: tikzPointToLineDistance('M(x_0;y_0)', '\\Delta: ax+by+c=0', 'MH'),
-        tikzCaption: 'Khoảng cách d(M, Δ) = MH từ điểm M(x₀; y₀) đến đường thẳng Δ: ax + by + c = 0',
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét khi áp dụng công thức khoảng cách',
+            content:
+              '• Phải chuyển phương trình $\\Delta$ về đúng dạng tổng quát $ax + by + c = 0$ (vế phải bằng $0$) trước khi thay toạ độ $M(x_0; y_0)$.\n• Khoảng cách giữa hai đường thẳng song song $\\Delta_1: ax + by + c_1 = 0$ và $\\Delta_2: ax + by + c_2 = 0$ (cùng bộ hệ số $a, b$) được tính nhanh bằng: $d(\\Delta_1, \\Delta_2) = \\dfrac{|c_1 - c_2|}{\\sqrt{a^2 + b^2}}$.',
+          },
+        ],
+        tikzType: 'theory_bai20_distance_h79',
+        tikzCaption: 'Hình 7.9 (SGK Tập 2, trang 40): Khoảng cách d(M, Δ) = MH từ điểm M(x₀; y₀) đến đường thẳng Δ',
       },
     ],
     quickFormulas: [

@@ -1,11 +1,4 @@
 import { LessonTheoryData } from '../../types/exam';
-import {
-  tikzCircleWithTangent,
-  tikzCountingTree,
-  tikzEllipseDiagram,
-  tikzParabolaConic,
-  tikzSampleSpaceVenn,
-} from '../lessons/lessonExamBuilder';
 
 export const THEORY_TAP_2_B: LessonTheoryData[] = [
   // =========================================================================
@@ -44,10 +37,20 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
           {
             label: 'Khung kiến thức: Phương trình đường tròn (C) tâm I(a; b), bán kính R & Dạng khai triển (SGK trang 43–44)',
             formula:
-              '• **Phương trình chính tắc của đường tròn $(C)$ tâm $I(a; b)$, bán kính $R$:**\n  $$(x - a)^2 + (y - b)^2 = R^2 \\quad (1)$$\n• **Nhận xét (Phương trình dạng khai triển):** Phương trình $x^2 + y^2 - 2ax - 2by + c = 0$ là phương trình của một đường tròn $(C)$ khi và chỉ khi:\n  $$a^2 + b^2 - c > 0$$\n  Khi đó, $(C)$ có **tâm $I(a; b)$** và **bán kính $R = \\sqrt{a^2 + b^2 - c}$**.',
+              '• **Phương trình chính tắc của đường tròn $(C)$ tâm $I(a; b)$, bán kính $R$:**\n  $$(x - a)^2 + (y - b)^2 = R^2 \\quad (1)$$\n• **Phương trình dạng khai triển:** Phương trình $x^2 + y^2 - 2ax - 2by + c = 0$ là phương trình của một đường tròn $(C)$ khi và chỉ khi:\n  $$a^2 + b^2 - c > 0$$\n  Khi đó, $(C)$ có **tâm $I(a; b)$** và **bán kính $R = \\sqrt{a^2 + b^2 - c}$**.',
             note: 'Để lập phương trình đường tròn đi qua 3 điểm không thẳng hàng $A, B, C$, ta có thể tìm giao điểm $I$ của hai đường trung trực của $AB, AC$ (hoặc giải hệ 3 phương trình ẩn $a, b, c$ từ dạng khai triển).',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý nhận diện phương trình đường tròn (SGK trang 44)',
+            content:
+              '• Phương trình bậc hai theo $x, y$ là phương trình đường tròn chỉ khi: hệ số của $x^2$ và $y^2$ **bằng nhau** (đưa về cùng bằng $1$), **không chứa tích $xy$**, và $a^2 + b^2 - c > 0$.\n• Để tìm nhanh tâm $I(a; b)$ từ dạng $x^2 + y^2 + Ax + By + C = 0$, ta lấy hệ số của $x$ và $y$ **chia cho $-2$**: $a = -\\dfrac{A}{2},\\; b = -\\dfrac{B}{2}$.\n• Đường tròn đường kính $AB$ có tâm $I$ là trung điểm $AB$ và bán kính $R = \\dfrac{AB}{2}$.',
+          },
+        ],
+        tikzType: 'theory_bai21_circle_h713',
+        tikzCaption: 'Hình 7.13 (SGK Tập 2, trang 43): Đường tròn (C) tâm I(a; b), bán kính R trong mặt phẳng Oxy',
       },
       {
         id: 'bai-21-sec-2',
@@ -60,28 +63,36 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
             label: 'Khung kiến thức: Phương trình tiếp tuyến của đường tròn tại tiếp điểm M(x₀; y₀) (SGK trang 46)',
             formula:
               'Cho điểm $M(x_0; y_0)$ thuộc đường tròn $(C): (x - a)^2 + (y - b)^2 = R^2$ (tâm $I(a; b)$, bán kính $R$). Khi đó, tiếp tuyến $\\Delta$ của $(C)$ tại $M(x_0; y_0)$ có vectơ pháp tuyến $\\overrightarrow{MI} = (a - x_0; b - y_0)$ và phương trình:\n$$(a - x_0)(x - x_0) + (b - y_0)(y - y_0) = 0$$',
-            note: 'Có thể viết tương đương dưới dạng tách đôi toạ độ: $(x_0 - a)(x - a) + (y_0 - b)(y - b) = R^2$. Đường thẳng $\\Delta$ bất kì tiếp xúc với đường tròn $(C)$ tâm $I$, bán kính $R \\iff d(I, \\Delta) = R$.',
+            note: 'Có thể viết tương đương dưới dạng tách đôi toạ độ: $(x_0 - a)(x - a) + (y_0 - b)(y - b) = R^2$.',
           },
         ],
-        tikzCode: tikzCircleWithTangent(1, 2, 5, 'M(x_0;y_0)'),
-        tikzCaption: 'Tiếp tuyến Δ của đường tròn (C) tâm I(a; b) tại tiếp điểm M(x₀; y₀) vuông góc với bán kính IM',
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét điều kiện tiếp xúc của đường thẳng với đường tròn',
+            content:
+              '• Đường thẳng $\\Delta$ tiếp xúc với đường tròn $(C)$ tâm $I$, bán kính $R$ khi và chỉ khi $d(I, \\Delta) = R$.\n• Phân biệt hai dạng bài: tại tiếp điểm $M \\in (C)$ chỉ có **duy nhất $1$ tiếp tuyến**; đi qua điểm $N$ nằm ngoài $(C)$ ($IN > R$) có **$2$ tiếp tuyến** tìm bằng điều kiện $d(I, \\Delta) = R$.',
+          },
+        ],
+        tikzType: 'theory_bai21_tangent_h716',
+        tikzCaption: 'Hình 7.16 (SGK Tập 2, trang 46): Tiếp tuyến Δ của đường tròn (C) tại M(x₀; y₀) vuông góc bán kính IM',
       },
     ],
     quickFormulas: [
       {
         name: 'Phương trình đường tròn tâm I(a; b), bán kính R',
         expression: '(x - a)^2 + (y - b)^2 = R^2',
-        description: 'Đặc biệt đường tròn tâm O(0; 0), bán kính R có phương trình x² + y² = R².',
+        description: 'Đặc biệt đường tròn tâm $O(0; 0)$, bán kính $R$ có phương trình $x^2 + y^2 = R^2$.',
       },
       {
         name: 'Dạng khai triển của đường tròn',
         expression: 'x^2 + y^2 - 2ax - 2by + c = 0 \\quad (\\text{ĐK: } a^2 + b^2 - c > 0,\\; R = \\sqrt{a^2 + b^2 - c})',
-        description: 'Hệ số của x² và y² phải bằng nhau (= 1) và không chứa số hạng xy.',
+        description: 'Hệ số của $x^2$ và $y^2$ phải bằng nhau ($= 1$) và không chứa số hạng $xy$.',
       },
       {
         name: 'Phương trình tiếp tuyến tại M(x₀; y₀) ∈ (C)',
         expression: '(a - x_0)(x - x_0) + (b - y_0)(y - y_0) = 0',
-        description: 'Tiếp tuyến đi qua M(x₀; y₀) và nhận Vec(MI) = (a − x₀; b − y₀) làm VTPT.',
+        description: 'Tiếp tuyến đi qua $M(x_0; y_0)$ và nhận $\\overrightarrow{MI} = (a - x_0; b - y_0)$ làm VTPT.',
       },
     ],
   },
@@ -123,8 +134,16 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
               'Trong mặt phẳng toạ độ $Oxy$, elip có hai tiêu điểm thuộc trục hoành sao cho $O$ là trung điểm của đoạn nối hai tiêu điểm đó thì có **phương trình chính tắc**:\n$$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1 \\quad \\text{với } a > b > 0 \\quad (2)$$\n• Hệ thức liên hệ: $c^2 = a^2 - b^2 \\implies c = \\sqrt{a^2 - b^2}$.\n• Hai tiêu điểm: $F_1(-\\sqrt{a^2 - b^2}; 0)$ và $F_2(\\sqrt{a^2 - b^2}; 0)$.\n• Tiêu cự: $2c = 2\\sqrt{a^2 - b^2}$; tổng các khoảng cách từ mỗi điểm thuộc elip tới hai tiêu điểm bằng $2a$.\n• Độ dài trục lớn $A_1A_2 = 2a$; độ dài trục nhỏ $B_1B_2 = 2b$ (Chú ý Bài 7.35 SGK trang 59).',
           },
         ],
-        tikzCode: tikzEllipseDiagram(5, 3, 'c'),
-        tikzCaption: 'Elip (E): x²/a² + y²/b² = 1 (a > b > 0) với hai tiêu điểm F₁(−c; 0), F₂(c; 0) và c² = a² − b²',
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý quan trọng về Elip (SGK trang 49–50)',
+            content:
+              '• Trong elip luôn có $a > b > 0$ và $a > c > 0$ (nửa trục lớn $a$ luôn là số lớn nhất).\n• Elip cắt $Ox$ tại $A_1(-a; 0), A_2(a; 0)$ và cắt $Oy$ tại $B_1(0; -b), B_2(0; b)$; nhận $Ox, Oy$ là hai trục đối xứng và $O(0; 0)$ là tâm đối xứng.',
+          },
+        ],
+        tikzType: 'theory_bai22_ellipse_h721',
+        tikzCaption: 'Hình 7.21 (SGK Tập 2, trang 49): Elip (E): x²/a² + y²/b² = 1 với hai tiêu điểm F₁(−c; 0), F₂(c; 0)',
       },
       {
         id: 'bai-22-sec-2',
@@ -140,6 +159,16 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
               'Trong mặt phẳng toạ độ $Oxy$, hypebol có hai tiêu điểm thuộc trục hoành sao cho $O$ là trung điểm của đoạn nối hai tiêu điểm đó thì có **phương trình chính tắc**:\n$$\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1 \\quad \\text{với } a > 0,\\; b > 0 \\quad (4)$$\n• Hệ thức liên hệ: $c^2 = a^2 + b^2 \\implies c = \\sqrt{a^2 + b^2}$.\n• Hai tiêu điểm: $F_1(-\\sqrt{a^2 + b^2}; 0)$ và $F_2(\\sqrt{a^2 + b^2}; 0)$.\n• Tiêu cự: $2c = 2\\sqrt{a^2 + b^2}$; giá trị tuyệt đối của hiệu các khoảng cách từ mỗi điểm thuộc hypebol đến hai tiêu điểm bằng $2a$.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý phân biệt Elip và Hypebol',
+            content:
+              '• Trong **Elip**: dấu "$+$", $a > b > 0$, $c^2 = a^2 - b^2$ ($a$ lớn nhất).\n• Trong **Hypebol**: dấu "$-$", chỉ cần $a > 0, b > 0$ (không cần so sánh $a$ với $b$), $c^2 = a^2 + b^2$ ($c$ lớn nhất). Hypebol cắt trục $Ox$ tại $A_1(-a; 0), A_2(a; 0)$ và **không cắt** trục $Oy$.',
+          },
+        ],
+        tikzType: 'theory_bai22_hyperbola_h726',
+        tikzCaption: 'Hình 7.26 (SGK Tập 2, trang 51): Hypebol (H): x²/a² − y²/b² = 1 hai nhánh với tiêu điểm F₁, F₂',
       },
       {
         id: 'bai-22-sec-3',
@@ -154,8 +183,16 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
               'Trong hệ trục toạ độ $Oxy$ với gốc $O$ là trung điểm của $HF$ ($H$ là hình chiếu vuông góc của $F$ trên $\\Delta$), tia $Ox$ trùng tia $OF$, parabol $(P)$ có **phương trình chính tắc**:\n$$y^2 = 2px \\quad (\\text{với } p > 0) \\quad (5)$$\n• Tiêu điểm: $F\\left(\\dfrac{p}{2}; 0\\right)$.\n• Phương trình đường chuẩn: $\\Delta: x = -\\dfrac{p}{2}$ (hay $x + \\dfrac{p}{2} = 0$).\n• Khoảng cách từ điểm $M(x_0; y_0) \\in (P)$ đến tiêu điểm $F$: $MF = d(M, \\Delta) = x_0 + \\dfrac{p}{2}$.',
           },
         ],
-        tikzCode: tikzParabolaConic(4),
-        tikzCaption: 'Parabol (P): y² = 2px (p > 0) với tiêu điểm F(p/2; 0), đường chuẩn Δ: x = −p/2 và MF = d(M, Δ)',
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét tránh nhầm hệ số 2p trong Parabol (SGK trang 53)',
+            content:
+              '• Trong $y^2 = 2px$ ($p > 0$), hệ số đứng trước $x$ là **$2p$** (không phải $p$!). Ví dụ: với $y^2 = 8x$ thì $2p = 8 \\Rightarrow p = 4$, tiêu điểm $F(2; 0)$, đường chuẩn $x = -2$.\n• Parabol $y^2 = 2px$ nhận $Ox$ là trục đối xứng, đỉnh $O(0; 0)$, nằm hoàn toàn về phía $x \\ge 0$.',
+          },
+        ],
+        tikzType: 'theory_bai22_parabola_h727',
+        tikzCaption: 'Hình 7.27 (SGK Tập 2, trang 52): Parabol (P): y² = 2px với tiêu điểm F(p/2; 0) và đường chuẩn Δ: x = −p/2',
       },
     ],
     quickFormulas: [
@@ -213,14 +250,22 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
             note: 'Mở rộng cho $k$ phương án rời nhau: $N = n_1 + n_2 + \\dots + n_k$ (cách).',
           },
         ],
-        tikzCode: tikzCountingTree('\\text{Gốc}', 'A_1', 'A_2', '\\text{Kết quả}'),
-        tikzCaption: 'Sơ đồ hình cây minh hoạ các khả năng thực hiện công việc theo từng bước',
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý điều kiện áp dụng Quy tắc cộng (SGK trang 61)',
+            content:
+              'Các phương án phải **đôi một rời nhau** (không trùng lặp cách thực hiện) và thực hiện **một phương án là đã hoàn thành xong công việc**. Nếu hai phương án có phần giao nhau thì phải trừ bớt phần bị đếm lặp.',
+          },
+        ],
+        tikzType: 'theory_bai23_tree_h82',
+        tikzCaption: 'Hình 8.2 (SGK Tập 2, trang 61): Sơ đồ hình cây minh hoạ Quy tắc cộng (chọn loại vé tàu SE7)',
       },
       {
         id: 'bai-23-sec-2',
         title: '2. Quy tắc nhân',
         theoryPoints: [
-          '**Chú ý:** Quy tắc nhân áp dụng để tính số cách thực hiện một công việc có nhiều công đoạn, các công đoạn nối tiếp nhau và những công đoạn này độc lập với nhau.',
+          'Quy tắc nhân áp dụng để tính số cách thực hiện một công việc có nhiều công đoạn liên tiếp nhau.',
         ],
         formulas: [
           {
@@ -230,15 +275,38 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
             note: 'Mở rộng cho $k$ công đoạn liên tiếp: $N = m_1 \\cdot m_2 \\cdots m_k$ (cách).',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý khi chọn thứ tự các công đoạn (SGK trang 63)',
+            content:
+              'Trong bài toán lập số tự nhiên có chữ số khác nhau (hoặc có điều kiện chẵn/lẻ, chia hết cho $5$...), luôn ưu tiên chọn **vị trí có điều kiện ràng buộc mạnh nhất trước** (như chữ số hàng đơn vị hoặc chữ số đầu tiên khác $0$).',
+          },
+        ],
+        tikzType: 'theory_bai23_mult_h85',
+        tikzCaption: 'Hình 8.5 (SGK Tập 2, trang 62): Sơ đồ Quy tắc nhân (Hà Nội → Huế → TP. Đà Nẵng: 3 × 2 = 6 cách)',
       },
       {
         id: 'bai-23-sec-3',
         title: '3. Kết hợp quy tắc cộng và quy tắc nhân',
         theoryPoints: [
-          '• **Quy tắc cộng** được áp dụng khi công việc được chia thành các **phương án phân biệt** (thực hiện một trong các phương án để hoàn thành công việc).',
-          '• **Quy tắc nhân** được áp dụng khi công việc có nhiều **công đoạn nối tiếp nhau** (phải thực hiện tất cả các công đoạn để hoàn thành công việc).',
+          'Trong nhiều bài toán đếm phức tạp, ta cần phân chia công việc thành nhiều **trường hợp rời nhau** (dùng quy tắc cộng), và trong mỗi trường hợp lại chia thành nhiều **công đoạn liên tiếp** (dùng quy tắc nhân).',
         ],
-        formulas: [],
+        formulas: [
+          {
+            label: 'Khung kiến thức: Phân biệt & Kết hợp Quy tắc cộng và Quy tắc nhân (SGK trang 64)',
+            formula:
+              '• **Quy tắc cộng:** Chia công việc thành các **phương án rời nhau** (chỉ cần thực hiện **1 phương án** là xong việc) $\\implies$ **Cộng** số cách của các phương án.\n• **Quy tắc nhân:** Chia công việc thành các **công đoạn nối tiếp** (phải thực hiện **đủ mọi công đoạn** mới xong việc) $\\implies$ **Nhân** số cách của các công đoạn.\n• **Kết hợp:** $N = \\sum (\\text{số cách từng trường hợp rời nhau})$, trong đó mỗi trường hợp tính bằng quy tắc nhân.',
+          },
+        ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét tránh sai sót khi kết hợp hai quy tắc',
+            content:
+              'Hãy tự hỏi: *"Sau khi làm xong bước này, công việc đã hoàn thành chưa?"*\n• Nếu **đã hoàn thành** $\\rightarrow$ đó là các **trường hợp** $\\rightarrow$ dùng **quy tắc cộng**.\n• Nếu **chưa hoàn thành**, phải làm tiếp bước sau $\\rightarrow$ đó là các **công đoạn** $\\rightarrow$ dùng **quy tắc nhân**.',
+          },
+        ],
       },
     ],
     quickFormulas: [
@@ -290,6 +358,14 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
               '$$P_n = n! = n \\cdot (n - 1) \\cdot (n - 2) \\cdots 2 \\cdot 1 \\quad (n \\ge 1,\\; 0! = 1)$$',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý về Hoán vị (SGK trang 67)',
+            content:
+              '• Hoán vị chỉ áp dụng khi sắp xếp **toàn bộ $n$ phần tử đôi một phân biệt** thành một thứ tự.\n• Quy ước $0! = 1$; hệ thức truy hồi hay dùng khi rút gọn: $n! = n\\cdot(n - 1)!$.',
+          },
+        ],
       },
       {
         id: 'bai-24-sec-2',
@@ -306,19 +382,34 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
               '$$A_n^k = n \\cdot (n - 1) \\cdots (n - k + 1) = \\frac{n!}{(n - k)!} \\quad (1 \\le k \\le n)$$',
           },
         ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét (SGK trang 67–68)',
+            content:
+              '• Chỉnh hợp gồm hai yếu tố: **chọn ra $k$ phần tử khác nhau** và **sắp xếp thứ tự** chúng (hoán đổi thứ tự cho ra kết quả khác nhau).\n• Thường gặp trong bài toán: chọn các chức vụ khác nhau (lớp trưởng, lớp phó, bí thư), lập số có các chữ số khác nhau, chọn vectơ khác $\\vec{0}$ từ $n$ điểm phân biệt ($A_n^2$).',
+          },
+        ],
       },
       {
         id: 'bai-24-sec-3',
         title: '3. Tổ hợp',
         theoryPoints: [
           'Một **tổ hợp chập $k$ của $n$** là một cách chọn **không phân biệt thứ tự** $k$ phần tử từ một tập hợp $n$ phần tử (với $k, n$ là các số tự nhiên, $0 \\le k \\le n$).',
-          '**Chú ý phân biệt Chỉnh hợp và Tổ hợp:** Chỉnh hợp và tổ hợp có điểm giống nhau là đều chọn một số phần tử trong một tập hợp, nhưng khác nhau ở chỗ: **chỉnh hợp là chọn có xếp thứ tự**, còn **tổ hợp là chọn không xếp thứ tự**.',
         ],
         formulas: [
           {
             label: 'Khung kiến thức: Công thức tính số các tổ hợp chập k của n (SGK trang 68)',
             formula:
-              '$$C_n^k = \\frac{n!}{(n - k)!k!} = \\frac{A_n^k}{k!} \\quad (0 \\le k \\le n)$$\n• Các tính chất cơ bản: $C_n^0 = C_n^n = 1$;\\quad $C_n^1 = n$;\\quad $C_n^k = C_n^{n - k}$;\\quad $C_n^{k - 1} + C_n^k = C_{n + 1}^k$.',
+              '$$C_n^k = \\frac{n!}{(n - k)!k!} = \\frac{A_n^k}{k!} \\quad (0 \\le k \\le n)$$\n• Các tính chất cơ bản:\n  $$C_n^0 = C_n^n = 1;\\quad C_n^1 = n;\\quad C_n^k = C_n^{n - k};\\quad C_n^{k - 1} + C_n^k = C_{n + 1}^k$$',
+          },
+        ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý phân biệt nhanh Hoán vị, Chỉnh hợp và Tổ hợp (SGK trang 69)',
+            content:
+              '• **Chỉnh hợp ($A_n^k$)** là chọn $k$ phần tử từ $n$ phần tử **CÓ xếp thứ tự**; **Tổ hợp ($C_n^k$)** là chọn $k$ phần tử từ $n$ phần tử **KHÔNG xếp thứ tự**.\n• Cách kiểm tra nhanh: thử đổi chỗ $2$ phần tử vừa chọn — nếu tạo thành kết quả mới $\\rightarrow$ dùng $A_n^k$; nếu vẫn là một kết quả như cũ (như chọn một tổ trực nhật, chọn $2$ điểm tạo đoạn thẳng, chọn $3$ điểm không thẳng hàng tạo tam giác) $\\rightarrow$ dùng $C_n^k$.',
           },
         ],
       },
@@ -379,7 +470,15 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
             label: 'Khung kiến thức: Khai triển nhị thức Newton (a + b)⁵ (SGK trang 74)',
             formula:
               '$$(a + b)^5 = C_5^0 a^5 + C_5^1 a^4b + C_5^2 a^3b^2 + C_5^3 a^2b^3 + C_5^4 ab^4 + C_5^5 b^5$$\n$$= a^5 + 5a^4b + 10a^3b^2 + 10a^2b^3 + 5ab^4 + b^5$$',
-            note: 'Trong khai triển nhị thức Newton $(a + b)^5$, có $6$ số hạng và các đơn thức đều có bậc là $5$. Số hạng tổng quát thứ $k + 1$ trong khai triển $(a + b)^n$ là $T_{k+1} = C_n^k a^{n-k}b^k$ ($0 \\le k \\le n$).',
+            note: 'Số hạng tổng quát thứ $k + 1$ trong khai triển $(a + b)^n$ là $T_{k+1} = C_n^k a^{n-k}b^k$ ($0 \\le k \\le n$).',
+          },
+        ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý dấu khi khai triển hiệu (a − b)ⁿ (SGK trang 73–74)',
+            content:
+              '• Viết $(a - b)^n = [a + (-b)]^n$ và giữ nguyên dấu trừ trong ngoặc $(-b)^k$: các số hạng sẽ **đan dấu** ($+ , - , + , - , \\dots$).\n• Phân biệt rõ **"hệ số"** (chỉ là phần số, không kèm biến $x$) và **"số hạng"** (gồm cả phần hệ số lẫn phần biến $x^m$).',
           },
         ],
       },
@@ -392,9 +491,17 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
         ],
         formulas: [
           {
-            label: 'Tổng các hệ số trong khai triển nhị thức Newton',
+            label: 'Khung kiến thức: Tổng các hệ số trong khai triển nhị thức Newton',
             formula:
               '• Tổng các hệ số tổ hợp:\n  $$C_4^0 + C_4^1 + C_4^2 + C_4^3 + C_4^4 = 2^4 = 16;\\qquad C_5^0 + C_5^1 + C_5^2 + C_5^3 + C_5^4 + C_5^5 = 2^5 = 32$$\n• Tổng tất cả các hệ số của đa thức $P(x) = (px + q)^n$ sau khi khai triển và thu gọn bằng $P(1) = (p + q)^n$.',
+          },
+        ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét quan trọng về số lượng số hạng và tính đối xứng (SGK trang 74)',
+            content:
+              '• Khai triển $(a + b)^n$ có đúng **$n + 1$ số hạng** (với $n = 4$ có $5$ số hạng; với $n = 5$ có $6$ số hạng).\n• Các hệ số tổ hợp cách đều hai đầu thì bằng nhau ($C_n^k = C_n^{n-k}$): hàng $n = 4$ là $1 - 4 - 6 - 4 - 1$; hàng $n = 5$ là $1 - 5 - 10 - 10 - 5 - 1$.',
           },
         ],
       },
@@ -456,8 +563,16 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
               '• Mỗi **biến cố** $E$ là một tập con của không gian mẫu $\\Omega$ ($E \\subset \\Omega$). Tập con này là tập tất cả các kết quả thuận lợi cho biến cố đó.\n• **Biến cố đối** của biến cố $E$ là biến cố "$E$ không xảy ra", kí hiệu là $\\overline{E}$.\n• Biến cố $\\overline{E}$ là phần bù của $E$ trong $\\Omega$: $\\overline{E} = C_\\Omega E = \\Omega \\setminus E$, do đó $n(\\overline{E}) = n(\\Omega) - n(E)$.',
           },
         ],
-        tikzCode: tikzSampleSpaceVenn('n(\\Omega)', 'E', 'n(E)'),
-        tikzCaption: 'Biểu đồ Ven minh hoạ không gian mẫu Ω, biến cố E và biến cố đối Ē = C_Ω E',
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý về không gian mẫu và biến cố đối (SGK trang 78–79)',
+            content:
+              '• Hai biến cố $E$ và $\\overline{E}$ luôn thoả mãn: $E \\cap \\overline{E} = \\varnothing$ và $E \\cup \\overline{E} = \\Omega$ (trong mỗi lần thực hiện phép thử, luôn có **đúng một** trong hai biến cố $E$ hoặc $\\overline{E}$ xảy ra).\n• Biến cố chắc chắn là $\\Omega$, biến cố không thể là $\\varnothing$ (và $\\overline{\\Omega} = \\varnothing$, $\\overline{\\varnothing} = \\Omega$).',
+          },
+        ],
+        tikzType: 'theory_bai26_venn_p79',
+        tikzCaption: 'Hình minh hoạ (SGK Tập 2, trang 79): Biểu đồ Ven không gian mẫu Ω, biến cố E và biến cố đối Ē',
       },
       {
         id: 'bai-26-sec-2',
@@ -469,7 +584,15 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
           {
             label: 'Khung kiến thức: Định nghĩa cổ điển của xác suất & Tính chất cơ bản (SGK trang 80)',
             formula:
-              'Cho phép thử $T$ có không gian mẫu là $\\Omega$. Giả thiết rằng các kết quả có thể của $T$ là đồng khả năng. Khi đó nếu $E$ là một biến cố liên quan đến phép thử $T$ thì **xác suất** của $E$ được cho bởi công thức:\n$$P(E) = \\frac{n(E)}{n(\\Omega)}$$\ntrong đó $n(\\Omega)$ và $n(E)$ tương ứng là số phần tử của tập $\\Omega$ và tập $E$.\n• **Nhận xét:**\n  – Với mỗi biến cố $E$, ta có $0 \\le P(E) \\le 1$;\n  – Với biến cố chắc chắn (là tập $\\Omega$), ta có $P(\\Omega) = 1$;\n  – Với biến cố không thể (là tập $\\varnothing$), ta có $P(\\varnothing) = 0$.',
+              'Cho phép thử $T$ có không gian mẫu là $\\Omega$. Giả thiết rằng các kết quả có thể của $T$ là đồng khả năng. Khi đó nếu $E$ là một biến cố liên quan đến phép thử $T$ thì **xác suất** của $E$ được cho bởi công thức:\n$$P(E) = \\frac{n(E)}{n(\\Omega)}$$\ntrong đó $n(\\Omega)$ và $n(E)$ tương ứng là số phần tử của tập $\\Omega$ và tập $E$.\n• **Tính chất cơ bản:**\n  – Với mỗi biến cố $E$, ta có $0 \\le P(E) \\le 1$;\n  – Với biến cố chắc chắn (là tập $\\Omega$), ta có $P(\\Omega) = 1$;\n  – Với biến cố không thể (là tập $\\varnothing$), ta có $P(\\varnothing) = 0$.',
+          },
+        ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý điều kiện áp dụng định nghĩa cổ điển (SGK trang 80)',
+            content:
+              '• Công thức $P(E) = \\dfrac{n(E)}{n(\\Omega)}$ chỉ đúng khi các kết quả trong $\\Omega$ **hữu hạn và đồng khả năng** (ví dụ đồng xu cân đối, xúc xắc đồng chất, rút ngẫu nhiên).\n• Mọi giá trị xác suất đều thuộc đoạn $[0; 1]$; nếu tính ra số âm hoặc lớn hơn $1$ chắc chắn đã đếm sai $n(E)$ hoặc $n(\\Omega)$.',
           },
         ],
       },
@@ -485,6 +608,14 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
             label: 'Khung kiến thức: Nguyên lí xác suất bé (SGK trang 81)',
             formula:
               'Nếu một biến cố có xác suất rất bé thì trong một phép thử biến cố đó sẽ không xảy ra.',
+          },
+        ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét về ngưỡng "xác suất rất bé" trong thực tiễn (SGK trang 81)',
+            content:
+              'Mức xác suất được coi là "rất bé" phụ thuộc vào từng bài toán cụ thể (ví dụ trong sản xuất công nghiệp là $0{,}01$; trong an toàn hàng không hay y học có thể là $10^{-5}$ hoặc nhỏ hơn). Nếu một biến cố có xác suất rất bé mà lại xảy ra ngay trong một phép thử, ta có cơ sở nghi ngờ giả thiết ban đầu là không đúng.',
           },
         ],
       },
@@ -541,6 +672,14 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
               'Trong nhiều bài toán, để tính số phần tử của không gian mẫu $n(\\Omega)$ và của các biến cố $n(E)$, ta thường sử dụng các quy tắc đếm (quy tắc cộng, quy tắc nhân), các công thức tính số hoán vị ($P_n = n!$), chỉnh hợp ($A_n^k$) và tổ hợp ($C_n^k$), sau đó tính:\n$$P(E) = \\frac{n(E)}{n(\\Omega)}$$',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý nguyên tắc đồng nhất cách đếm n(Ω) và n(E)',
+            content:
+              'Cách đếm $n(\\Omega)$ và $n(E)$ phải **cùng một mô hình** (cùng tính thứ tự hoặc cùng không tính thứ tự):\n• Nếu rút đồng thời $k$ vật dùng tổ hợp $C_n^k$ cho $n(\\Omega)$, thì $n(E)$ cũng phải đếm theo cách không phân biệt thứ tự.\n• Nếu rút lần lượt từng vật dùng chỉnh hợp $A_n^k$ (hoặc quy tắc nhân) cho $n(\\Omega)$, thì $n(E)$ cũng phải tính đến thứ tự rút.',
+          },
+        ],
       },
       {
         id: 'bai-27-sec-2',
@@ -555,19 +694,36 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
               'Mỗi nhánh đi từ gốc đến ngọn của sơ đồ hình cây tương ứng với đúng một phần tử của không gian mẫu $\\Omega$. Đếm tổng số nhánh cho ta $n(\\Omega)$ và đếm số nhánh thoả mãn điều kiện biến cố $E$ cho ta $n(E)$.',
           },
         ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét khi dùng sơ đồ hình cây (SGK trang 84)',
+            content:
+              'Sơ đồ hình cây phát huy hiệu quả cao nhất khi phép thử gồm $2$–$3$ bước nối tiếp có tổng số nhánh không quá lớn, giúp nhìn trực quan toàn bộ không gian mẫu và tránh bỏ sót trường hợp.',
+          },
+        ],
+        tikzType: 'theory_bai27_prob_tree_p84',
+        tikzCaption: 'Hình minh hoạ Ví dụ 2 (SGK Tập 2, trang 84): Sơ đồ hình cây mô tả không gian mẫu n(Ω) = 12',
       },
       {
         id: 'bai-27-sec-3',
         title: '3. Xác suất của biến cố đối',
         theoryPoints: [
           'Vì $\\overline{E} = \\Omega \\setminus E$ nên $n(\\overline{E}) = n(\\Omega) - n(E)$, suy ra $P(\\overline{E}) = \\dfrac{n(\\Omega) - n(E)}{n(\\Omega)} = 1 - P(E)$.',
-          '**Chú ý:** Trong một số bài toán, nếu tính trực tiếp xác suất của biến cố gặp khó khăn (như các biến cố có chứa cụm từ *"ít nhất một"*, *"không quá"*, *"có đủ cả hai loại"*...), ta có thể tính gián tiếp bằng cách tính xác suất của biến cố đối của nó.',
         ],
         formulas: [
           {
             label: 'Khung kiến thức: Công thức xác suất của biến cố đối (SGK trang 85)',
             formula:
               'Cho $E$ là một biến cố. Xác suất của biến cố đối $\\overline{E}$ liên hệ với xác suất của $E$ bởi công thức sau:\n$$P(\\overline{E}) = 1 - P(E) \\quad \\Longleftrightarrow \\quad P(E) = 1 - P(\\overline{E})$$',
+          },
+        ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý dấu hiệu nên dùng biến cố đối (SGK trang 85)',
+            content:
+              'Khi gặp biến cố cần tính xác suất chứa các cụm từ *"ít nhất một"*, *"không quá..."*, *"có đủ cả hai loại"*, *"có ít nhất hai..."*, ta nên chuyển sang tính xác suất **biến cố đối** $\\overline{E}$ cho ngắn gọn:\n• Đối của *"có ít nhất một phần tử loại $A$"* là *"không có phần tử nào loại $A$"*.\n• Đối của *"có đủ cả hai màu"* là *"tất cả cùng một màu"*.',
           },
         ],
       },

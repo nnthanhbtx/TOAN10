@@ -19,6 +19,8 @@ import {
   Search,
   ArrowLeft,
   PlusCircle,
+  AlertTriangle,
+  Lightbulb,
 } from 'lucide-react';
 
 interface LessonCatalogModalProps {
@@ -484,17 +486,91 @@ export const LessonCatalogModal: React.FC<LessonCatalogModalProps> = ({
                           {sec.formulas.map((fBox, fIdx) => (
                             <div
                               key={fIdx}
-                              className="p-3.5 sm:p-4 rounded-xl bg-gradient-to-br from-amber-950/45 via-[#0e1938] to-[#081229] border-2 border-amber-400/60 space-y-2 shadow-inner"
+                              className="p-3.5 sm:p-4 rounded-xl bg-gradient-to-br from-amber-950/55 via-[#101c3f] to-[#081229] border-2 border-amber-400/75 ring-1 ring-amber-300/25 space-y-2.5 shadow-lg"
                             >
-                              <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-300 uppercase tracking-wide">
-                                <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                                <span>{fBox.label}</span>
+                              <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-amber-400/30">
+                                <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-300 uppercase tracking-wide">
+                                  <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+                                  <span>{fBox.label}</span>
+                                </div>
+                                <span className="px-2 py-0.5 rounded bg-amber-400/20 border border-amber-300/40 text-[10px] font-black text-amber-200 uppercase tracking-wider shrink-0">
+                                  Kiến thức trọng tâm
+                                </span>
                               </div>
-                              <div className="text-xs sm:text-sm text-white leading-relaxed whitespace-pre-line">
-                                <MathRenderer content={fBox.formula} />
-                              </div>
+                              {fBox.formula && (
+                                <div className="text-xs sm:text-sm text-white leading-relaxed whitespace-pre-line">
+                                  <MathRenderer content={fBox.formula} />
+                                </div>
+                              )}
+                              {fBox.table && (
+                                <div className="overflow-x-auto ios-scroll rounded-xl border-2 border-amber-400/60 bg-[#061026] shadow-inner">
+                                  <table className="w-full min-w-[620px] border-collapse text-xs sm:text-sm text-white">
+                                    <thead>
+                                      <tr className="bg-amber-500/20 text-amber-200">
+                                        <th className="relative min-w-[78px] sm:min-w-[92px] h-12 sm:h-14 p-0 border-b-2 border-r-2 border-amber-400/60 bg-amber-500/25 select-none">
+                                          <svg
+                                            className="absolute inset-0 w-full h-full pointer-events-none"
+                                            viewBox="0 0 100 100"
+                                            preserveAspectRatio="none"
+                                          >
+                                            <line
+                                              x1="0"
+                                              y1="0"
+                                              x2="100"
+                                              y2="100"
+                                              stroke="rgba(251, 191, 36, 0.65)"
+                                              strokeWidth="2"
+                                            />
+                                          </svg>
+                                          <span className="absolute top-1 right-2 text-[11px] sm:text-xs font-extrabold text-amber-200">
+                                            <MathRenderer content={fBox.table.cornerTopRight || '$\\alpha$'} />
+                                          </span>
+                                          <span className="absolute bottom-1 left-2 text-[10px] sm:text-[11px] font-extrabold text-cyan-200 tracking-tight">
+                                            <MathRenderer content={fBox.table.cornerBottomLeft || 'GTLG'} />
+                                          </span>
+                                        </th>
+                                        {fBox.table.headers.map((hCell, hIdx) => (
+                                          <th
+                                            key={hIdx}
+                                            className="px-2.5 sm:px-3 py-2.5 text-center font-extrabold text-amber-200 border-b-2 border-r border-amber-400/50 last:border-r-0 whitespace-nowrap"
+                                          >
+                                            <MathRenderer content={hCell} />
+                                          </th>
+                                        ))}
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {fBox.table.rows.map((row, rIdx) => (
+                                        <tr
+                                          key={rIdx}
+                                          className={
+                                            rIdx % 2 === 0
+                                              ? 'bg-[#081533]/90 hover:bg-sky-900/40 transition-colors'
+                                              : 'bg-[#0b1b3f]/90 hover:bg-sky-900/40 transition-colors'
+                                          }
+                                        >
+                                          <th
+                                            scope="row"
+                                            className="px-2.5 sm:px-3.5 py-2.5 sm:py-3 text-center font-extrabold text-cyan-200 bg-[#0d214d] border-r-2 border-b border-amber-400/50 whitespace-nowrap"
+                                          >
+                                            <MathRenderer content={row.rowHeader} />
+                                          </th>
+                                          {row.cells.map((cell, cIdx) => (
+                                            <td
+                                              key={cIdx}
+                                              className="px-2.5 sm:px-3 py-2.5 sm:py-3 text-center align-middle text-white font-semibold border-b border-r border-sky-800/80 last:border-r-0 whitespace-nowrap"
+                                            >
+                                              <MathRenderer content={cell} />
+                                            </td>
+                                          ))}
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              )}
                               {fBox.note && (
-                                <div className="pt-2 border-t border-amber-500/30 text-xs text-sky-200/95 leading-relaxed">
+                                <div className="pt-2 border-t border-amber-500/30 text-xs text-amber-100/95 leading-relaxed">
                                   <MathRenderer content={fBox.note} />
                                 </div>
                               )}
@@ -503,11 +579,50 @@ export const LessonCatalogModal: React.FC<LessonCatalogModalProps> = ({
                         </div>
                       )}
 
-                      {sec.tikzCode && (
+                      {sec.notes && sec.notes.length > 0 && (
+                        <div className="space-y-2.5 pt-1">
+                          {sec.notes.map((noteItem, nIdx) => {
+                            const isChuY = noteItem.type === 'chu_y';
+                            return (
+                              <div
+                                key={nIdx}
+                                className={`p-3 sm:p-3.5 rounded-xl border border-l-4 space-y-1.5 shadow-sm ${
+                                  isChuY
+                                    ? 'bg-rose-950/35 border-rose-500/40 border-l-rose-400'
+                                    : 'bg-emerald-950/30 border-emerald-500/40 border-l-emerald-400'
+                                }`}
+                              >
+                                <div
+                                  className={`flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide ${
+                                    isChuY ? 'text-rose-300' : 'text-emerald-300'
+                                  }`}
+                                >
+                                  {isChuY ? (
+                                    <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                                  ) : (
+                                    <Lightbulb className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                                  )}
+                                  <span>
+                                    {noteItem.title || (isChuY ? 'Chú ý quan trọng' : 'Nhận xét quan trọng')}
+                                  </span>
+                                </div>
+                                <div className="text-xs sm:text-sm text-sky-100/95 leading-relaxed whitespace-pre-line">
+                                  <MathRenderer content={noteItem.content} />
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {(sec.tikzType || sec.tikzCode) && (
                         <div className="pt-2">
-                          <div className="p-3 rounded-xl bg-[#060d20] border border-sky-900/80 flex flex-col items-center">
-                            <TikzFigure tikzCode={sec.tikzCode} caption={sec.tikzCaption} />
-                          </div>
+                          <TikzFigure
+                            type={sec.tikzType}
+                            tikzCode={sec.tikzCode}
+                            caption={sec.tikzCaption}
+                            className="w-full !my-0"
+                          />
                         </div>
                       )}
                     </div>

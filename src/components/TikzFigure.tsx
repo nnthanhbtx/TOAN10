@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Copy, Check, Eye, Code2 } from 'lucide-react';
 import { playClickSound } from '../utils/audio';
+import { getTheoryTikzCode, renderTheoryDiagramSvg } from './theoryDiagrams';
 
 export type TikzDiagramType =
   | 'number_line_intersection'
@@ -735,6 +736,10 @@ export const TikzFigure: React.FC<TikzFigureProps> = React.memo(({
   const getTikzCode = (diagramType?: TikzDiagramType | string): string => {
     if (tikzCode && tikzCode.trim()) {
       return tikzCode.trim();
+    }
+    if (diagramType && diagramType.startsWith('theory_')) {
+      const theoryCode = getTheoryTikzCode(diagramType);
+      if (theoryCode) return theoryCode;
     }
 
     switch (diagramType) {
@@ -1603,6 +1608,10 @@ export const TikzFigure: React.FC<TikzFigureProps> = React.memo(({
 
   // Render SVG hình vẽ trực quan chuẩn phong cách xuất bản LaTeX TikZ (nền giấy trắng kỹ thuật, font Times New Roman, ẩn đáp số bằng dấu ?)
   const renderSvgDiagram = () => {
+    if (type && type.startsWith('theory_')) {
+      const theorySvg = renderTheoryDiagramSvg(type);
+      if (theorySvg) return theorySvg;
+    }
     if (tikzCode && tikzCode.trim() && (!type || type === 'custom')) {
       return renderCustomTikzToSvg(tikzCode);
     }

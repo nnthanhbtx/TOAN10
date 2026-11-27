@@ -272,11 +272,32 @@ export const MathRenderer: React.FC<MathRendererProps> = React.memo(({
 
         if (part.type === 'text') {
           const lines = part.value.split('\n');
+          const renderFormattedLine = (lineText: string) => {
+            if (!lineText.includes('*')) return lineText;
+            const tokens = lineText.split(/(\*\*[^*\n]+?\*\*|\*[^*\s][^*\n]*?\*)/g);
+            return tokens.map((tok, tIdx) => {
+              if (tok.startsWith('**') && tok.endsWith('**') && tok.length > 4) {
+                return (
+                  <strong key={tIdx} className="font-bold">
+                    {tok.slice(2, -2)}
+                  </strong>
+                );
+              }
+              if (tok.startsWith('*') && tok.endsWith('*') && tok.length > 2) {
+                return (
+                  <em key={tIdx} className="italic">
+                    {tok.slice(1, -1)}
+                  </em>
+                );
+              }
+              return <React.Fragment key={tIdx}>{tok}</React.Fragment>;
+            });
+          };
           return (
             <React.Fragment key={index}>
               {lines.map((line, lineIdx) => (
                 <React.Fragment key={lineIdx}>
-                  {line}
+                  {renderFormattedLine(line)}
                   {lineIdx < lines.length - 1 && <br />}
                 </React.Fragment>
               ))}

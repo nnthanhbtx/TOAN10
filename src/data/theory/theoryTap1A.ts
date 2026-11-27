@@ -42,6 +42,14 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
             note: 'Những câu nghi vấn (câu hỏi), câu cảm thán, câu cầu khiến không phải là mệnh đề.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý (SGK trang 6)',
+            content:
+              '• Người ta thường dùng các chữ cái in hoa $P, Q, R, \\dots$ để kí hiệu mệnh đề.\n• **Mệnh đề chứa biến** $P(x)$ chưa phải là một mệnh đề; chỉ khi thay biến $x$ bằng một giá trị cụ thể thuộc miền xác định ta mới nhận được một mệnh đề (đúng hoặc sai).',
+          },
+        ],
       },
       {
         id: 'bai-1-sec-2',
@@ -55,7 +63,14 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
             label: 'Khung kiến thức: Mệnh đề phủ định (SGK trang 7)',
             formula:
               'Mệnh đề $P$ và mệnh đề $\\overline{P}$ là hai phát biểu trái ngược nhau. Nếu $P$ đúng thì $\\overline{P}$ sai, còn nếu $P$ sai thì $\\overline{P}$ đúng.',
-            note: 'Khi phủ định các quan hệ toán học: phủ định của "$=$" là "$\\ne$"; phủ định của "$>$" là "$\\le$"; phủ định của "$<$" là "$\\ge$".',
+          },
+        ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý khi lập mệnh đề phủ định',
+            content:
+              'Khi phủ định các quan hệ toán học, cần đổi dấu chính xác:\n• Phủ định của "$=$" là "$\\ne$"; của "$>$" là "$\\le$"; của "$<$" là "$\\ge$".\n• Phủ định của "chia hết cho" là "không chia hết cho"; của "$A$ và $B$" là "không $A$ hoặc không $B$".',
           },
         ],
       },
@@ -77,7 +92,14 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
           {
             label: 'Khung kiến thức: Mệnh đề đảo (SGK trang 9)',
             formula: 'Mệnh đề $Q \\Rightarrow P$ được gọi là mệnh đề đảo của mệnh đề $P \\Rightarrow Q$.',
-            note: 'Nhận xét: Mệnh đề đảo của một mệnh đề đúng không nhất thiết là đúng.',
+          },
+        ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét quan trọng (SGK trang 8–9)',
+            content:
+              '• Mệnh đề kéo theo $P \\Rightarrow Q$ **chỉ sai khi $P$ đúng và $Q$ sai** (khi $P$ sai thì $P \\Rightarrow Q$ luôn đúng).\n• Mệnh đề đảo của một mệnh đề đúng **không nhất thiết là đúng**.\n• Mẹo nhớ: Trong định lí $P \\Rightarrow Q$ đúng, mũi tên chỉ từ **điều kiện đủ ($P$)** sang **điều kiện cần ($Q$)**.',
           },
         ],
       },
@@ -96,6 +118,14 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
             note: 'Khi $P \\Leftrightarrow Q$ đúng, ta nói "$P$ là điều kiện cần và đủ để có $Q$" (hoặc "$P$ khi và chỉ khi $Q$").',
           },
         ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét (SGK trang 9)',
+            content:
+              'Mệnh đề tương đương $P \\Leftrightarrow Q$ đúng khi và chỉ khi hai mệnh đề $P$ và $Q$ **cùng đúng hoặc cùng sai**. Trong các định lí toán học, cụm từ "nếu và chỉ nếu" thường được thay bằng "khi và chỉ khi".',
+          },
+        ],
       },
       {
         id: 'bai-1-sec-5',
@@ -107,10 +137,18 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
         ],
         formulas: [
           {
-            label: 'Công thức phủ định mệnh đề có chứa kí hiệu ∀, ∃ (SGK trang 10)',
+            label: 'Khung kiến thức: Phủ định mệnh đề có chứa kí hiệu ∀, ∃ (SGK trang 10)',
             formula:
               '• Phủ định của mệnh đề $P: \\text{"}\\forall x \\in X,\\; P(x)\\text{"}$ là mệnh đề $\\overline{P}: \\text{"}\\exists x \\in X,\\; \\overline{P(x)}\\text{"}$.\n• Phủ định của mệnh đề $Q: \\text{"}\\exists x \\in X,\\; P(x)\\text{"}$ là mệnh đề $\\overline{Q}: \\text{"}\\forall x \\in X,\\; \\overline{P(x)}\\text{"}$.',
             note: 'Ví dụ: Phủ định của mệnh đề $P: \\text{"}\\exists x \\in \\mathbb{R}, x^2 + 1 = 0\\text{"}$ là $\\overline{P}: \\text{"}\\forall x \\in \\mathbb{R}, x^2 + 1 \\ne 0\\text{"}$.',
+          },
+        ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý xét tính đúng sai của mệnh đề chứa ∀, ∃',
+            content:
+              '• Để chứng tỏ mệnh đề "$\\forall x \\in X, P(x)$" **sai**, chỉ cần chỉ ra **một phản ví dụ** $x_0 \\in X$ sao cho $P(x_0)$ sai.\n• Để chứng tỏ mệnh đề "$\\exists x \\in X, P(x)$" **đúng**, chỉ cần chỉ ra **một giá trị** $x_0 \\in X$ sao cho $P(x_0)$ đúng.\n• Khi lập phủ định, **giữ nguyên** tập xác định $x \\in X$, chỉ đổi $\\forall \\leftrightarrow \\exists$ và phủ định tính chất $P(x)$.',
           },
         ],
       },
@@ -179,6 +217,16 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
             note: 'Một tập hợp hữu hạn có $n$ phần tử thì có tất cả $2^n$ tập hợp con.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý quan trọng (SGK trang 13–14)',
+            content:
+              '• Phân biệt rõ kí hiệu: $\\in, \\notin$ dùng cho **phần tử với tập hợp**; $\\subset, \\not\\subset$ dùng cho **tập hợp với tập hợp** (ví dụ: $a \\in A$ nhưng $\\{a\\} \\subset A$).\n• Quy ước $\\varnothing \\subset S$ và $S \\subset S$ với mọi tập hợp $S$. Không nhầm lẫn giữa tập rỗng $\\varnothing$ và tập $\\{0\\}$ (tập $\\{0\\}$ có $1$ phần tử là số $0$).',
+          },
+        ],
+        tikzType: 'theory_bai2_subset_venn',
+        tikzCaption: 'Biểu đồ Ven tập con T ⊂ S (Hình 1.1) và quan hệ bao hàm ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ',
       },
       {
         id: 'bai-2-sec-2',
@@ -198,6 +246,16 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
               '• Khoảng:\n  $(a; b) = \\{x \\in \\mathbb{R} \\mid a < x < b\\}$;\n  $(a; +\\infty) = \\{x \\in \\mathbb{R} \\mid x > a\\}$;\n  $(-\\infty; b) = \\{x \\in \\mathbb{R} \\mid x < b\\}$;\n  $(-\\infty; +\\infty) = \\mathbb{R}$.\n• Đoạn:\n  $[a; b] = \\{x \\in \\mathbb{R} \\mid a \\le x \\le b\\}$.\n• Nửa khoảng:\n  $[a; b) = \\{x \\in \\mathbb{R} \\mid a \\le x < b\\}$;\n  $(a; b] = \\{x \\in \\mathbb{R} \\mid a < x \\le b\\}$;\n  $[a; +\\infty) = \\{x \\in \\mathbb{R} \\mid x \\ge a\\}$;\n  $(-\\infty; b] = \\{x \\in \\mathbb{R} \\mid x \\le b\\}$.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý biểu diễn tập số trên trục số (SGK trang 16)',
+            content:
+              '• Dấu ngoặc vuông "$[$", "$]$" biểu thị **có lấy đầu mút** ($\\le, \\ge$); dấu ngoặc tròn "$($" , "$)$" biểu thị **không lấy đầu mút** ($<, >$).\n• Tại hai đầu $-\\infty$ và $+\\infty$ luôn sử dụng ngoặc tròn. Tập số nguyên dương kí hiệu $\\mathbb{N}^* = \\{1; 2; 3; \\dots\\}$.',
+          },
+        ],
+        tikzType: 'theory_bai2_intervals_axis',
+        tikzCaption: 'Biểu diễn khoảng, đoạn, nửa khoảng trên trục số (SGK Tập 1, trang 16)',
       },
       {
         id: 'bai-2-sec-3',
@@ -215,17 +273,16 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
             note: 'Đặc biệt: nếu $A \\cap B = \\varnothing$ thì $n(A \\cup B) = n(A) + n(B)$.',
           },
         ],
-        tikzCode: `\\begin{tikzpicture}
-\\draw (-2.6,-1.6) rectangle (2.6,1.6);
-\\draw (-0.7,0) circle (1.1);
-\\draw (0.7,0) circle (1.1);
-\\node at (-1.3,0.9) {$A$};
-\\node at (1.3,0.9) {$B$};
-\\node at (0,0) {$A \\cap B$};
-\\node at (-1.2,-0.1) {$A \\setminus B$};
-\\node at (1.2,-0.1) {$B \\setminus A$};
-\\end{tikzpicture}`,
-        tikzCaption: 'Biểu đồ Ven minh hoạ giao, hợp và hiệu của hai tập hợp A, B',
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét quan trọng (SGK trang 17–18)',
+            content:
+              '• Phép hiệu hai tập hợp **không có tính giao hoán**: nói chung $S \\setminus T \\ne T \\setminus S$.\n• Chỉ nói đến phần bù $C_S T$ khi $T \\subset S$; luôn có $C_S S = \\varnothing$, $C_S \\varnothing = S$ và $C_{\\mathbb{R}} A = \\mathbb{R} \\setminus A$.\n• Khi thực hiện phép toán trên khoảng/đoạn, nên vẽ trục số và kiểm tra kĩ xem các đầu mút có thuộc kết quả hay không.',
+          },
+        ],
+        tikzType: 'theory_bai2_set_ops_venn',
+        tikzCaption: 'Biểu đồ Ven giao S ∩ T, hợp S ∪ T, hiệu S \\ T và phần bù C_S T (Hình 1.2 – 1.5 SGK)',
       },
     ],
     quickFormulas: [
@@ -288,6 +345,14 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
               '• Dạng tổng quát: $ax + by \\le c$ ($ax + by \\ge c$, $ax + by < c$, $ax + by > c$) với $a, b, c \\in \\mathbb{R}$ và $a^2 + b^2 \\ne 0$.\n• Cặp số $(x_0; y_0)$ là một nghiệm của $ax + by \\le c$ khi và chỉ khi $ax_0 + by_0 \\le c$ là bất đẳng thức đúng.',
           },
         ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét (SGK trang 23)',
+            content:
+              '• Bất phương trình bậc nhất hai ẩn **luôn có vô số nghiệm**.\n• Lưu ý nhận diện: các bất phương trình chứa $x^2, y^2, xy, \\dfrac{1}{x}, \\sqrt{x}$ hoặc có đồng thời $a = b = 0$ đều **không phải** là bất phương trình bậc nhất hai ẩn.',
+          },
+        ],
       },
       {
         id: 'bai-3-sec-2',
@@ -301,19 +366,18 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
             label: 'Khung kiến thức: Cách biểu diễn miền nghiệm của BPT ax + by ≤ c (SGK trang 24)',
             formula:
               '• Bước 1: Vẽ đường thẳng $d: ax + by = c$ trên mặt phẳng toạ độ $Oxy$.\n• Bước 2: Lấy một điểm $M_0(x_0; y_0)$ không thuộc $d$ (nếu $c \\ne 0$ thường chọn gốc toạ độ $O(0; 0)$; nếu $c = 0$ thường chọn $(1; 0)$ hoặc $(0; 1)$).\n• Bước 3: Tính $ax_0 + by_0$ và so sánh với $c$.\n• Bước 4: Nếu $ax_0 + by_0 < c$ thì nửa mặt phẳng bờ $d$ chứa $M_0$ là miền nghiệm của bất phương trình. Nếu $ax_0 + by_0 > c$ thì nửa mặt phẳng bờ $d$ không chứa $M_0$ là miền nghiệm của bất phương trình.',
-            note: 'Chú ý: Miền nghiệm của bất phương trình $ax + by < c$ là miền nghiệm của bất phương trình $ax + by \\le c$ bỏ đi đường thẳng $ax + by = c$ và biểu diễn đường thẳng bằng nét đứt.',
           },
         ],
-        tikzCode: `\\begin{tikzpicture}
-\\draw[->] (-1,0) -- (3.5,0) node[below] {$x$};
-\\draw[->] (0,-1) -- (0,3.2) node[left] {$y$};
-\\node at (-0.25,-0.25) {$O$};
-\\draw[thick] (-0.5,2.5) -- (2.5,-0.5);
-\\node at (2.1,1.3) {$d: x+y=2$};
-\\fill (0,0) circle (1.5pt);
-\\node at (0.6,0.4) {$M_0(0;0)$};
-\\end{tikzpicture}`,
-        tikzCaption: 'Đường thẳng bờ d: ax + by = c chia mặt phẳng Oxy thành hai nửa mặt phẳng',
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý khi vẽ miền nghiệm (SGK trang 24)',
+            content:
+              '• Miền nghiệm của bất phương trình $ax + by < c$ (hoặc $> c$) **không kể bờ $d$**, nên ta vẽ đường thẳng $d$ bằng **nét đứt**.\n• Miền nghiệm của bất phương trình $ax + by \\le c$ (hoặc $\\ge c$) **có kể bờ $d$**, nên ta vẽ đường thẳng $d$ bằng **nét liền**.\n• Khi $c = 0$, đường thẳng $d$ đi qua gốc toạ độ $O(0; 0)$ nên **không được chọn $O(0; 0)$** làm điểm thử.',
+          },
+        ],
+        tikzType: 'theory_bai3_bpt_halfplane',
+        tikzCaption: 'Biểu diễn miền nghiệm của bất phương trình ax + by ≤ c trên mặt phẳng Oxy (SGK trang 24)',
       },
     ],
     quickFormulas: [
@@ -365,6 +429,14 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
               '• Hệ bất phương trình bậc nhất hai ẩn là một hệ gồm hai hay nhiều bất phương trình bậc nhất hai ẩn.\n• Cặp số $(x_0; y_0)$ là nghiệm của hệ khi $(x_0; y_0)$ đồng thời nghiệm đúng tất cả các bất phương trình trong hệ.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý khi kiểm tra nghiệm của hệ BPT',
+            content:
+              'Cặp số $(x_0; y_0)$ là nghiệm của hệ khi và chỉ khi nó thoả mãn **đồng thời tất cả** các bất phương trình trong hệ. Chỉ cần không thoả mãn **một** bất phương trình trong hệ thì $(x_0; y_0)$ không phải là nghiệm.',
+          },
+        ],
       },
       {
         id: 'bai-4-sec-2',
@@ -378,9 +450,18 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
             label: 'Khung kiến thức: Cách xác định miền nghiệm của hệ BPT bậc nhất hai ẩn (SGK trang 28)',
             formula:
               '• Trên cùng một mặt phẳng toạ độ, xác định miền nghiệm của mỗi bất phương trình bậc nhất hai ẩn trong hệ và gạch bỏ miền còn lại.\n• Miền không bị gạch là miền nghiệm của hệ bất phương trình đã cho.',
-            note: 'Phương trình của trục $Ox$ là $y = 0$ và phương trình của trục $Oy$ là $x = 0$.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý (SGK trang 28)',
+            content:
+              '• Phương trình trục hoành $Ox$ là $y = 0$ (nửa mặt phẳng $y \\ge 0$ nằm phía trên trục $Ox$); phương trình trục tung $Oy$ là $x = 0$ (nửa mặt phẳng $x \\ge 0$ nằm bên phải trục $Oy$).\n• Miền nghiệm của hệ có thể là một miền đa giác lồi khép kín, một miền không bị chặn, hoặc thậm chí là tập rỗng $\\varnothing$.',
+          },
+        ],
+        tikzType: 'theory_bai4_system_feasible',
+        tikzCaption: 'Miền đa giác nghiệm OABC (phần không bị gạch) của hệ bất phương trình bậc nhất hai ẩn',
       },
       {
         id: 'bai-4-sec-3',
@@ -390,11 +471,21 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
         ],
         formulas: [
           {
-            label: 'Quy trình tìm giá trị lớn nhất / nhỏ nhất của F(x; y) = ax + by trên miền đa giác (SGK trang 29)',
+            label: 'Khung kiến thức: Tìm GTLN, GTNN của F(x; y) = ax + by trên miền đa giác (SGK trang 29)',
             formula:
               '• Bước 1: Xác định miền nghiệm của hệ bất phương trình trên mặt phẳng $Oxy$. Tìm toạ độ các đỉnh của miền đa giác nghiệm.\n• Bước 2: Tính giá trị của biểu thức $F(x; y) = ax + by$ tại các đỉnh của đa giác đó.\n• Bước 3: So sánh các giá trị thu được ở Bước 2 để kết luận giá trị lớn nhất hoặc giá trị nhỏ nhất của $F(x; y)$.',
           },
         ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét khi giải bài toán tối ưu thực tế',
+            content:
+              '• Luôn đặt đầy đủ các ràng buộc không âm ($x \\ge 0, y \\ge 0$) theo ý nghĩa thực tế của bài toán.\n• Toạ độ mỗi đỉnh của miền đa giác được tìm bằng cách giải hệ $2$ phương trình bậc nhất hai ẩn của hai đường thẳng bờ cắt nhau tại đỉnh đó.',
+          },
+        ],
+        tikzType: 'theory_bai4_linear_opt',
+        tikzCaption: 'Giá trị lớn nhất / nhỏ nhất của F(x; y) = ax + by luôn đạt tại một đỉnh của miền đa giác nghiệm',
       },
     ],
     quickFormulas: [
@@ -453,11 +544,95 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
               '$$\\tan\\alpha = \\frac{\\sin\\alpha}{\\cos\\alpha}\\; (\\alpha \\ne 90^\\circ);\\quad \\cot\\alpha = \\frac{\\cos\\alpha}{\\sin\\alpha}\\; (\\alpha \\notin \\{0^\\circ; 180^\\circ\\});\\quad \\tan\\alpha = \\frac{1}{\\cot\\alpha}\\; (\\alpha \\notin \\{0^\\circ; 90^\\circ; 180^\\circ\\})$$\n$$\\sin^2\\alpha + \\cos^2\\alpha = 1;\\quad 1 + \\tan^2\\alpha = \\frac{1}{\\cos^2\\alpha}\\; (\\alpha \\ne 90^\\circ);\\quad 1 + \\cot^2\\alpha = \\frac{1}{\\sin^2\\alpha}\\; (0^\\circ < \\alpha < 180^\\circ)$$',
           },
           {
-            label: 'Bảng 3.1 & 3.2: Giá trị lượng giác của các góc đặc biệt từ 0° đến 180° (SGK trang 34, 36)',
+            label: 'Bảng giá trị lượng giác của một số góc đặc biệt (SGK trang 34)',
             formula:
-              '• $\\alpha = 0^\\circ$: $\\sin 0^\\circ = 0,\\; \\cos 0^\\circ = 1,\\; \\tan 0^\\circ = 0,\\; \\cot 0^\\circ$: không xác định.\n• $\\alpha = 30^\\circ$: $\\sin 30^\\circ = \\dfrac{1}{2},\\; \\cos 30^\\circ = \\dfrac{\\sqrt{3}}{2},\\; \\tan 30^\\circ = \\dfrac{\\sqrt{3}}{3},\\; \\cot 30^\\circ = \\sqrt{3}$.\n• $\\alpha = 45^\\circ$: $\\sin 45^\\circ = \\dfrac{\\sqrt{2}}{2},\\; \\cos 45^\\circ = \\dfrac{\\sqrt{2}}{2},\\; \\tan 45^\\circ = 1,\\; \\cot 45^\\circ = 1$.\n• $\\alpha = 60^\\circ$: $\\sin 60^\\circ = \\dfrac{\\sqrt{3}}{2},\\; \\cos 60^\\circ = \\dfrac{1}{2},\\; \\tan 60^\\circ = \\sqrt{3},\\; \\cot 60^\\circ = \\dfrac{\\sqrt{3}}{3}$.\n• $\\alpha = 90^\\circ$: $\\sin 90^\\circ = 1,\\; \\cos 90^\\circ = 0,\\; \\tan 90^\\circ$: không xác định, $\\cot 90^\\circ = 0$.\n• $\\alpha = 120^\\circ$: $\\sin 120^\\circ = \\dfrac{\\sqrt{3}}{2},\\; \\cos 120^\\circ = -\\dfrac{1}{2},\\; \\tan 120^\\circ = -\\sqrt{3},\\; \\cot 120^\\circ = -\\dfrac{\\sqrt{3}}{3}$.\n• $\\alpha = 135^\\circ$: $\\sin 135^\\circ = \\dfrac{\\sqrt{2}}{2},\\; \\cos 135^\\circ = -\\dfrac{\\sqrt{2}}{2},\\; \\tan 135^\\circ = -1,\\; \\cot 135^\\circ = -1$.\n• $\\alpha = 150^\\circ$: $\\sin 150^\\circ = \\dfrac{1}{2},\\; \\cos 150^\\circ = -\\dfrac{\\sqrt{3}}{2},\\; \\tan 150^\\circ = -\\dfrac{\\sqrt{3}}{3},\\; \\cot 150^\\circ = -\\sqrt{3}$.\n• $\\alpha = 180^\\circ$: $\\sin 180^\\circ = 0,\\; \\cos 180^\\circ = -1,\\; \\tan 180^\\circ = 0,\\; \\cot 180^\\circ$: không xác định.',
+              'Sau đây là bảng giá trị lượng giác (GTLG) của một số góc đặc biệt mà chúng ta nên nhớ:',
+            table: {
+              cornerTopRight: '$\\alpha$',
+              cornerBottomLeft: 'GTLG',
+              headers: [
+                '$0^\\circ$',
+                '$30^\\circ$',
+                '$45^\\circ$',
+                '$60^\\circ$',
+                '$90^\\circ$',
+                '$120^\\circ$',
+                '$135^\\circ$',
+                '$150^\\circ$',
+                '$180^\\circ$',
+              ],
+              rows: [
+                {
+                  rowHeader: '$\\sin\\alpha$',
+                  cells: [
+                    '$0$',
+                    '$\\dfrac{1}{2}$',
+                    '$\\dfrac{\\sqrt{2}}{2}$',
+                    '$\\dfrac{\\sqrt{3}}{2}$',
+                    '$1$',
+                    '$\\dfrac{\\sqrt{3}}{2}$',
+                    '$\\dfrac{\\sqrt{2}}{2}$',
+                    '$\\dfrac{1}{2}$',
+                    '$0$',
+                  ],
+                },
+                {
+                  rowHeader: '$\\cos\\alpha$',
+                  cells: [
+                    '$1$',
+                    '$\\dfrac{\\sqrt{3}}{2}$',
+                    '$\\dfrac{\\sqrt{2}}{2}$',
+                    '$\\dfrac{1}{2}$',
+                    '$0$',
+                    '$-\\dfrac{1}{2}$',
+                    '$-\\dfrac{\\sqrt{2}}{2}$',
+                    '$-\\dfrac{\\sqrt{3}}{2}$',
+                    '$-1$',
+                  ],
+                },
+                {
+                  rowHeader: '$\\tan\\alpha$',
+                  cells: [
+                    '$0$',
+                    '$\\dfrac{\\sqrt{3}}{3}$',
+                    '$1$',
+                    '$\\sqrt{3}$',
+                    '$\\parallel$',
+                    '$-\\sqrt{3}$',
+                    '$-1$',
+                    '$-\\dfrac{\\sqrt{3}}{3}$',
+                    '$0$',
+                  ],
+                },
+                {
+                  rowHeader: '$\\cot\\alpha$',
+                  cells: [
+                    '$\\parallel$',
+                    '$\\sqrt{3}$',
+                    '$1$',
+                    '$\\dfrac{\\sqrt{3}}{3}$',
+                    '$0$',
+                    '$-\\dfrac{\\sqrt{3}}{3}$',
+                    '$-1$',
+                    '$-\\sqrt{3}$',
+                    '$\\parallel$',
+                  ],
+                },
+              ],
+            },
+            note: '**Chú ý:** Trong bảng, kí hiệu "$\\parallel$" để chỉ giá trị lượng giác không xác định.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý về dấu và điều kiện xác định (SGK trang 34–35)',
+            content:
+              '• Với mọi góc $0^\\circ \\le \\alpha \\le 180^\\circ$: luôn có $0 \\le \\sin\\alpha \\le 1$ và $-1 \\le \\cos\\alpha \\le 1$.\n• Nếu $\\alpha$ là **góc nhọn** ($0^\\circ < \\alpha < 90^\\circ$) thì $\\sin\\alpha, \\cos\\alpha, \\tan\\alpha, \\cot\\alpha$ đều **dương**.\n• Nếu $\\alpha$ là **góc tù** ($90^\\circ < \\alpha < 180^\\circ$) thì $\\sin\\alpha > 0$ còn $\\cos\\alpha, \\tan\\alpha, \\cot\\alpha$ đều **âm**.\n• $\\tan 90^\\circ$, $\\cot 0^\\circ$, $\\cot 180^\\circ$ không xác định.',
+          },
+        ],
+        tikzType: 'theory_bai5_unit_semicircle',
+        tikzCaption: 'Hình 3.1 (SGK Tập 1, trang 33): Nửa đường tròn đơn vị xác định sin α = y₀ và cos α = x₀',
       },
       {
         id: 'bai-5-sec-2',
@@ -474,6 +649,16 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
             note: 'Đối với hai góc phụ nhau ($0^\\circ \\le \\alpha \\le 90^\\circ$): $\\sin(90^\\circ - \\alpha) = \\cos\\alpha$, $\\cos(90^\\circ - \\alpha) = \\sin\\alpha$, $\\tan(90^\\circ - \\alpha) = \\cot\\alpha$, $\\cot(90^\\circ - \\alpha) = \\tan\\alpha$.',
           },
         ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét quan trọng khi dùng hệ thức sin²α + cos²α = 1',
+            content:
+              '• Khi biết $\\sin\\alpha = m$ ($0 < m < 1$), có **hai** góc $\\alpha$ bù nhau thoả mãn, do đó $\\cos\\alpha = \\pm\\sqrt{1 - m^2}$ (cần dựa vào giả thiết $\\alpha$ nhọn hay tù để chọn đúng dấu).\n• Trong tam giác $ABC$ bất kì: $A + B + C = 180^\\circ \\Rightarrow \\sin(A + B) = \\sin C$ và $\\cos(A + B) = -\\cos C$.',
+          },
+        ],
+        tikzType: 'theory_bai5_supplementary_angles',
+        tikzCaption: 'Hình 3.3 (SGK Tập 1, trang 36): Minh hoạ hai góc bù nhau α và 180° − α trên nửa đường tròn đơn vị',
       },
     ],
     quickFormulas: [
@@ -532,16 +717,16 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
             note: 'Hệ quả tính côsin góc theo ba cạnh: $\\cos A = \\dfrac{b^2 + c^2 - a^2}{2bc}$; $\\cos B = \\dfrac{c^2 + a^2 - b^2}{2ca}$; $\\cos C = \\dfrac{a^2 + b^2 - c^2}{2ab}$.',
           },
         ],
-        tikzCode: `\\begin{tikzpicture}
-\\draw[thick] (0,0) -- (4.2,0) -- (1.4,2.4) -- cycle;
-\\node at (-0.25,-0.2) {$B$};
-\\node at (4.45,-0.2) {$C$};
-\\node at (1.4,2.65) {$A$};
-\\node at (2.1,-0.25) {$a$};
-\\node at (3.0,1.4) {$b$};
-\\node at (0.45,1.4) {$c$};
-\\end{tikzpicture}`,
-        tikzCaption: 'Kí hiệu các cạnh a = BC, b = CA, c = AB và các góc A, B, C trong tam giác ABC',
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét về dấu của cos A và hình dạng tam giác',
+            content:
+              '• Góc $A$ nhọn $\\iff b^2 + c^2 > a^2$; góc $A$ vuông $\\iff b^2 + c^2 = a^2$ (Định lí Pythagore); góc $A$ tù $\\iff b^2 + c^2 < a^2$.\n• Trong một tam giác, góc đối diện với cạnh lớn nhất là góc lớn nhất.',
+          },
+        ],
+        tikzType: 'theory_bai6_cosine_triangle',
+        tikzCaption: 'Kí hiệu các cạnh a = BC, b = CA, c = AB và các góc A, B, C trong Định lí côsin',
       },
       {
         id: 'bai-6-sec-2',
@@ -556,15 +741,41 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
             note: 'Từ định lí sin suy ra: $a = 2R\\sin A,\\; b = 2R\\sin B,\\; c = 2R\\sin C$ và $R = \\dfrac{a}{2\\sin A} = \\dfrac{b}{2\\sin B} = \\dfrac{c}{2\\sin C}$.',
           },
         ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý khi vận dụng Định lí sin',
+            content:
+              '• Định lí sin đặc biệt hiệu quả khi biết **một cạnh và hai góc** (suy ra ngay góc thứ ba nhờ $A + B + C = 180^\\circ$) hoặc khi cần tính **bán kính đường tròn ngoại tiếp $R$**.\n• Nếu tính góc từ $\\sin B$, cần kiểm tra xem góc $B$ có thể là góc tù hay không (nên ưu tiên tính góc đối diện với cạnh nhỏ hơn vì góc đó chắc chắn là góc nhọn).',
+          },
+        ],
+        tikzType: 'theory_bai6_sine_circumcircle',
+        tikzCaption: 'Hình 3.7 (SGK Tập 1, trang 39): Tam giác ABC nội tiếp đường tròn (O; R) trong Định lí sin',
       },
       {
         id: 'bai-6-sec-3',
         title: '3. Giải tam giác và ứng dụng thực tế',
         theoryPoints: [
           'Việc tính độ dài các cạnh và số đo các góc của một tam giác khi biết một số yếu tố của tam giác đó được gọi là **giải tam giác**.',
-          '**Chú ý:** Áp dụng các định lí côsin, sin và sử dụng máy tính cầm tay, ta có thể tính (gần đúng) các cạnh và các góc của một tam giác trong các trường hợp sau: (1) Biết hai cạnh và góc xen giữa; (2) Biết ba cạnh; (3) Biết một cạnh và hai góc.',
+          'Trong đo đạc thực tế (tính chiều cao toà nhà/cây, tính khoảng cách giữa hai điểm không thể đo trực tiếp qua sông hay qua vật cản), ta thường mô hình hoá bằng một hoặc hai tam giác rồi áp dụng định lí côsin và định lí sin.',
         ],
-        formulas: [],
+        formulas: [
+          {
+            label: 'Khung kiến thức: Ba trường hợp cơ bản của bài toán giải tam giác (SGK trang 40)',
+            formula:
+              '• **Trường hợp 1 (Biết hai cạnh và góc xen giữa — c.g.c):** Dùng **định lí côsin** tính cạnh thứ ba, sau đó dùng hệ quả định lí côsin (hoặc định lí sin) tính các góc còn lại.\n• **Trường hợp 2 (Biết ba cạnh — c.c.c):** Dùng **hệ quả định lí côsin** tính hai góc, rồi suy ra góc thứ ba từ tổng ba góc bằng $180^\\circ$.\n• **Trường hợp 3 (Biết một cạnh và hai góc — g.c.g):** Tìm góc thứ ba nhờ $A + B + C = 180^\\circ$, sau đó dùng **định lí sin** tính hai cạnh còn lại.',
+          },
+        ],
+        notes: [
+          {
+            type: 'chu_y',
+            title: 'Chú ý khi tính toán kết quả gần đúng (SGK trang 40)',
+            content:
+              'Khi giải tam giác bằng máy tính cầm tay, nên giữ nguyên giá trị trung gian (hoặc lưu vào bộ nhớ máy tính) và chỉ làm tròn ở kết quả cuối cùng để tránh tích luỹ sai số. Nhớ kiểm tra máy tính đang ở chế độ đơn vị **độ (Deg)**.',
+          },
+        ],
+        tikzType: 'theory_bai6_solve_triangle_app',
+        tikzCaption: 'Mô hình giải tam giác ứng dụng đo khoảng cách qua sông (SGK Tập 1, trang 40)',
       },
       {
         id: 'bai-6-sec-4',
@@ -580,6 +791,16 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
             note: 'Công thức đường trung tuyến mở rộng (Bài 3.16 SGK trang 44): $m_a^2 = \\dfrac{2(b^2 + c^2) - a^2}{4}$.',
           },
         ],
+        notes: [
+          {
+            type: 'nhan_xet',
+            title: 'Nhận xét chọn nhanh công thức diện tích & suy ra r, R, chiều cao',
+            content:
+              '• Từ diện tích $S$, ta tính nhanh các yếu tố quan trọng khác của tam giác:\n  – Bán kính đường tròn nội tiếp: $r = \\dfrac{S}{p}$;\n  – Bán kính đường tròn ngoại tiếp: $R = \\dfrac{abc}{4S}$;\n  – Chiều cao tương ứng cạnh $a$: $h_a = \\dfrac{2S}{a}$.',
+          },
+        ],
+        tikzType: 'theory_bai6_area_incircle',
+        tikzCaption: 'Đường cao h_a và đường tròn nội tiếp (I; r) trong công thức tính diện tích tam giác ABC',
       },
     ],
     quickFormulas: [
