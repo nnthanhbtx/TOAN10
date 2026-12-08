@@ -1,4 +1,5 @@
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
@@ -9,6 +10,32 @@ dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const DATA_DIR = path.join(__dirname, '.aistudio');
+const RESULTS_DB_FILE = path.join(DATA_DIR, 'server_exam_results.json');
+const CUSTOM_EXAMS_DB_FILE = path.join(DATA_DIR, 'server_custom_exams.json');
+
+function readJsonArrayFile(filePath: string): any[] {
+  try {
+    if (!fs.existsSync(filePath)) return [];
+    const raw = fs.readFileSync(filePath, 'utf8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeJsonArrayFile(filePath: string, data: any[]): void {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+  } catch (err) {
+    console.error('Error writing file:', filePath, err);
+  }
+}
 
 const PDF_SYSTEM_INSTRUCTION = `Bạn là chuyên gia số hóa đề thi Toán THPT Việt Nam.
 Nhiệm vụ của bạn là đọc toàn bộ nội dung file PDF đề thi Toán được cung cấp và chuyển đổi chính xác 100% sang định dạng văn bản chuẩn dưới đây để hệ thống tạo đề tương tác:
@@ -43,6 +70,89 @@ async function startServer() {
   const PORT = 3000;
 
   app.use(express.json({ limit: '35mb' }));
+
+  // 1. API đồng bộ kết quả bài làm của học sinh từ mọi thiết bị về máy giáo viên
+  app.get('/api/exam-results', (_req, res) => {
+    const entries = readJsonArrayFile(RESULTS_DB_FILE);
+    res.json({ status: 'success', entries });
+  });
+
+  app.post('/api/exam-results', (req, res) => {
+    try {
+      const current = readJsonArrayFile(RESULTS_DB_FILE);
+      const map = new Map<string, any>();
+      current.forEach((item) => {
+        if (item && item.id) {
+          map.set(String(item.id), item);
+        }
+      });
+
+      const incoming = req.body?.entry
+        ? [req.body.entry]
+        : Array.isArray(req.body?.entries)
+        ? req.body.entries
+        : [];
+
+      incoming.forEach((item: any) => {
+        if (item && item.id && item.studentName) {
+          map.set(String(item.id), {
+            ...item,
+            isCurrentUser: false,
+          });
+        }
+      });
+
+      const merged = Array.from(map.values());
+      writeJsonArrayFile(RESULTS_DB_FILE, merged);
+      res.json({ status: 'success', total: merged.length, entries: merged });
+    } catch (error: any) {
+      res.status(500).json({ status: 'error', message: error?.message || 'Lỗi lưu kết quả.' });
+    }
+  });
+
+  app.delete('/api/exam-results/:id', (req, res) => {
+    const targetId = String(req.params.id || '');
+    const current = readJsonArrayFile(RESULTS_DB_FILE);
+    const filtered = current.filter((item) => String(item?.id) !== targetId);
+    writeJsonArrayFile(RESULTS_DB_FILE, filtered);
+    res.json({ status: 'success', total: filtered.length });
+  });
+
+  app.delete('/api/exam-results', (_req, res) => {
+    writeJsonArrayFile(RESULTS_DB_FILE, []);
+    res.json({ status: 'success', total: 0 });
+  });
+
+  // 2. API đồng bộ đề thi tự tạo từ Word/PDF để khi gửi link cho học sinh, máy học sinh tự nhận đề
+  app.get('/api/custom-exams', (_req, res) => {
+    const exams = readJsonArrayFile(CUSTOM_EXAMS_DB_FILE);
+    res.json({ status: 'success', exams });
+  });
+
+  app.post('/api/custom-exams', (req, res) => {
+    try {
+      const current = readJsonArrayFile(CUSTOM_EXAMS_DB_FILE);
+      const map = new Map<string, any>();
+      current.forEach((ex) => {
+        if (ex && ex.id) map.set(String(ex.id), ex);
+      });
+      const incoming = req.body?.exam
+        ? [req.body.exam]
+        : Array.isArray(req.body?.exams)
+        ? req.body.exams
+        : [];
+      incoming.forEach((ex: any) => {
+        if (ex && ex.id && ex.id !== 'empty-exam') {
+          map.set(String(ex.id), ex);
+        }
+      });
+      const merged = Array.from(map.values());
+      writeJsonArrayFile(CUSTOM_EXAMS_DB_FILE, merged);
+      res.json({ status: 'success', total: merged.length });
+    } catch (error: any) {
+      res.status(500).json({ status: 'error', message: error?.message || 'Lỗi lưu đề thi.' });
+    }
+  });
 
   app.post('/api/parse-pdf', async (req, res) => {
     try {

@@ -39,6 +39,12 @@ import {
   getSavedAutoSyncSheet,
   saveAutoSyncSheet,
   sendEntryToGoogleSheet,
+  pushResultToServer,
+  fetchResultsFromServer,
+  deleteResultOnServer,
+  clearAllResultsOnServer,
+  pushCustomExamToServer,
+  fetchCustomExamsFromServer,
 } from './utils/googleSheetWebhook';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import {
@@ -715,6 +721,7 @@ export default function App() {
     }
     setTargetLessonForImport(null);
     resetSessionState(enrichedExam);
+    void pushCustomExamToServer(enrichedExam);
   };
 
   // Toggle bookmark
@@ -835,7 +842,10 @@ export default function App() {
       ...prev.map((item) => ({ ...item, isCurrentUser: false })),
     ]);
 
-    // Tự động gửi kết quả lên Google Sheet nếu đã cấu hình URL Web App
+    // 1. Tự động gửi kết quả bài làm của học sinh về máy chủ App để lưu trực tiếp vào App trên máy giáo viên
+    void pushResultToServer(newEntry);
+
+    // 2. Tự động gửi kết quả lên Google Sheet / Google Drive nếu đã cấu hình URL Web App
     if (googleSheetUrl.trim() && autoSyncSheet) {
       sendEntryToGoogleSheet(googleSheetUrl, newEntry).catch(() => {
         // ignore background network errors
@@ -874,6 +884,7 @@ export default function App() {
       created,
       ...prev.map((item) => ({ ...item, isCurrentUser: false })),
     ]);
+    void pushResultToServer(created);
     if (googleSheetUrl.trim() && autoSyncSheet) {
       sendEntryToGoogleSheet(googleSheetUrl, created).catch(() => {});
     }
@@ -881,10 +892,12 @@ export default function App() {
 
   const handleDeleteLeaderboardEntry = (id: string) => {
     setLeaderboardEntries((prev) => prev.filter((item) => item.id !== id));
+    void deleteResultOnServer(id);
   };
 
   const handleResetLeaderboardDefault = () => {
     setLeaderboardEntries(INITIAL_LEADERBOARD_ENTRIES);
+    void clearAllResultsOnServer();
   };
 
   const handleChangeGoogleSheetUrl = (url: string) => {
@@ -897,13 +910,65 @@ export default function App() {
     saveAutoSyncSheet(enabled);
   };
 
-  const handleMergeEntriesFromSheet = (sheetEntries: LeaderboardEntry[]) => {
+  const handleMergeEntriesFromSheet = useCallback((sheetEntries: LeaderboardEntry[]) => {
     setLeaderboardEntries((prev) => {
       const existingIds = new Set(prev.map((item) => item.id));
-      const newOnes = sheetEntries.filter((item) => !existingIds.has(item.id));
+      const newOnes = sheetEntries.filter((item) => item && item.id && !existingIds.has(item.id));
+      if (newOnes.length === 0) return prev;
       return [...newOnes, ...prev];
     });
-  };
+  }, []);
+
+  // Tự động nhận Link giao đề cho học sinh (?exam=...&sheet=...) và đồng bộ kết quả bài làm của học sinh về App trên máy giáo viên
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const sheetParam = params.get('sheet');
+      const examParam = params.get('exam');
+
+      if (sheetParam && sheetParam.startsWith('https://script.google.com/')) {
+        setGoogleSheetUrl(sheetParam);
+        saveGoogleSheetUrl(sheetParam);
+        setAutoSyncSheet(true);
+        saveAutoSyncSheet(true);
+      }
+
+      if (examParam) {
+        setSelectedExamId(examParam);
+      }
+    } catch {
+      // ignore URL parse error
+    }
+
+    // Đồng bộ đề tự tạo từ máy giáo viên sang máy học sinh
+    fetchCustomExamsFromServer()
+      .then((serverExams) => {
+        if (serverExams.length > 0) {
+          setAllExams((prev) => {
+            const existingIds = new Set(prev.map((e) => e.id));
+            const added = serverExams.filter((e: ExamSet) => e && e.id && !existingIds.has(e.id));
+            return added.length > 0 ? [...added, ...prev] : prev;
+          });
+        }
+      })
+      .catch(() => {});
+
+    // Đồng bộ trực tiếp toàn bộ kết quả học sinh nộp từ các thiết bị khác về App trên máy giáo viên
+    const syncResults = () => {
+      if (!navigator.onLine) return;
+      fetchResultsFromServer()
+        .then((serverEntries) => {
+          if (serverEntries.length > 0) {
+            handleMergeEntriesFromSheet(serverEntries);
+          }
+        })
+        .catch(() => {});
+    };
+
+    syncResults();
+    const timer = window.setInterval(syncResults, 8000);
+    return () => window.clearInterval(timer);
+  }, [handleMergeEntriesFromSheet]);
 
   const sortedAllEntries = useMemo(() => {
     return sortLeaderboardEntries(leaderboardEntries);
@@ -1721,7 +1786,7 @@ export default function App() {
         }
       />
 
-      {/* Leaderboard Modal */}
+      {/* Leaderboard & Google Drive Statistics Modal */}
       <LeaderboardModal
         isOpen={isLeaderboardOpen}
         onClose={() => setIsLeaderboardOpen(false)}
@@ -1733,6 +1798,9 @@ export default function App() {
         onAddManualEntry={handleAddManualLeaderboardEntry}
         onDeleteEntry={handleDeleteLeaderboardEntry}
         onResetDefault={handleResetLeaderboardDefault}
+        webAppUrl={googleSheetUrl}
+        onChangeWebAppUrl={handleChangeGoogleSheetUrl}
+        onMergeEntriesFromSheet={handleMergeEntriesFromSheet}
         onOpenGoogleSheetSync={() => {
           setIsLeaderboardOpen(false);
           setIsGoogleSheetModalOpen(true);

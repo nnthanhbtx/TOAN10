@@ -175,10 +175,10 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onOpenLeaderboard}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-400/50 hover:bg-amber-500/25 hover:text-white transition-all whitespace-nowrap font-bold shadow-xs"
-              title="Xem Bảng Xếp Hạng & Đồng bộ Google Sheet"
+              title="Thống kê kết quả làm bài từ Google Drive & Bảng Xếp Hạng"
             >
               <Trophy className="w-3.5 h-3.5 text-amber-400" />
-              <span>Bảng Xếp Hạng</span>
+              <span>Thống Kê Kết Quả</span>
               <span className="px-1.5 py-0.2 rounded-full bg-amber-400/25 text-amber-200 text-[10px] font-mono">
                 {leaderboardCount}
               </span>

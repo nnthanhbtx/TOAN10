@@ -174,7 +174,7 @@ function doGet(e) {
       return jsonResponse({ status: 'success', entries: [] });
     }
 
-    const data = sheet.getRange(2, 1, lastRow - 1, 14).getValues();
+    const data = sheet.getRange(2, 1, lastRow - 1, 16).getValues();
     const entries = data.map(function(row, idx) {
       const rawExamTitle = String(row[4] || '03').replace(/^Đề\\s*/i, '').trim();
       return {
@@ -190,7 +190,9 @@ function doGet(e) {
         part4Score: Number(row[8] || 0),
         totalScore: Number(row[9] || 0),
         durationSeconds: Number(row[12] || 1200),
-        rank: String(row[11] || 'Khá')
+        rank: String(row[11] || 'Khá'),
+        violationCount: Number(row[14] || 0),
+        violationDetails: String(row[15] || 'Không vi phạm')
       };
     });
 
@@ -259,11 +261,27 @@ export async function testGoogleSheetConnection(
   webAppUrl: string
 ): Promise<{ ok: boolean; message: string }> {
   const cleanUrl = webAppUrl.trim();
-  if (!cleanUrl || !cleanUrl.startsWith('https://script.google.com/')) {
+  if (
+    !cleanUrl ||
+    (!cleanUrl.startsWith('https://script.google.com/') &&
+      !cleanUrl.includes('docs.google.com/spreadsheets') &&
+      !cleanUrl.includes('drive.google.com/'))
+  ) {
     return {
       ok: false,
       message:
-        'URL không hợp lệ. URL Web App phải bắt đầu bằng https://script.google.com/macros/s/.../exec',
+        'URL không hợp lệ. Hãy dán link Web App (https://script.google.com/macros/s/.../exec) hoặc link bảng tính Google Sheet / Google Drive chia sẻ quyền xem.',
+    };
+  }
+
+  if (
+    cleanUrl.includes('docs.google.com/spreadsheets') ||
+    cleanUrl.includes('drive.google.com/')
+  ) {
+    const res = await fetchExamResultsFromGoogleDrive(cleanUrl);
+    return {
+      ok: res.ok,
+      message: res.message,
     };
   }
 
@@ -282,7 +300,7 @@ export async function testGoogleSheetConnection(
         ok: true,
         message:
           data.message ||
-          'Kết nối thành công! Trang tính Google Sheet đã sẵn sàng nhận điểm thi.',
+          'Kết nối thành công! Trang tính trên Google Drive đã sẵn sàng nhận và thống kê điểm thi.',
       };
     }
     return {
@@ -303,8 +321,8 @@ export async function sendEntryToGoogleSheet(
   entry: LeaderboardEntry
 ): Promise<{ ok: boolean; message: string }> {
   const cleanUrl = webAppUrl.trim();
-  if (!cleanUrl) {
-    return { ok: false, message: 'Chưa cấu hình URL Google Sheet.' };
+  if (!cleanUrl || !cleanUrl.startsWith('https://script.google.com/')) {
+    return { ok: false, message: 'Chưa cấu hình URL Web App Google Sheet.' };
   }
 
   try {
@@ -323,7 +341,7 @@ export async function sendEntryToGoogleSheet(
     if (data && data.status === 'success') {
       return {
         ok: true,
-        message: data.message || 'Đã gửi điểm thi lên Google Sheet thành công!',
+        message: data.message || 'Đã gửi điểm thi lên Google Drive / Sheet thành công!',
       };
     }
     return {
@@ -346,7 +364,7 @@ export async function sendEntryToGoogleSheet(
       });
       return {
         ok: true,
-        message: 'Đã gửi dữ liệu bài thi tới Google Sheet!',
+        message: 'Đã gửi dữ liệu bài thi tới Google Drive / Sheet!',
       };
     } catch {
       return {
@@ -362,8 +380,12 @@ export async function syncAllEntriesToGoogleSheet(
   entries: LeaderboardEntry[]
 ): Promise<{ ok: boolean; message: string }> {
   const cleanUrl = webAppUrl.trim();
-  if (!cleanUrl) {
-    return { ok: false, message: 'Vui lòng dán URL Web App Google Sheet trước khi đồng bộ.' };
+  if (!cleanUrl || !cleanUrl.startsWith('https://script.google.com/')) {
+    return {
+      ok: false,
+      message:
+        'Để đẩy điểm từ App lên Google Drive / Sheet, vui lòng dùng URL Web App (https://script.google.com/macros/s/.../exec).',
+    };
   }
 
   try {
@@ -399,58 +421,417 @@ export async function syncAllEntriesToGoogleSheet(
   }
 }
 
-export async function fetchEntriesFromGoogleSheet(
-  webAppUrl: string
-): Promise<{ ok: boolean; entries?: LeaderboardEntry[]; message: string }> {
-  const cleanUrl = webAppUrl.trim();
-  if (!cleanUrl) {
-    return { ok: false, message: 'Vui lòng dán URL Web App Google Sheet trước khi tải dữ liệu.' };
+function computeRankFromScore(total: number): LeaderboardEntry['rank'] {
+  if (total >= 9.0) return 'Xuất sắc';
+  if (total >= 8.0) return 'Giỏi';
+  if (total >= 6.5) return 'Khá';
+  if (total >= 5.0) return 'Trung bình';
+  return 'Cần cố gắng';
+}
+
+function parseDurationToSeconds(raw: string | number | undefined): number {
+  if (typeof raw === 'number' && !Number.isNaN(raw) && raw > 0) {
+    return Math.round(raw);
+  }
+  const str = String(raw || '').trim();
+  if (!str) return 1200;
+  const minSecMatch = str.match(/(\d+)\s*p(?:hút)?\s*(\d+)?/i);
+  if (minSecMatch) {
+    const m = parseInt(minSecMatch[1], 10) || 0;
+    const s = parseInt(minSecMatch[2] || '0', 10) || 0;
+    return Math.max(1, m * 60 + s);
+  }
+  const num = parseFloat(str.replace(',', '.'));
+  if (!Number.isNaN(num) && num > 0) {
+    return num <= 180 ? Math.round(num * 60) : Math.round(num);
+  }
+  return 1200;
+}
+
+function parseCsvRows(csvText: string): string[][] {
+  const rows: string[][] = [];
+  let currentRow: string[] = [];
+  let currentCell = '';
+  let inQuotes = false;
+  const cleaned = csvText.replace(/^\uFEFF/, '');
+
+  for (let i = 0; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    const next = cleaned[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        currentCell += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        currentCell += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        currentRow.push(currentCell.trim());
+        currentCell = '';
+      } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+        if (ch === '\r') i++;
+        currentRow.push(currentCell.trim());
+        if (currentRow.some((c) => c !== '')) {
+          rows.push(currentRow);
+        }
+        currentRow = [];
+        currentCell = '';
+      } else if (ch !== '\r') {
+        currentCell += ch;
+      }
+    }
+  }
+  if (currentCell.length > 0 || currentRow.length > 0) {
+    currentRow.push(currentCell.trim());
+    if (currentRow.some((c) => c !== '')) {
+      rows.push(currentRow);
+    }
+  }
+  return rows;
+}
+
+const VALID_RANKS = new Set<LeaderboardEntry['rank']>([
+  'Xuất sắc',
+  'Giỏi',
+  'Khá',
+  'Trung bình',
+  'Cần cố gắng',
+]);
+
+export function parseResultsFromCsvOrJsonText(rawText: string): LeaderboardEntry[] {
+  const trimmed = rawText.trim();
+  if (!trimmed) return [];
+
+  // 1. Try JSON format first
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      const list = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(parsed.entries)
+        ? parsed.entries
+        : Array.isArray(parsed.data)
+        ? parsed.data
+        : [];
+      return list
+        .map((item: any, idx: number) => {
+          const p1 = Number(item.part1Score ?? item.p1 ?? 0) || 0;
+          const p2 = Number(item.part2Score ?? item.p2 ?? 0) || 0;
+          const p3 = Number(item.part3Score ?? item.p3 ?? 0) || 0;
+          const p4 = Number(item.part4Score ?? item.p4 ?? 0) || 0;
+          const total =
+            item.totalScore !== undefined
+              ? Number(item.totalScore) || 0
+              : Math.round((p1 + p2 + p3 + p4) * 100) / 100;
+          const rawTitle = String(item.examTitle || item.exam || 'đề ôn gk1 06')
+            .replace(/^Đề\s*/i, '')
+            .trim();
+          const rankCandidate = String(item.rank || '').trim() as LeaderboardEntry['rank'];
+          return {
+            id: String(item.id || `drive-json-${idx}-${Date.now()}`),
+            studentName: String(item.studentName || item.name || 'Học sinh').trim(),
+            className: String(item.className || item.class || '10A1').trim(),
+            examId: String(item.examId || `de-so-${rawTitle}`),
+            examTitle: rawTitle || 'đề ôn gk1 06',
+            part1Score: p1,
+            part2Score: p2,
+            part3Score: p3,
+            part4Score: p4,
+            totalScore: total,
+            durationSeconds: parseDurationToSeconds(
+              item.durationSeconds ?? item.durationFormatted ?? item.duration
+            ),
+            rank: VALID_RANKS.has(rankCandidate) ? rankCandidate : computeRankFromScore(total),
+            submittedAt: String(item.submittedAt || new Date().toISOString()),
+            violationCount: Number(item.violationCount || 0) || 0,
+            violationDetails: String(item.violationDetails || 'Không vi phạm'),
+          };
+        })
+        .filter((e: LeaderboardEntry) => Boolean(e.studentName));
+    } catch {
+      // fall through to CSV parser
+    }
   }
 
+  // 2. Parse CSV format (exported from Google Sheet / Google Drive)
+  const rows = parseCsvRows(trimmed);
+  if (rows.length === 0) return [];
+
+  const firstRowJoined = rows[0].join(' ').toLowerCase();
+  const hasHeader =
+    firstRowJoined.includes('họ và tên') ||
+    firstRowJoined.includes('học sinh') ||
+    firstRowJoined.includes('tổng điểm') ||
+    firstRowJoined.includes('stt') ||
+    firstRowJoined.includes('student');
+
+  const dataRows = hasHeader ? rows.slice(1) : rows;
+  const entries: LeaderboardEntry[] = [];
+
+  dataRows.forEach((cols, idx) => {
+    if (cols.length < 3) return;
+    const parseNum = (val: string | undefined) => {
+      if (!val) return 0;
+      const n = parseFloat(String(val).replace(',', '.'));
+      return Number.isNaN(n) ? 0 : n;
+    };
+
+    // Standard 12–16 column layout produced by App / Google Sheet:
+    // [0:STT, 1:Thời gian nộp, 2:Họ tên, 3:Lớp, 4:Đề thi, 5:P1, 6:P2, 7:P3, 8:P4, 9:Tổng điểm, 10:Thời gian làm, 11:Xếp loại, 12:Số giây, 13:Mã bài, 14:Số vi phạm, 15:Chi tiết vi phạm]
+    const studentName = (cols[2] || cols[1] || '').trim();
+    if (!studentName) return;
+
+    const submittedAt = cols[1] || new Date().toISOString();
+    const className = (cols[3] || '10A1').trim();
+    const rawExamTitle = (cols[4] || 'đề ôn gk1 06').replace(/^Đề\s*/i, '').trim();
+    const p1 = parseNum(cols[5]);
+    const p2 = parseNum(cols[6]);
+    const p3 = parseNum(cols[7]);
+    const p4 = parseNum(cols[8]);
+    const total =
+      cols[9] !== undefined && cols[9] !== ''
+        ? parseNum(cols[9])
+        : Math.round((p1 + p2 + p3 + p4) * 100) / 100;
+    const durationSec = cols[12]
+      ? parseDurationToSeconds(cols[12])
+      : parseDurationToSeconds(cols[10]);
+    const rankCandidate = (cols[11] || '').trim() as LeaderboardEntry['rank'];
+    const entryId = (cols[13] || `drive-csv-${idx + 1}-${studentName}-${total}`).trim();
+    const violationCount = cols[14] ? Math.max(0, parseInt(cols[14], 10) || 0) : 0;
+    const violationDetails = cols[15] || (violationCount > 0 ? `Vi phạm ${violationCount} lần` : 'Không vi phạm');
+
+    entries.push({
+      id: entryId,
+      studentName,
+      className,
+      examId: `de-so-${rawExamTitle.padStart(2, '0')}`,
+      examTitle: rawExamTitle || 'đề ôn gk1 06',
+      part1Score: p1,
+      part2Score: p2,
+      part3Score: p3,
+      part4Score: p4,
+      totalScore: total,
+      durationSeconds: durationSec,
+      rank: VALID_RANKS.has(rankCandidate) ? rankCandidate : computeRankFromScore(total),
+      submittedAt,
+      violationCount,
+      violationDetails,
+    });
+  });
+
+  return entries;
+}
+
+/**
+ * Tải danh sách kết quả làm bài của học sinh từ Google Drive / Google Sheet:
+ * Hỗ trợ:
+ * 1. Link Web App Google Apps Script (https://script.google.com/macros/s/.../exec)
+ * 2. Link bảng tính Google Sheet lưu trên Google Drive (https://docs.google.com/spreadsheets/d/<ID>/...)
+ * 3. Link tệp CSV/JSON chia sẻ trên Google Drive (https://drive.google.com/file/d/<ID>/...)
+ */
+export async function fetchExamResultsFromGoogleDrive(
+  inputUrl: string
+): Promise<{ ok: boolean; entries?: LeaderboardEntry[]; message: string }> {
+  const cleanUrl = inputUrl.trim();
+  if (!cleanUrl) {
+    return {
+      ok: false,
+      message:
+        'Vui lòng dán đường dẫn Google Drive / Google Sheet hoặc Web App URL trước khi tải thống kê.',
+    };
+  }
+
+  // Case 1: Google Sheet link on Google Drive (https://docs.google.com/spreadsheets/d/<ID>/...)
+  const sheetIdMatch = cleanUrl.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (sheetIdMatch) {
+    const sheetId = sheetIdMatch[1];
+    const gidMatch = cleanUrl.match(/[?&]gid=(\d+)/);
+    const gidParam = gidMatch ? `&gid=${gidMatch[1]}` : '';
+    const csvUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv${gidParam}`;
+    try {
+      const res = await fetch(csvUrl, { method: 'GET' });
+      if (!res.ok) {
+        return {
+          ok: false,
+          message:
+            'Không thể đọc tệp Google Sheet trên Drive. Hãy mở tệp trên Google Drive -> Chia sẻ -> chọn "Bất kỳ ai có đường liên kết đều có thể xem".',
+        };
+      }
+      const csvText = await res.text();
+      const parsed = parseResultsFromCsvOrJsonText(csvText);
+      if (parsed.length === 0) {
+        return {
+          ok: false,
+          message:
+            'Đã kết nối tới bảng tính trên Google Drive nhưng hiện chưa có dữ liệu bài làm nào của học sinh.',
+        };
+      }
+      return {
+        ok: true,
+        entries: parsed,
+        message: `Đã lấy thành công ${parsed.length} kết quả làm bài của học sinh từ bảng tính trên Google Drive!`,
+      };
+    } catch {
+      return {
+        ok: false,
+        message:
+          'Không thể tải dữ liệu từ link Google Sheet này. Hãy đảm bảo tệp trên Google Drive đã bật chia sẻ "Bất kỳ ai có đường liên kết".',
+      };
+    }
+  }
+
+  // Case 2: Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec)
   try {
     const res = await fetch(cleanUrl, {
       method: 'GET',
     });
-    const data = await res.json();
-    if (data && data.status === 'success' && Array.isArray(data.entries)) {
-      const validRanks = new Set([
-        'Xuất sắc',
-        'Giỏi',
-        'Khá',
-        'Trung bình',
-        'Cần cố gắng',
-      ]);
-      const normalized: LeaderboardEntry[] = data.entries.map((item: any, idx: number) => ({
-        id: String(item.id || `sheet-${idx}-${Date.now()}`),
-        studentName: String(item.studentName || 'Học sinh Lớp 10'),
-        className: String(item.className || '10A1'),
-        examId: String(item.examId || 'de-so-03'),
-        examTitle: String(item.examTitle || '03'),
-        totalScore: Number(item.totalScore || 0),
-        part1Score: Number(item.part1Score || 0),
-        part2Score: Number(item.part2Score || 0),
-        part3Score: Number(item.part3Score || 0),
-        part4Score: Number(item.part4Score || 0),
-        durationSeconds: Number(item.durationSeconds || 1200),
-        rank: validRanks.has(item.rank) ? item.rank : 'Khá',
-        submittedAt: String(item.submittedAt || new Date().toISOString()),
-      }));
-
-      return {
-        ok: true,
-        entries: normalized,
-        message: `Đã tải thành công ${normalized.length} kết quả học sinh từ Google Sheet!`,
-      };
+    const text = await res.text();
+    try {
+      const data = JSON.parse(text);
+      if (data && data.status === 'success' && Array.isArray(data.entries)) {
+        const normalized = parseResultsFromCsvOrJsonText(JSON.stringify(data.entries));
+        return {
+          ok: true,
+          entries: normalized,
+          message: `Đã đồng bộ thành công ${normalized.length} kết quả học sinh từ Google Drive / Sheet!`,
+        };
+      }
+    } catch {
+      // If response is CSV or plain JSON array
+      const parsed = parseResultsFromCsvOrJsonText(text);
+      if (parsed.length > 0) {
+        return {
+          ok: true,
+          entries: parsed,
+          message: `Đã đọc thành công ${parsed.length} kết quả học sinh từ Google Drive!`,
+        };
+      }
     }
     return {
       ok: false,
-      message: data?.message || 'Không đọc được danh sách kết quả từ Google Sheet.',
+      message: 'Không đọc được danh sách kết quả từ đường dẫn Google Drive / Sheet đã nhập.',
     };
   } catch {
     return {
       ok: false,
       message:
-        'Không thể tải dữ liệu từ Google Sheet. Hãy kiểm tra URL Web App và quyền truy cập "Bất kỳ ai".',
+        'Không thể tải dữ liệu từ Google Drive. Hãy kiểm tra đường dẫn liên kết và quyền truy cập "Bất kỳ ai có đường liên kết".',
     };
   }
 }
+
+export const fetchEntriesFromGoogleSheet = fetchExamResultsFromGoogleDrive;
+
+/**
+ * Đồng bộ trực tiếp kết quả bài làm của học sinh với máy chủ ứng dụng (/api/exam-results)
+ * để khi học sinh mở link trên điện thoại và nộp bài, kết quả tự động lưu về App trên máy giáo viên.
+ */
+export async function pushResultToServer(entry: LeaderboardEntry): Promise<boolean> {
+  try {
+    const res = await fetch('/api/exam-results', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ entry }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function pushAllResultsToServer(entries: LeaderboardEntry[]): Promise<boolean> {
+  if (!entries.length) return true;
+  try {
+    const res = await fetch('/api/exam-results', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ entries }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchResultsFromServer(): Promise<LeaderboardEntry[]> {
+  try {
+    const res = await fetch('/api/exam-results', { method: 'GET' });
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (data && data.status === 'success' && Array.isArray(data.entries)) {
+      return data.entries;
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+export async function deleteResultOnServer(id: string): Promise<void> {
+  try {
+    await fetch(`/api/exam-results/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  } catch {
+    // ignore
+  }
+}
+
+export async function clearAllResultsOnServer(): Promise<void> {
+  try {
+    await fetch('/api/exam-results', { method: 'DELETE' });
+  } catch {
+    // ignore
+  }
+}
+
+export async function pushCustomExamToServer(exam: any): Promise<void> {
+  try {
+    await fetch('/api/custom-exams', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ exam }),
+    });
+  } catch {
+    // ignore
+  }
+}
+
+export async function fetchCustomExamsFromServer(): Promise<any[]> {
+  try {
+    const res = await fetch('/api/custom-exams', { method: 'GET' });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data?.exams) ? data.exams : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Tạo đường dẫn (Link) gửi cho học sinh làm bài:
+ * - Tự động mở đúng mã đề thi giáo viên đang chọn (?exam=...)
+ * - Nếu giáo viên đã gắn link Web App Google Sheet/Drive, tự động nhúng vào link (&sheet=...)
+ *   để máy học sinh khi nộp bài sẽ tự động gửi kết quả về cả App trên máy giáo viên lẫn Google Drive của giáo viên.
+ */
+export function buildStudentShareLink(examId: string, webAppUrl?: string): string {
+  try {
+    const baseUrl = `${window.location.origin}${window.location.pathname}`;
+    const params = new URLSearchParams();
+    if (examId && examId !== 'empty-exam') {
+      params.set('exam', examId);
+    }
+    const cleanSheet = (webAppUrl || '').trim();
+    if (cleanSheet && cleanSheet.startsWith('https://script.google.com/')) {
+      params.set('sheet', cleanSheet);
+    }
+    const qs = params.toString();
+    return qs ? `${baseUrl}?${qs}` : baseUrl;
+  } catch {
+    return window.location.href;
+  }
+}
+
