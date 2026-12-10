@@ -78,10 +78,25 @@ function doPost(e) {
       });
     }
 
-    // 2. Ghi thêm 1 kết quả vừa nộp bài
+    // 2. Ghi thêm 1 kết quả vừa nộp bài (chống trùng lặp theo Mã bài làm)
     if (action === 'append_score' && payload.entry) {
       const item = payload.entry;
-      const nextIndex = Math.max(1, sheet.getLastRow());
+      const entryId = String(item.id || ('id-' + new Date().getTime())).trim();
+      const lastRow = sheet.getLastRow();
+
+      if (lastRow > 1 && entryId) {
+        const idValues = sheet.getRange(2, 14, lastRow - 1, 1).getValues();
+        for (let i = 0; i < idValues.length; i++) {
+          if (String(idValues[i][0] || '').trim() === entryId) {
+            return jsonResponse({
+              status: 'success',
+              message: 'Kết quả của học sinh ' + item.studentName + ' đã được lưu trên Google Sheet.'
+            });
+          }
+        }
+      }
+
+      const nextIndex = Math.max(1, lastRow);
       const submittedTime = item.submittedAtFormatted || Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy HH:mm:ss');
 
       sheet.appendRow([
@@ -98,7 +113,7 @@ function doPost(e) {
         item.durationFormatted || '',
         item.rank || '',
         Number(item.durationSeconds || 0),
-        item.id || ('id-' + new Date().getTime()),
+        entryId,
         Number(item.violationCount || 0),
         item.violationDetails || 'Không vi phạm'
       ]);
@@ -221,8 +236,18 @@ export function getSavedGoogleSheetUrl(): string {
 }
 
 export function saveGoogleSheetUrl(url: string): void {
+  const clean = url.trim();
   try {
-    localStorage.setItem(GOOGLE_SHEET_URL_STORAGE_KEY, url.trim());
+    localStorage.setItem(GOOGLE_SHEET_URL_STORAGE_KEY, clean);
+  } catch {
+    // ignore
+  }
+  try {
+    void fetch('/api/sheet-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ webAppUrl: clean }),
+    });
   } catch {
     // ignore
   }
@@ -243,6 +268,35 @@ export function saveAutoSyncSheet(enabled: boolean): void {
   } catch {
     // ignore
   }
+  try {
+    void fetch('/api/sheet-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ autoSync: enabled }),
+    });
+  } catch {
+    // ignore
+  }
+}
+
+export async function fetchServerSheetConfig(): Promise<{
+  webAppUrl: string;
+  autoSync: boolean;
+} | null> {
+  try {
+    const res = await fetch('/api/sheet-config', { method: 'GET' });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data && data.status === 'success') {
+      return {
+        webAppUrl: typeof data.webAppUrl === 'string' ? data.webAppUrl.trim() : '',
+        autoSync: typeof data.autoSync === 'boolean' ? data.autoSync : true,
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 const formatEntryPayload = (entry: LeaderboardEntry) => {
@@ -256,6 +310,32 @@ const formatEntryPayload = (entry: LeaderboardEntry) => {
     durationFormatted: formatDurationVi(entry.durationSeconds),
   };
 };
+
+async function callSheetViaServerProxy(
+  webAppUrl: string,
+  method: 'GET' | 'POST',
+  payload?: any
+): Promise<{ handled: boolean; ok: boolean; data?: any; message?: string }> {
+  try {
+    const res = await fetch('/api/sheet-proxy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ webAppUrl, method, payload }),
+    });
+    if (!res.ok) {
+      return { handled: false, ok: false };
+    }
+    const json = await res.json();
+    return {
+      handled: true,
+      ok: Boolean(json?.ok),
+      data: json?.data,
+      message: json?.message,
+    };
+  } catch {
+    return { handled: false, ok: false };
+  }
+}
 
 export async function testGoogleSheetConnection(
   webAppUrl: string
@@ -282,6 +362,30 @@ export async function testGoogleSheetConnection(
     return {
       ok: res.ok,
       message: res.message,
+    };
+  }
+
+  // Lưu cấu hình URL Web App lên máy chủ ngay khi kiểm tra kết nối
+  saveGoogleSheetUrl(cleanUrl);
+
+  // Ưu tiên gọi qua máy chủ proxy để không bao giờ bị chặn CORS hoặc Redirect trên Safari / Chrome
+  const proxyRes = await callSheetViaServerProxy(cleanUrl, 'POST', {
+    action: 'test_connection',
+  });
+  if (proxyRes.handled) {
+    if (proxyRes.ok) {
+      return {
+        ok: true,
+        message:
+          proxyRes.message ||
+          'Kết nối thành công! Trang tính trên Google Sheet đã sẵn sàng nhận điểm thi từ mọi thiết bị học sinh.',
+      };
+    }
+    return {
+      ok: false,
+      message:
+        proxyRes.message ||
+        'Không nhận được phản hồi hợp lệ từ Google Apps Script. Hãy kiểm tra quyền truy cập "Bất kỳ ai" (Anyone).',
     };
   }
 
@@ -325,16 +429,32 @@ export async function sendEntryToGoogleSheet(
     return { ok: false, message: 'Chưa cấu hình URL Web App Google Sheet.' };
   }
 
+  const payload = {
+    action: 'append_score',
+    entry: formatEntryPayload(entry),
+  };
+
+  // 1. Gửi qua máy chủ Node.js (/api/sheet-proxy) để đảm bảo 100% không lỗi CORS trên iOS/Android
+  const proxyRes = await callSheetViaServerProxy(cleanUrl, 'POST', payload);
+  if (proxyRes.handled) {
+    return {
+      ok: proxyRes.ok,
+      message:
+        proxyRes.message ||
+        (proxyRes.ok
+          ? 'Đã gửi điểm thi lên Google Sheet thành công!'
+          : 'Gửi điểm lên Google Sheet chưa thành công.'),
+    };
+  }
+
+  // 2. Dự phòng gọi trực tiếp từ trình duyệt nếu chạy tĩnh không có máy chủ
   try {
     const res = await fetch(cleanUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'text/plain;charset=utf-8',
       },
-      body: JSON.stringify({
-        action: 'append_score',
-        entry: formatEntryPayload(entry),
-      }),
+      body: JSON.stringify(payload),
     });
 
     const data = await res.json();
@@ -349,7 +469,6 @@ export async function sendEntryToGoogleSheet(
       message: data?.message || 'Gửi điểm lên Google Sheet chưa thành công.',
     };
   } catch {
-    // Fallback mode no-cors in case of strict browser redirect policy
     try {
       await fetch(cleanUrl, {
         method: 'POST',
@@ -357,10 +476,7 @@ export async function sendEntryToGoogleSheet(
         headers: {
           'Content-Type': 'text/plain;charset=utf-8',
         },
-        body: JSON.stringify({
-          action: 'append_score',
-          entry: formatEntryPayload(entry),
-        }),
+        body: JSON.stringify(payload),
       });
       return {
         ok: true,
@@ -388,16 +504,33 @@ export async function syncAllEntriesToGoogleSheet(
     };
   }
 
+  // Đồng bộ toàn bộ kết quả lên máy chủ trước rồi đẩy lên Google Sheet qua proxy
+  await pushAllResultsToServer(entries, cleanUrl);
+
+  const payload = {
+    action: 'sync_all',
+    entries: entries.map(formatEntryPayload),
+  };
+
+  const proxyRes = await callSheetViaServerProxy(cleanUrl, 'POST', payload);
+  if (proxyRes.handled) {
+    return {
+      ok: proxyRes.ok,
+      message:
+        proxyRes.message ||
+        (proxyRes.ok
+          ? `Đã đồng bộ ${entries.length} kết quả lên Google Sheet thành công!`
+          : 'Đồng bộ dữ liệu lên Google Sheet chưa thành công.'),
+    };
+  }
+
   try {
     const res = await fetch(cleanUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'text/plain;charset=utf-8',
       },
-      body: JSON.stringify({
-        action: 'sync_all',
-        entries: entries.map(formatEntryPayload),
-      }),
+      body: JSON.stringify(payload),
     });
 
     const data = await res.json();
@@ -686,6 +819,24 @@ export async function fetchExamResultsFromGoogleDrive(
   }
 
   // Case 2: Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec)
+  if (cleanUrl.startsWith('https://script.google.com/')) {
+    saveGoogleSheetUrl(cleanUrl);
+    const proxyRes = await callSheetViaServerProxy(cleanUrl, 'GET');
+    if (proxyRes.handled && proxyRes.ok && proxyRes.data) {
+      const entriesArr = Array.isArray(proxyRes.data.entries)
+        ? proxyRes.data.entries
+        : Array.isArray(proxyRes.data)
+        ? proxyRes.data
+        : [];
+      const normalized = parseResultsFromCsvOrJsonText(JSON.stringify(entriesArr));
+      return {
+        ok: true,
+        entries: normalized,
+        message: `Đã đồng bộ thành công ${normalized.length} kết quả học sinh từ Google Sheet!`,
+      };
+    }
+  }
+
   try {
     const res = await fetch(cleanUrl, {
       method: 'GET',
@@ -729,28 +880,49 @@ export const fetchEntriesFromGoogleSheet = fetchExamResultsFromGoogleDrive;
 
 /**
  * Đồng bộ trực tiếp kết quả bài làm của học sinh với máy chủ ứng dụng (/api/exam-results)
- * để khi học sinh mở link trên điện thoại và nộp bài, kết quả tự động lưu về App trên máy giáo viên.
+ * để khi học sinh mở link trên điện thoại và nộp bài, kết quả tự động lưu về App trên máy giáo viên
+ * VÀ tự động đẩy lên Google Sheet của giáo viên từ máy chủ.
  */
-export async function pushResultToServer(entry: LeaderboardEntry): Promise<boolean> {
+export async function pushResultToServer(
+  entry: LeaderboardEntry,
+  webAppUrl?: string
+): Promise<{ ok: boolean; sheetSynced: boolean; sheetMessage: string }> {
   try {
     const res = await fetch('/api/exam-results', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ entry }),
+      body: JSON.stringify({
+        entry,
+        webAppUrl: (webAppUrl || '').trim(),
+      }),
     });
-    return res.ok;
+    if (!res.ok) {
+      return { ok: false, sheetSynced: false, sheetMessage: '' };
+    }
+    const data = await res.json();
+    return {
+      ok: true,
+      sheetSynced: Boolean(data?.sheetSynced),
+      sheetMessage: String(data?.sheetMessage || ''),
+    };
   } catch {
-    return false;
+    return { ok: false, sheetSynced: false, sheetMessage: '' };
   }
 }
 
-export async function pushAllResultsToServer(entries: LeaderboardEntry[]): Promise<boolean> {
+export async function pushAllResultsToServer(
+  entries: LeaderboardEntry[],
+  webAppUrl?: string
+): Promise<boolean> {
   if (!entries.length) return true;
   try {
     const res = await fetch('/api/exam-results', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ entries }),
+      body: JSON.stringify({
+        entries,
+        webAppUrl: (webAppUrl || '').trim(),
+      }),
     });
     return res.ok;
   } catch {

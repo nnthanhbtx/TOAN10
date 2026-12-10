@@ -38,6 +38,7 @@ import {
   saveGoogleSheetUrl,
   getSavedAutoSyncSheet,
   saveAutoSyncSheet,
+  fetchServerSheetConfig,
   sendEntryToGoogleSheet,
   pushResultToServer,
   fetchResultsFromServer,
@@ -277,6 +278,42 @@ export default function App() {
     }
     return new Set();
   });
+  const [lockedPart3, setLockedPart3] = useState<Set<string>>(() => {
+    try {
+      const savedProgress = localStorage.getItem(ACTIVE_PROGRESS_STORAGE_KEY);
+      if (savedProgress) {
+        const parsed = JSON.parse(savedProgress);
+        if (
+          parsed &&
+          parsed.selectedExamId === currentExam.id &&
+          Array.isArray(parsed.lockedPart3)
+        ) {
+          return new Set(parsed.lockedPart3);
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return new Set();
+  });
+  const [lockedPart4, setLockedPart4] = useState<Set<string>>(() => {
+    try {
+      const savedProgress = localStorage.getItem(ACTIVE_PROGRESS_STORAGE_KEY);
+      if (savedProgress) {
+        const parsed = JSON.parse(savedProgress);
+        if (
+          parsed &&
+          parsed.selectedExamId === currentExam.id &&
+          Array.isArray(parsed.lockedPart4)
+        ) {
+          return new Set(parsed.lockedPart4);
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return new Set();
+  });
 
   const [isImportWordOpen, setIsImportWordOpen] = useState(false);
   const [isLessonCatalogOpen, setIsLessonCatalogOpen] = useState(false);
@@ -440,6 +477,8 @@ export default function App() {
           isExamStarted,
           answers,
           interactedPart4: Array.from(interactedPart4),
+          lockedPart3: Array.from(lockedPart3),
+          lockedPart4: Array.from(lockedPart4),
           bookmarked: Array.from(bookmarkedQuestions),
           violations,
         })
@@ -452,6 +491,8 @@ export default function App() {
     isSubmitted,
     answers,
     interactedPart4,
+    lockedPart3,
+    lockedPart4,
     bookmarkedQuestions,
     violations,
   ]);
@@ -627,6 +668,8 @@ export default function App() {
     setScoreDetail(null);
     setBookmarkedQuestions(new Set());
     setInteractedPart4(new Set());
+    setLockedPart3(new Set());
+    setLockedPart4(new Set());
     setViolations([]);
     setActiveViolationAlert(null);
     setIsViolationModalOpen(false);
@@ -735,47 +778,75 @@ export default function App() {
   }, []);
 
   const handleSelectPart1Answer = useCallback(
-    (qId: string, optKey: 'A' | 'B' | 'C' | 'D') => {
-      if (!ensureExamStarted()) return;
-      setAnswers((prev) => ({
-        ...prev,
-        part1: { ...prev.part1, [qId]: optKey },
-      }));
+    (qId: string, optKey: 'A' | 'B' | 'C' | 'D'): boolean => {
+      if (!ensureExamStarted()) return false;
+      setAnswers((prev) => {
+        // Chỉ được chọn đáp án 1 lần là chốt đáp án, không cho đổi lại
+        if (prev.part1[qId]) return prev;
+        return {
+          ...prev,
+          part1: { ...prev.part1, [qId]: optKey },
+        };
+      });
+      return true;
     },
     [ensureExamStarted]
   );
 
   const handleSelectPart2Statement = useCallback(
-    (qId: string, label: 'a' | 'b' | 'c' | 'd', val: boolean) => {
-      if (!ensureExamStarted()) return;
-      setAnswers((prev) => ({
-        ...prev,
-        part2: {
-          ...prev.part2,
-          [qId]: {
-            ...prev.part2[qId],
-            [label]: val,
+    (qId: string, label: 'a' | 'b' | 'c' | 'd', val: boolean): boolean => {
+      if (!ensureExamStarted()) return false;
+      setAnswers((prev) => {
+        const cur = prev.part2[qId]?.[label];
+        // Mỗi ý a, b, c, d chỉ được chọn Đúng/Sai 1 lần là chốt đáp án
+        if (cur !== null && cur !== undefined) return prev;
+        return {
+          ...prev,
+          part2: {
+            ...prev.part2,
+            [qId]: {
+              ...prev.part2[qId],
+              [label]: val,
+            },
           },
-        },
-      }));
+        };
+      });
+      return true;
     },
     [ensureExamStarted]
   );
 
   const handleChangePart3Answer = useCallback(
-    (qId: string, val: string) => {
-      if (!ensureExamStarted()) return;
+    (qId: string, val: string): boolean => {
+      if (!ensureExamStarted()) return false;
+      if (lockedPart3.has(qId)) return false;
       setAnswers((prev) => ({
         ...prev,
         part3: { ...prev.part3, [qId]: val },
       }));
+      return true;
+    },
+    [ensureExamStarted, lockedPart3]
+  );
+
+  const handleLockPart3Question = useCallback(
+    (qId: string): boolean => {
+      if (!ensureExamStarted()) return false;
+      setLockedPart3((prev) => {
+        if (prev.has(qId)) return prev;
+        const next = new Set(prev);
+        next.add(qId);
+        return next;
+      });
+      return true;
     },
     [ensureExamStarted]
   );
 
   const handleChangePart4Order = useCallback(
-    (qId: string, orderedIds: string[]) => {
-      if (!ensureExamStarted()) return;
+    (qId: string, orderedIds: string[]): boolean => {
+      if (!ensureExamStarted()) return false;
+      if (lockedPart4.has(qId)) return false;
       setInteractedPart4((prev) => {
         if (prev.has(qId)) return prev;
         const next = new Set(prev);
@@ -786,6 +857,27 @@ export default function App() {
         ...prev,
         part4: { ...prev.part4, [qId]: orderedIds },
       }));
+      return true;
+    },
+    [ensureExamStarted, lockedPart4]
+  );
+
+  const handleLockPart4Question = useCallback(
+    (qId: string): boolean => {
+      if (!ensureExamStarted()) return false;
+      setInteractedPart4((prev) => {
+        if (prev.has(qId)) return prev;
+        const next = new Set(prev);
+        next.add(qId);
+        return next;
+      });
+      setLockedPart4((prev) => {
+        if (prev.has(qId)) return prev;
+        const next = new Set(prev);
+        next.add(qId);
+        return next;
+      });
+      return true;
     },
     [ensureExamStarted]
   );
@@ -842,15 +934,19 @@ export default function App() {
       ...prev.map((item) => ({ ...item, isCurrentUser: false })),
     ]);
 
-    // 1. Tự động gửi kết quả bài làm của học sinh về máy chủ App để lưu trực tiếp vào App trên máy giáo viên
-    void pushResultToServer(newEntry);
-
-    // 2. Tự động gửi kết quả lên Google Sheet / Google Drive nếu đã cấu hình URL Web App
-    if (googleSheetUrl.trim() && autoSyncSheet) {
-      sendEntryToGoogleSheet(googleSheetUrl, newEntry).catch(() => {
-        // ignore background network errors
+    // 1. Tự động gửi kết quả bài làm của học sinh về máy chủ App VÀ tự động cập nhật lên Google Sheet từ máy chủ
+    pushResultToServer(newEntry, googleSheetUrl)
+      .then((serverRes) => {
+        // Chỉ gọi dự phòng từ trình duyệt nếu máy chủ chưa đẩy lên Google Sheet
+        if (!serverRes.sheetSynced && googleSheetUrl.trim() && autoSyncSheet) {
+          return sendEntryToGoogleSheet(googleSheetUrl, newEntry);
+        }
+      })
+      .catch(() => {
+        if (googleSheetUrl.trim() && autoSyncSheet) {
+          sendEntryToGoogleSheet(googleSheetUrl, newEntry).catch(() => {});
+        }
       });
-    }
 
     if (result.totalScore >= 5.0) {
       playCorrectSound();
@@ -884,10 +980,17 @@ export default function App() {
       created,
       ...prev.map((item) => ({ ...item, isCurrentUser: false })),
     ]);
-    void pushResultToServer(created);
-    if (googleSheetUrl.trim() && autoSyncSheet) {
-      sendEntryToGoogleSheet(googleSheetUrl, created).catch(() => {});
-    }
+    pushResultToServer(created, googleSheetUrl)
+      .then((serverRes) => {
+        if (!serverRes.sheetSynced && googleSheetUrl.trim() && autoSyncSheet) {
+          return sendEntryToGoogleSheet(googleSheetUrl, created);
+        }
+      })
+      .catch(() => {
+        if (googleSheetUrl.trim() && autoSyncSheet) {
+          sendEntryToGoogleSheet(googleSheetUrl, created).catch(() => {});
+        }
+      });
   };
 
   const handleDeleteLeaderboardEntry = (id: string) => {
@@ -919,16 +1022,18 @@ export default function App() {
     });
   }, []);
 
-  // Tự động nhận Link giao đề cho học sinh (?exam=...&sheet=...) và đồng bộ kết quả bài làm của học sinh về App trên máy giáo viên
+  // Tự động nhận Link giao đề cho học sinh (?exam=...&sheet=...) và đồng bộ cấu hình Google Sheet + kết quả bài làm của học sinh về App trên máy giáo viên
   useEffect(() => {
+    let urlSheetParam = '';
     try {
       const params = new URLSearchParams(window.location.search);
       const sheetParam = params.get('sheet');
       const examParam = params.get('exam');
 
       if (sheetParam && sheetParam.startsWith('https://script.google.com/')) {
-        setGoogleSheetUrl(sheetParam);
-        saveGoogleSheetUrl(sheetParam);
+        urlSheetParam = sheetParam.trim();
+        setGoogleSheetUrl(urlSheetParam);
+        saveGoogleSheetUrl(urlSheetParam);
         setAutoSyncSheet(true);
         saveAutoSyncSheet(true);
       }
@@ -938,6 +1043,26 @@ export default function App() {
       }
     } catch {
       // ignore URL parse error
+    }
+
+    // Đồng bộ cấu hình Google Sheet Web App giữa máy giáo viên và máy chủ để mọi thiết bị học sinh đều tự động đẩy điểm về đúng Google Sheet
+    const localSavedUrl = urlSheetParam || getSavedGoogleSheetUrl();
+    if (localSavedUrl && localSavedUrl.startsWith('https://script.google.com/')) {
+      saveGoogleSheetUrl(localSavedUrl);
+    } else {
+      fetchServerSheetConfig()
+        .then((cfg) => {
+          if (cfg && cfg.webAppUrl && cfg.webAppUrl.startsWith('https://script.google.com/')) {
+            setGoogleSheetUrl(cfg.webAppUrl);
+            try {
+              localStorage.setItem('math10_google_sheet_webapp_url_v1', cfg.webAppUrl);
+            } catch {
+              // ignore
+            }
+            setAutoSyncSheet(cfg.autoSync);
+          }
+        })
+        .catch(() => {});
     }
 
     // Đồng bộ đề tự tạo từ máy giáo viên sang máy học sinh
@@ -1261,6 +1386,8 @@ export default function App() {
                   questions={currentExam.part3}
                   answers={answers.part3}
                   onAnswerChange={handleChangePart3Answer}
+                  lockedQuestions={lockedPart3}
+                  onLockQuestion={handleLockPart3Question}
                   isSubmitted={isSubmitted}
                   examMode={examMode}
                   bookmarkedQuestions={bookmarkedQuestions}
@@ -1280,6 +1407,8 @@ export default function App() {
                     questions={currentExam.part4}
                     answers={answers.part4}
                     onOrderChange={handleChangePart4Order}
+                    lockedQuestions={lockedPart4}
+                    onLockQuestion={handleLockPart4Question}
                     isSubmitted={isSubmitted}
                     examMode={examMode}
                     bookmarkedQuestions={bookmarkedQuestions}

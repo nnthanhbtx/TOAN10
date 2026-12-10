@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Sparkles,
   Layers,
+  Lock,
 } from 'lucide-react';
 import {
   playAnswerFeedbackSound,
@@ -18,7 +19,9 @@ import {
 interface Part4StepOrderingProps {
   questions: StepOrderingQuestion[];
   answers: Record<string, string[]>;
-  onOrderChange: (questionId: string, newOrderedStepIds: string[]) => void;
+  onOrderChange: (questionId: string, newOrderedStepIds: string[]) => boolean | void;
+  lockedQuestions?: Set<string>;
+  onLockQuestion?: (questionId: string) => boolean | void;
   isSubmitted: boolean;
   examMode: 'exam' | 'practice';
   bookmarkedQuestions: Set<string>;
@@ -37,6 +40,8 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
   questions,
   answers,
   onOrderChange,
+  lockedQuestions,
+  onLockQuestion,
   isSubmitted,
   examMode,
   fontSize,
@@ -62,10 +67,17 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
       ? 'text-[18px] sm:text-lg'
       : 'text-[16px] sm:text-base';
 
+  const isQuestionLockedFn = (qId: string): boolean => {
+    return (
+      isSubmitted ||
+      Boolean(lockedQuestions?.has(qId)) ||
+      checkedStatus[qId] !== undefined
+    );
+  };
+
   // Move step up or down
   const moveStep = (qId: string, index: number, direction: 'up' | 'down') => {
-    if (isSubmitted) return;
-    playClickSound();
+    if (isQuestionLockedFn(qId)) return;
     const currentOrder = answers[qId] || [];
     if (currentOrder.length === 0) return;
 
@@ -79,22 +91,25 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
     newOrder[index] = newOrder[targetIndex];
     newOrder[targetIndex] = temp;
 
+    const accepted = onOrderChange(qId, newOrder);
+    if (accepted === false) return;
+    playClickSound();
     setSelectedSwapStep((prev) => ({ ...prev, [qId]: null }));
-    onOrderChange(qId, newOrder);
   };
 
   // Chạm vào 2 bước để đổi vị trí cực nhanh bằng 1 ngón tay trên iPhone / Android
   const handleStepTapSwap = (q: StepOrderingQuestion, tappedIndex: number) => {
-    if (isSubmitted) return;
-    playClickSound();
+    if (isQuestionLockedFn(q.id)) return;
     const currentSelected = selectedSwapStep[q.id];
 
     if (currentSelected === undefined || currentSelected === null) {
+      playClickSound();
       setSelectedSwapStep((prev) => ({ ...prev, [q.id]: tappedIndex }));
       return;
     }
 
     if (currentSelected === tappedIndex) {
+      playClickSound();
       setSelectedSwapStep((prev) => ({ ...prev, [q.id]: null }));
       return;
     }
@@ -105,21 +120,31 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
     newOrder[currentSelected] = newOrder[tappedIndex];
     newOrder[tappedIndex] = temp;
 
+    const accepted = onOrderChange(q.id, newOrder);
+    if (accepted === false) return;
+    playClickSound();
     setSelectedSwapStep((prev) => ({ ...prev, [q.id]: null }));
-    onOrderChange(q.id, newOrder);
   };
 
   // Shuffle steps for a question
   const handleShuffle = (q: StepOrderingQuestion) => {
-    if (isSubmitted) return;
+    if (isQuestionLockedFn(q.id)) return;
+    const shuffled = [...q.steps.map((s) => s.id)].sort(() => Math.random() - 0.5);
+    const accepted = onOrderChange(q.id, shuffled);
+    if (accepted === false) return;
     playClickSound();
     setSelectedSwapStep((prev) => ({ ...prev, [q.id]: null }));
-    const shuffled = [...q.steps.map((s) => s.id)].sort(() => Math.random() - 0.5);
-    onOrderChange(q.id, shuffled);
   };
 
-  // Kiểm tra thứ tự các bước và phát âm thanh Đúng/Sai
+  // Chốt thứ tự các bước 1 lần duy nhất và phát âm thanh Đúng/Sai
   const handleCheckOrder = (q: StepOrderingQuestion) => {
+    if (isQuestionLockedFn(q.id)) return;
+
+    if (onLockQuestion) {
+      const accepted = onLockQuestion(q.id);
+      if (accepted === false) return;
+    }
+
     const orderedIds = answers[q.id] || q.steps.map((s) => s.id);
     const stepMap = new Map<string, SolutionStep>();
     q.steps.forEach((s) => stepMap.set(s.id, s));
@@ -133,6 +158,7 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
     });
 
     const isFullyCorrect = correctPositions === q.steps.length;
+    setSelectedSwapStep((prev) => ({ ...prev, [q.id]: null }));
     setCheckedStatus((prev) => ({ ...prev, [q.id]: isFullyCorrect }));
     playAnswerFeedbackSound(isFullyCorrect);
   };
@@ -141,8 +167,8 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
     <div className="space-y-5 sm:space-y-6">
       {questions.map((q, idx) => {
         const orderedIds = answers[q.id] || q.steps.map((s) => s.id);
-        const hasChecked = checkedStatus[q.id] !== undefined;
-        const showSolution = isSubmitted || examMode === 'practice' || hasChecked;
+        const isLocked = isQuestionLockedFn(q.id);
+        const showSolution = isSubmitted || (examMode === 'practice' && isLocked);
         const activeSwapIdx = selectedSwapStep[q.id];
 
         // Map steps
@@ -176,16 +202,29 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
                     <span>PHẦN IV: Tự luận sắp xếp bước</span>
                   </div>
 
-                  {showSolution && (
+                  {isLocked ? (
                     <span
-                      className={`text-xs font-bold px-2.5 py-1 rounded-full border ${
-                        isFullyCorrect
-                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400'
-                          : 'bg-amber-500/20 text-amber-300 border-amber-400'
+                      className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border ${
+                        showSolution
+                          ? isFullyCorrect
+                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400'
+                            : 'bg-amber-500/20 text-amber-300 border-amber-400'
+                          : 'bg-amber-500/20 text-amber-200 border-amber-400/80'
                       }`}
                     >
-                      Đúng {correctPositions}/{q.steps.length} vị trí
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>
+                        {showSolution
+                          ? `Đã chốt · Đúng ${correctPositions}/${q.steps.length} vị trí`
+                          : 'Đã chốt thứ tự các bước'}
+                      </span>
                     </span>
+                  ) : (
+                    !isSubmitted && (
+                      <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full border border-sky-800 bg-sky-950/60 text-sky-300">
+                        Sắp xếp rồi bấm Chốt thứ tự 1 lần
+                      </span>
+                    )
                   )}
                 </div>
               </div>
@@ -225,14 +264,16 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
                 <div className="text-xs sm:text-sm font-bold text-sky-300 flex items-center gap-1.5">
                   <Layers className="w-4 h-4 text-cyan-400 shrink-0" />
                   <span>
-                    {activeSwapIdx !== undefined && activeSwapIdx !== null
+                    {isLocked
+                      ? 'Đã chốt đáp án thứ tự các bước cho câu hỏi này.'
+                      : activeSwapIdx !== undefined && activeSwapIdx !== null
                       ? `Đang chọn vị trí #${activeSwapIdx + 1} — chạm vào bước khác để đổi chỗ ngay!`
                       : 'Chạm 2 bước để đổi chỗ nhanh hoặc bấm nút ↑ / ↓:'}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  {!isSubmitted && (
+                  {!isLocked && (
                     <button
                       type="button"
                       onClick={() => handleShuffle(q)}
@@ -244,15 +285,23 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
                     </button>
                   )}
 
-                  {!isSubmitted && (
+                  {!isLocked ? (
                     <button
                       type="button"
                       onClick={() => handleCheckOrder(q)}
-                      className="min-h-[40px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold text-xs sm:text-sm touch-manipulation select-none transition-transform duration-75 shadow-md active:scale-95"
+                      className="min-h-[40px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#040817] font-extrabold text-xs sm:text-sm touch-manipulation select-none transition-transform duration-75 shadow-md active:scale-95"
+                      title="Chốt đáp án thứ tự các bước (chỉ được chốt 1 lần)"
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Kiểm tra thứ tự</span>
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Chốt thứ tự</span>
                     </button>
+                  ) : (
+                    !isSubmitted && (
+                      <span className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-300 font-bold text-xs">
+                        <Lock className="w-3.5 h-3.5" />
+                        <span>Đã chốt thứ tự</span>
+                      </span>
+                    )
                   )}
 
                   <button
@@ -280,15 +329,17 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
                     <div
                       key={step.id}
                       onClick={() => {
-                        if (!isSubmitted) handleStepTapSwap(q, index);
+                        if (!isLocked) handleStepTapSwap(q, index);
                       }}
                       className={`flex items-start gap-2.5 sm:gap-4 p-3 sm:p-4 rounded-2xl border touch-manipulation select-none transition-transform duration-75 ${
-                        !isSubmitted ? 'cursor-pointer' : ''
+                        !isLocked ? 'cursor-pointer' : 'cursor-default'
                       } ${
                         showSolution
                           ? isAtCorrectPosition
                             ? 'bg-emerald-950/40 border-2 border-emerald-400 ring-1 ring-emerald-500/30'
                             : 'bg-amber-950/40 border-2 border-amber-400 ring-1 ring-amber-500/30'
+                          : isLocked
+                          ? 'bg-[#091535] border-amber-500/60 ring-1 ring-amber-500/20'
                           : isSelectedForSwap
                           ? 'bg-[#122b66] border-2 border-cyan-400 ring-2 ring-cyan-400/40 shadow-lg'
                           : 'bg-[#0b1739] border-sky-800/60 hover:border-sky-400 shadow-md'
@@ -326,8 +377,8 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
                         )}
                       </div>
 
-                      {/* Reordering Buttons: >= 44x44px hitbox for mobile thumbs */}
-                      {!isSubmitted && (
+                      {/* Reordering Buttons: >= 44x44px hitbox for mobile thumbs (chỉ hiện khi chưa chốt) */}
+                      {!isLocked && (
                         <div
                           className="flex flex-col gap-1.5 shrink-0"
                           onClick={(e) => e.stopPropagation()}

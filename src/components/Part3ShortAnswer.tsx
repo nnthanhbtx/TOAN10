@@ -5,8 +5,8 @@ import { TikzFigure } from './TikzFigure';
 import {
   CheckCircle2,
   XCircle,
-  Sparkles,
   Delete,
+  Lock,
 } from 'lucide-react';
 import {
   playAnswerFeedbackSound,
@@ -16,7 +16,9 @@ import {
 interface Part3ShortAnswerProps {
   questions: ShortAnswerQuestion[];
   answers: Record<string, string>;
-  onAnswerChange: (questionId: string, val: string) => void;
+  onAnswerChange: (questionId: string, val: string) => boolean | void;
+  lockedQuestions?: Set<string>;
+  onLockQuestion?: (questionId: string) => boolean | void;
   isSubmitted: boolean;
   examMode: 'exam' | 'practice';
   bookmarkedQuestions: Set<string>;
@@ -29,6 +31,8 @@ export const Part3ShortAnswer: React.FC<Part3ShortAnswerProps> = React.memo(({
   questions,
   answers,
   onAnswerChange,
+  lockedQuestions,
+  onLockQuestion,
   isSubmitted,
   examMode,
   fontSize,
@@ -74,20 +78,24 @@ export const Part3ShortAnswer: React.FC<Part3ShortAnswerProps> = React.memo(({
     });
   };
 
-  const clearCheckedForQuestion = (qId: string) => {
-    if (checkedStatus[qId] !== undefined) {
-      setCheckedStatus((prev) => {
-        const next = { ...prev };
-        delete next[qId];
-        return next;
-      });
-    }
+  const isQuestionLockedFn = (qId: string): boolean => {
+    return (
+      isSubmitted ||
+      Boolean(lockedQuestions?.has(qId)) ||
+      checkedStatus[qId] !== undefined
+    );
   };
 
-  // Kiểm tra đáp số và phát âm thanh đúng/sai
-  const handleCheckAnswer = (q: ShortAnswerQuestion) => {
+  // Chốt đáp số 1 lần duy nhất và phát âm thanh phản hồi
+  const handleLockAnswer = (q: ShortAnswerQuestion) => {
+    if (isQuestionLockedFn(q.id)) return;
     const userVal = answers[q.id] || '';
     if (!userVal.trim()) return;
+
+    if (onLockQuestion) {
+      const accepted = onLockQuestion(q.id);
+      if (accepted === false) return;
+    }
 
     const isCorrect = checkIsCorrect(q, userVal);
     setCheckedStatus((prev) => ({ ...prev, [q.id]: isCorrect }));
@@ -96,29 +104,29 @@ export const Part3ShortAnswer: React.FC<Part3ShortAnswerProps> = React.memo(({
 
   // Hỗ trợ thao tác 1 chạm cho bàn phím số iPhone 10 -> iPhone 18 (vốn thiếu nút dấu trừ '-' và '/')
   const handleToggleMinus = (qId: string) => {
-    if (isSubmitted) return;
-    playClickSound();
+    if (isQuestionLockedFn(qId)) return;
     const cur = (answers[qId] || '').trim();
     const nextVal = cur.startsWith('-') ? cur.slice(1) : `-${cur}`;
-    onAnswerChange(qId, nextVal);
-    clearCheckedForQuestion(qId);
+    const accepted = onAnswerChange(qId, nextVal);
+    if (accepted === false) return;
+    playClickSound();
   };
 
   const handleAppendChar = (qId: string, char: string) => {
-    if (isSubmitted) return;
-    playClickSound();
+    if (isQuestionLockedFn(qId)) return;
     const cur = answers[qId] || '';
     if ((char === '.' || char === '/') && cur.includes(char)) return;
     const nextVal = `${cur}${char}`;
-    onAnswerChange(qId, nextVal);
-    clearCheckedForQuestion(qId);
+    const accepted = onAnswerChange(qId, nextVal);
+    if (accepted === false) return;
+    playClickSound();
   };
 
   const handleClearInput = (qId: string) => {
-    if (isSubmitted) return;
+    if (isQuestionLockedFn(qId)) return;
+    const accepted = onAnswerChange(qId, '');
+    if (accepted === false) return;
     playClickSound();
-    onAnswerChange(qId, '');
-    clearCheckedForQuestion(qId);
   };
 
   return (
@@ -126,8 +134,8 @@ export const Part3ShortAnswer: React.FC<Part3ShortAnswerProps> = React.memo(({
       {questions.map((q, idx) => {
         const userVal = answers[q.id] || '';
         const isCorrect = checkIsCorrect(q, userVal);
-        const hasChecked = checkedStatus[q.id] !== undefined;
-        const showSolution = isSubmitted || examMode === 'practice' || hasChecked;
+        const isLocked = isQuestionLockedFn(q.id);
+        const showSolution = isSubmitted || (examMode === 'practice' && isLocked);
 
         return (
           <div key={q.id} id={`q-part3-${idx}`} className="space-y-3 scroll-mt-24">
@@ -148,32 +156,45 @@ export const Part3ShortAnswer: React.FC<Part3ShortAnswerProps> = React.memo(({
                     <span>PHẦN III: Trả lời ngắn</span>
                   </div>
 
-                  {userVal && (
+                  {isLocked && userVal ? (
                     <div
                       className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
                         showSolution
                           ? isCorrect
                             ? 'border-emerald-400/80 bg-emerald-500/20 text-emerald-300'
                             : 'border-rose-400/80 bg-rose-500/20 text-rose-300'
-                          : 'border-cyan-400/80 bg-cyan-500/20 text-cyan-300'
+                          : 'border-amber-400/80 bg-amber-500/20 text-amber-200'
                       }`}
                     >
                       {showSolution ? (
                         isCorrect ? (
                           <>
                             <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Đáp số đúng</span>
+                            <span>Đã chốt ({userVal}) · Đáp số đúng</span>
                           </>
                         ) : (
                           <>
                             <XCircle className="w-3.5 h-3.5" />
-                            <span>Chưa chính xác</span>
+                            <span>Đã chốt ({userVal}) · Chưa chính xác</span>
                           </>
                         )
                       ) : (
-                        <span>Đã nhập: {userVal}</span>
+                        <>
+                          <Lock className="w-3.5 h-3.5" />
+                          <span>Đã chốt đáp số: {userVal}</span>
+                        </>
                       )}
                     </div>
+                  ) : userVal ? (
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border border-cyan-400/80 bg-cyan-500/20 text-cyan-300">
+                      <span>Đang nhập: {userVal} (Bấm Chốt đáp án để khóa)</span>
+                    </div>
+                  ) : (
+                    !isSubmitted && (
+                      <div className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-sky-800 bg-sky-950/60 text-sky-300">
+                        <span>Nhập đáp số & bấm Chốt đáp án 1 lần</span>
+                      </div>
+                    )
                   )}
                 </div>
               </div>
@@ -206,17 +227,17 @@ export const Part3ShortAnswer: React.FC<Part3ShortAnswerProps> = React.memo(({
                     autoComplete="off"
                     autoCorrect="off"
                     spellCheck={false}
-                    disabled={isSubmitted}
+                    disabled={isLocked}
                     value={userVal}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.currentTarget.blur();
-                        handleCheckAnswer(q);
+                        handleLockAnswer(q);
                       }
                     }}
                     onChange={(e) => {
+                      if (isLocked) return;
                       onAnswerChange(q.id, e.target.value);
-                      clearCheckedForQuestion(q.id);
                     }}
                     placeholder="Nhập kết quả số (VD: -3, 2.5)..."
                     className={`w-full min-h-[52px] px-4 sm:px-5 py-3 rounded-2xl border text-lg sm:text-2xl font-mono font-black tracking-wider focus:outline-none ${
@@ -224,37 +245,50 @@ export const Part3ShortAnswer: React.FC<Part3ShortAnswerProps> = React.memo(({
                         ? isCorrect
                           ? 'bg-emerald-950/70 border-2 border-emerald-400 text-emerald-200'
                           : 'bg-rose-950/70 border-2 border-rose-400 text-rose-200'
+                        : isLocked
+                        ? 'bg-[#091535] border-2 border-amber-400/80 text-amber-200 cursor-default'
                         : 'bg-[#0b1739] border-sky-700/60 text-white placeholder-sky-400/50 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30'
                     }`}
                   />
-                  {showSolution && userVal && (
+                  {isLocked && userVal && (
                     <div className="absolute right-4 top-1/2 -translate-y-1/2">
-                      {isCorrect ? (
-                        <CheckCircle2 className="w-6 h-6 text-emerald-400" />
+                      {showSolution ? (
+                        isCorrect ? (
+                          <CheckCircle2 className="w-6 h-6 text-emerald-400" />
+                        ) : (
+                          <XCircle className="w-6 h-6 text-rose-400" />
+                        )
                       ) : (
-                        <XCircle className="w-6 h-6 text-rose-400" />
+                        <Lock className="w-5 h-5 text-amber-300" />
                       )}
                     </div>
                   )}
                 </div>
 
-                {/* Nút Kiểm Tra Đáp Số (kèm âm thanh đúng/sai) */}
-                {!isSubmitted && (
+                {/* Nút Chốt Đáp Án 1 lần duy nhất */}
+                {!isLocked ? (
                   <button
                     type="button"
-                    onClick={() => handleCheckAnswer(q)}
+                    onClick={() => handleLockAnswer(q)}
                     disabled={!userVal.trim()}
-                    className="min-h-[48px] flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold text-sm sm:text-base touch-manipulation select-none transition-transform duration-75 shadow-lg shadow-cyan-950/60 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
-                    title="Kiểm tra đáp số và nghe âm thanh Đúng/Sai"
+                    className="min-h-[48px] flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-[#040817] font-extrabold text-sm sm:text-base touch-manipulation select-none transition-transform duration-75 shadow-lg shadow-amber-950/60 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                    title="Chốt đáp số cho câu hỏi này (chỉ được chốt 1 lần)"
                   >
-                    <Sparkles className="w-4 h-4 text-cyan-200" />
-                    <span>Kiểm tra đáp số</span>
+                    <Lock className="w-4 h-4" />
+                    <span>Chốt đáp án</span>
                   </button>
+                ) : (
+                  !isSubmitted && (
+                    <div className="min-h-[48px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-300 font-bold text-xs sm:text-sm">
+                      <Lock className="w-4 h-4 shrink-0" />
+                      <span>Đã chốt đáp án (Không thể sửa)</span>
+                    </div>
+                  )
                 )}
               </div>
 
-              {/* Thanh phím tắt nhập nhanh cho iPhone 10 -> iPhone 18 & Android (nhập dấu âm -, dấu chấm ., phân số /, xoá nhanh) */}
-              {!isSubmitted && (
+              {/* Thanh phím tắt nhập nhanh cho iPhone 10 -> iPhone 18 & Android (chỉ hiện khi chưa chốt đáp án) */}
+              {!isLocked && (
                 <div className="flex items-center gap-2 flex-wrap pt-0.5">
                   <span className="text-[11px] font-semibold text-sky-400 mr-0.5">
                     Phím nhanh:
@@ -297,7 +331,7 @@ export const Part3ShortAnswer: React.FC<Part3ShortAnswerProps> = React.memo(({
                 </div>
               )}
 
-              {/* Lời giải chi tiết khi nộp bài hoặc kiểm tra */}
+              {/* Lời giải chi tiết khi nộp bài hoặc đã chốt ở chế độ Luyện tập */}
               {showSolution && (
                 <div className="mt-5 pt-4 border-t border-sky-900/60 space-y-2">
                   <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-sm sm:text-base">

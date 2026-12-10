@@ -2,13 +2,13 @@ import React from 'react';
 import { MultipleChoiceQuestion } from '../types/exam';
 import { MathRenderer } from './MathRenderer';
 import { TikzFigure } from './TikzFigure';
-import { CheckCircle2, XCircle } from 'lucide-react';
+import { CheckCircle2, XCircle, Lock } from 'lucide-react';
 import { playAnswerFeedbackSound } from '../utils/audio';
 
 interface Part1MultipleChoiceProps {
   questions: MultipleChoiceQuestion[];
   selectedAnswers: Record<string, 'A' | 'B' | 'C' | 'D'>;
-  onSelectAnswer: (questionId: string, answer: 'A' | 'B' | 'C' | 'D') => void;
+  onSelectAnswer: (questionId: string, answer: 'A' | 'B' | 'C' | 'D') => boolean | void;
   isSubmitted: boolean;
   examMode: 'exam' | 'practice';
   bookmarkedQuestions: Set<string>;
@@ -43,20 +43,24 @@ export const Part1MultipleChoice: React.FC<Part1MultipleChoiceProps> = React.mem
       : 'text-[17px] sm:text-lg';
 
   const handleOptionClick = (q: MultipleChoiceQuestion, optKey: 'A' | 'B' | 'C' | 'D') => {
-    if (isSubmitted) return;
+    // Chỉ được chọn đáp án 1 lần duy nhất là chốt đáp án
+    if (isSubmitted || selectedAnswers[q.id]) return;
 
-    // Phát âm thanh khi làm đúng và khi làm sai
+    const accepted = onSelectAnswer(q.id, optKey);
+    if (accepted === false) return;
+
+    // Phát âm thanh phản hồi khi đã chốt đáp án
     const isCorrect = optKey === q.correctAnswer;
     playAnswerFeedbackSound(isCorrect);
-
-    onSelectAnswer(q.id, optKey);
   };
 
   return (
     <div className="space-y-5 sm:space-y-6">
       {questions.map((q, idx) => {
         const currentAnswer = selectedAnswers[q.id];
-        const showSolution = isSubmitted || examMode === 'practice';
+        const isQuestionLocked = isSubmitted || Boolean(currentAnswer);
+        // Chỉ hiển thị lời giải sau khi đã nộp bài hoặc (ở chế độ Luyện tập) sau khi học sinh đã chốt đáp án
+        const showSolution = isSubmitted || (examMode === 'practice' && Boolean(currentAnswer));
         const isCorrect = currentAnswer === q.correctAnswer;
 
         return (
@@ -95,33 +99,42 @@ export const Part1MultipleChoice: React.FC<Part1MultipleChoiceProps> = React.mem
                     <span className="hidden sm:inline">PHẦN I: Trắc nghiệm nhiều phương án</span>
                   </div>
 
-                  {/* Phản hồi trạng thái Đúng/Sai nếu đã làm */}
-                  {currentAnswer && (
+                  {/* Phản hồi trạng thái Đã chốt / Đúng / Sai nếu đã làm */}
+                  {currentAnswer ? (
                     <div
                       className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
                         isCorrect
                           ? 'border-emerald-400/80 bg-emerald-500/20 text-emerald-300'
                           : showSolution
                           ? 'border-rose-400/80 bg-rose-500/20 text-rose-300'
-                          : 'border-cyan-400/80 bg-cyan-500/20 text-cyan-300'
+                          : 'border-amber-400/80 bg-amber-500/20 text-amber-200'
                       }`}
                     >
                       {showSolution ? (
                         isCorrect ? (
                           <>
                             <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Làm đúng</span>
+                            <span>Đã chốt ({currentAnswer}) · Làm đúng</span>
                           </>
                         ) : (
                           <>
                             <XCircle className="w-3.5 h-3.5" />
-                            <span>Chưa đúng</span>
+                            <span>Đã chốt ({currentAnswer}) · Chưa đúng</span>
                           </>
                         )
                       ) : (
-                        <span>Đã chọn ({currentAnswer})</span>
+                        <>
+                          <Lock className="w-3.5 h-3.5" />
+                          <span>Đã chốt đáp án ({currentAnswer})</span>
+                        </>
                       )}
                     </div>
+                  ) : (
+                    !isSubmitted && (
+                      <div className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-sky-800 bg-sky-950/60 text-sky-300">
+                        <span>Chọn 1 lần là chốt đáp án</span>
+                      </div>
+                    )
                   )}
                 </div>
               </div>
@@ -151,14 +164,17 @@ export const Part1MultipleChoice: React.FC<Part1MultipleChoiceProps> = React.mem
                   const isOptionCorrect = opt.key === q.correctAnswer;
 
                   // Khung lựa chọn
-                  let containerStyle =
-                    'border-sky-800/60 bg-[#0b1739] hover:bg-[#112353] hover:border-sky-400';
+                  let containerStyle = isQuestionLocked
+                    ? 'border-sky-950 bg-[#071126]/60 opacity-60'
+                    : 'border-sky-800/60 bg-[#0b1739] hover:bg-[#112353] hover:border-sky-400';
                   // Huy hiệu chữ cái A, B, C, D (Màu vàng rực rỡ, kích thước lớn)
-                  let badgeStyle =
-                    'bg-[#f59e0b] text-[#0f172a] shadow-lg border-amber-300';
+                  let badgeStyle = isQuestionLocked
+                    ? 'bg-slate-700 text-slate-300 border-slate-600'
+                    : 'bg-[#f59e0b] text-[#0f172a] shadow-lg border-amber-300';
                   // Nội dung chữ trắng to nổi bật
-                  let contentTextStyle =
-                    'text-white font-bold font-times tracking-wide [&_.katex]:text-white [&_.katex]:text-[1.1em]';
+                  let contentTextStyle = isQuestionLocked
+                    ? 'text-slate-400 font-medium font-times [&_.katex]:text-slate-400 [&_.katex]:text-[1.08em]'
+                    : 'text-white font-bold font-times tracking-wide [&_.katex]:text-white [&_.katex]:text-[1.1em]';
 
                   if (showSolution) {
                     if (isOptionCorrect) {
@@ -190,9 +206,9 @@ export const Part1MultipleChoice: React.FC<Part1MultipleChoiceProps> = React.mem
                       key={opt.key}
                       type="button"
                       onClick={() => handleOptionClick(q, opt.key)}
-                      disabled={isSubmitted}
+                      disabled={isQuestionLocked}
                       className={`flex items-center gap-3 sm:gap-4 min-h-[58px] p-3.5 sm:p-5 rounded-2xl border text-left touch-manipulation select-none transition-transform duration-75 min-w-0 w-full ${containerStyle} ${
-                        !isSubmitted
+                        !isQuestionLocked
                           ? 'cursor-pointer active:scale-[0.98]'
                           : 'cursor-default'
                       }`}
@@ -211,6 +227,9 @@ export const Part1MultipleChoice: React.FC<Part1MultipleChoiceProps> = React.mem
                         <MathRenderer content={opt.content} />
                       </div>
 
+                      {!showSolution && isSelected && (
+                        <Lock className="w-5 h-5 text-amber-300 shrink-0 ml-1" />
+                      )}
                       {showSolution && isOptionCorrect && (
                         <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0 ml-1" />
                       )}

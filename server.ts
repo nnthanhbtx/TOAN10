@@ -11,9 +11,16 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const DATA_DIR = path.join(__dirname, '.aistudio');
+const DATA_DIR = path.join(__dirname, 'server_data');
 const RESULTS_DB_FILE = path.join(DATA_DIR, 'server_exam_results.json');
 const CUSTOM_EXAMS_DB_FILE = path.join(DATA_DIR, 'server_custom_exams.json');
+const SHEET_CONFIG_FILE = path.join(DATA_DIR, 'server_sheet_config.json');
+
+function ensureDataDir(): void {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+}
 
 function readJsonArrayFile(filePath: string): any[] {
   try {
@@ -28,12 +35,123 @@ function readJsonArrayFile(filePath: string): any[] {
 
 function writeJsonArrayFile(filePath: string, data: any[]): void {
   try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
+    ensureDataDir();
     fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
   } catch (err) {
     console.error('Error writing file:', filePath, err);
+  }
+}
+
+interface ServerSheetConfig {
+  webAppUrl: string;
+  autoSync: boolean;
+}
+
+function readSheetConfig(): ServerSheetConfig {
+  try {
+    if (!fs.existsSync(SHEET_CONFIG_FILE)) {
+      return { webAppUrl: '', autoSync: true };
+    }
+    const raw = fs.readFileSync(SHEET_CONFIG_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return {
+      webAppUrl: typeof parsed?.webAppUrl === 'string' ? parsed.webAppUrl.trim() : '',
+      autoSync: parsed?.autoSync !== undefined ? Boolean(parsed.autoSync) : true,
+    };
+  } catch {
+    return { webAppUrl: '', autoSync: true };
+  }
+}
+
+function writeSheetConfig(cfg: ServerSheetConfig): void {
+  try {
+    ensureDataDir();
+    fs.writeFileSync(SHEET_CONFIG_FILE, JSON.stringify(cfg, null, 2), 'utf8');
+  } catch (err) {
+    console.error('Error writing sheet config:', err);
+  }
+}
+
+function formatDurationServerVi(seconds: number): string {
+  const safeSec = Math.max(1, Math.floor(seconds || 0));
+  const mins = Math.floor(safeSec / 60);
+  const secs = safeSec % 60;
+  return `${mins}p ${secs < 10 ? '0' : ''}${secs}s`;
+}
+
+function formatEntryForSheet(entry: any) {
+  const dt = new Date(entry?.submittedAt || Date.now());
+  const submittedAtFormatted =
+    entry?.submittedAtFormatted ||
+    dt.toLocaleString('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      hour12: false,
+    });
+  return {
+    ...entry,
+    submittedAtFormatted,
+    durationFormatted:
+      entry?.durationFormatted || formatDurationServerVi(Number(entry?.durationSeconds || 0)),
+  };
+}
+
+async function forwardEntriesToGoogleSheet(
+  webAppUrl: string,
+  entries: any[]
+): Promise<{ ok: boolean; message: string }> {
+  const cleanUrl = (webAppUrl || '').trim();
+  if (!cleanUrl || !cleanUrl.startsWith('https://script.google.com/')) {
+    return {
+      ok: false,
+      message: 'Chưa cấu hình URL Web App Google Apps Script (https://script.google.com/macros/s/.../exec).',
+    };
+  }
+  if (!entries.length) {
+    return { ok: true, message: 'Không có bài làm mới cần đồng bộ.' };
+  }
+
+  try {
+    const response = await fetch(cleanUrl, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8',
+      },
+      body: JSON.stringify({
+        action: 'sync_all',
+        entries: entries.map(formatEntryForSheet),
+      }),
+    });
+    const text = await response.text();
+    try {
+      const data = JSON.parse(text);
+      if (data && data.status === 'success') {
+        return {
+          ok: true,
+          message: data.message || 'Đã cập nhật kết quả lên Google Sheet thành công!',
+        };
+      }
+      return {
+        ok: false,
+        message: data?.message || 'Google Apps Script trả về lỗi khi ghi điểm.',
+      };
+    } catch {
+      if (response.ok) {
+        return {
+          ok: true,
+          message: 'Đã gửi dữ liệu kết quả lên Google Sheet thành công!',
+        };
+      }
+      return {
+        ok: false,
+        message: 'Phản hồi từ Google Apps Script không đúng định dạng JSON. Hãy kiểm tra quyền truy cập "Bất kỳ ai" (Anyone).',
+      };
+    }
+  } catch (err: any) {
+    return {
+      ok: false,
+      message: err?.message || 'Lỗi kết nối tới Google Apps Script Web App.',
+    };
   }
 }
 
@@ -71,13 +189,110 @@ async function startServer() {
 
   app.use(express.json({ limit: '35mb' }));
 
-  // 1. API đồng bộ kết quả bài làm của học sinh từ mọi thiết bị về máy giáo viên
-  app.get('/api/exam-results', (_req, res) => {
-    const entries = readJsonArrayFile(RESULTS_DB_FILE);
-    res.json({ status: 'success', entries });
+  // 0. API lưu cấu hình URL Google Sheet trên máy chủ để mọi thiết bị học sinh đều tự động gửi điểm về đúng Google Sheet của giáo viên
+  app.get('/api/sheet-config', (_req, res) => {
+    const cfg = readSheetConfig();
+    res.json({ status: 'success', ...cfg });
   });
 
-  app.post('/api/exam-results', (req, res) => {
+  app.post('/api/sheet-config', (req, res) => {
+    const current = readSheetConfig();
+    const nextUrl =
+      typeof req.body?.webAppUrl === 'string' ? req.body.webAppUrl.trim() : current.webAppUrl;
+    const nextAutoSync =
+      req.body?.autoSync !== undefined ? Boolean(req.body.autoSync) : current.autoSync;
+    const saved = { webAppUrl: nextUrl, autoSync: nextAutoSync };
+    writeSheetConfig(saved);
+    res.json({ status: 'success', ...saved });
+  });
+
+  // Proxy gọi Google Apps Script từ phía máy chủ Node.js (tránh hoàn toàn lỗi chặn CORS / ITP trên iPhone Safari & trình duyệt)
+  app.post('/api/sheet-proxy', async (req, res) => {
+    try {
+      const savedCfg = readSheetConfig();
+      const targetUrl = String(req.body?.webAppUrl || savedCfg.webAppUrl || '').trim();
+      const action = String(req.body?.action || 'test_connection');
+
+      if (!targetUrl || !targetUrl.startsWith('https://script.google.com/')) {
+        res.status(400).json({
+          status: 'error',
+          message:
+            'URL Web App không hợp lệ. Để tự động ghi điểm học sinh vào Google Sheet, đường dẫn phải bắt đầu bằng https://script.google.com/macros/s/.../exec',
+        });
+        return;
+      }
+
+      if (action === 'fetch_entries') {
+        const getRes = await fetch(targetUrl, {
+          method: 'GET',
+          redirect: 'follow',
+        });
+        const text = await getRes.text();
+        try {
+          const parsed = JSON.parse(text);
+          res.json(parsed);
+        } catch {
+          res.json({ status: 'raw', text });
+        }
+        return;
+      }
+
+      const payload: Record<string, any> = { action };
+      if (req.body?.entry) {
+        payload.entry = formatEntryForSheet(req.body.entry);
+      }
+      if (Array.isArray(req.body?.entries)) {
+        payload.entries = req.body.entries.map(formatEntryForSheet);
+      }
+
+      const postRes = await fetch(targetUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const text = await postRes.text();
+      try {
+        const parsed = JSON.parse(text);
+        res.json(parsed);
+      } catch {
+        if (postRes.ok) {
+          res.json({
+            status: 'success',
+            message: 'Đã gửi dữ liệu tới Google Sheet thành công!',
+          });
+        } else {
+          res.status(502).json({
+            status: 'error',
+            message:
+              'Không nhận được phản hồi JSON từ Google Apps Script. Hãy kiểm tra quyền truy cập Web App là "Bất kỳ ai" (Anyone).',
+          });
+        }
+      }
+    } catch (err: any) {
+      res.status(500).json({
+        status: 'error',
+        message: err?.message || 'Lỗi kết nối từ máy chủ tới Google Sheet.',
+      });
+    }
+  });
+
+  // 1. API đồng bộ kết quả bài làm của học sinh từ mọi thiết bị về máy giáo viên VÀ tự động đẩy lên Google Sheet
+  app.get('/api/exam-results', (_req, res) => {
+    const entries = readJsonArrayFile(RESULTS_DB_FILE);
+    const sheetCfg = readSheetConfig();
+    res.json({
+      status: 'success',
+      entries,
+      webAppUrl: sheetCfg.webAppUrl,
+      autoSync: sheetCfg.autoSync,
+    });
+  });
+
+  app.post('/api/exam-results', async (req, res) => {
     try {
       const current = readJsonArrayFile(RESULTS_DB_FILE);
       const map = new Map<string, any>();
@@ -93,18 +308,52 @@ async function startServer() {
         ? req.body.entries
         : [];
 
+      const newlyAdded: any[] = [];
       incoming.forEach((item: any) => {
         if (item && item.id && item.studentName) {
-          map.set(String(item.id), {
+          const idStr = String(item.id);
+          const existed = map.has(idStr);
+          const cleanedItem = {
             ...item,
             isCurrentUser: false,
-          });
+          };
+          map.set(idStr, cleanedItem);
+          if (!existed) {
+            newlyAdded.push(cleanedItem);
+          }
         }
       });
 
       const merged = Array.from(map.values());
       writeJsonArrayFile(RESULTS_DB_FILE, merged);
-      res.json({ status: 'success', total: merged.length, entries: merged });
+
+      // Tự động chuyển tiếp kết quả mới lên Google Sheet ngay từ phía máy chủ
+      const sheetCfg = readSheetConfig();
+      const targetSheetUrl = String(req.body?.webAppUrl || sheetCfg.webAppUrl || '').trim();
+      let sheetSynced = false;
+      let sheetMessage = '';
+
+      if (
+        targetSheetUrl &&
+        targetSheetUrl.startsWith('https://script.google.com/') &&
+        sheetCfg.autoSync !== false &&
+        (newlyAdded.length > 0 || incoming.length > 0)
+      ) {
+        const forwardResult = await forwardEntriesToGoogleSheet(
+          targetSheetUrl,
+          newlyAdded.length > 0 ? newlyAdded : incoming
+        );
+        sheetSynced = forwardResult.ok;
+        sheetMessage = forwardResult.message;
+      }
+
+      res.json({
+        status: 'success',
+        total: merged.length,
+        entries: merged,
+        sheetSynced,
+        sheetMessage,
+      });
     } catch (error: any) {
       res.status(500).json({ status: 'error', message: error?.message || 'Lỗi lưu kết quả.' });
     }
