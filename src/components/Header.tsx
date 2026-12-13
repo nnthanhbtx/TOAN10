@@ -101,7 +101,7 @@ export const Header: React.FC<HeaderProps> = ({
           ))}
         </optgroup>
       )}
-      <optgroup label="Bộ Đề Ôn GK1 & Đề Tự Tạo" className="bg-[#071126] text-sky-300">
+      <optgroup label="Bộ Đề Ôn GK1, CK1 & Đề Tự Tạo" className="bg-[#071126] text-sky-300">
         {allExams.map((ex) => (
           <option key={ex.id} value={ex.id} className="bg-[#071126] text-white">
             {prefixDe && !ex.title.toLowerCase().startsWith('đề') ? `Đề ${ex.title}` : ex.title}

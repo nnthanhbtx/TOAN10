@@ -1,4 +1,5 @@
 import { ExamSet } from '../types/exam';
+import { ck1ExamSets } from './ck1Exams';
 
 const rawExamSets: ExamSet[] = [
   {
@@ -3499,7 +3500,8 @@ const rawExamSets: ExamSet[] = [
   },
 ];
 
-export const examSets: ExamSet[] = [...rawExamSets].sort((a, b) =>
-  a.id.localeCompare(b.id)
-);
+export const examSets: ExamSet[] = [
+  ...[...rawExamSets].sort((a, b) => a.id.localeCompare(b.id)),
+  ...ck1ExamSets,
+];
 
