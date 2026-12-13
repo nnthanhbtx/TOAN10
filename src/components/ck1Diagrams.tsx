@@ -382,6 +382,197 @@ export function getCk1TikzCode(diagramType: string): string | null {
   \\filldraw[red!80!black] (M) circle (2.2pt) node[above right] {$M$};
 \\end{tikzpicture}`;
 
+    case 'ck1_d3_p1_q2':
+      return `% TikZ: Biểu diễn hai tập hợp A = (-2; 4] và B = [1; 6) trên trục số (Đề ôn CK1 03 - Phần I Câu 2)
+\\begin{tikzpicture}[>=stealth, scale=0.85]
+  \\draw[->, thick] (-3.2,0) -- (7.5,0) node[below] {$\\mathbb{R}$};
+  \\foreach \\x in {-2, 1, 4, 6} {
+    \\draw (\\x, 0.1) -- (\\x, -0.1) node[below] {$\\x$};
+  }
+  \\draw[very thick, blue!80!black] (-2, 1.2) -- (4, 1.2) node[midway, above=3pt] {$A = (-2; 4]$};
+  \\node[blue!80!black, font=\\bfseries] at (-2, 1.2) {$($};
+  \\node[blue!80!black, font=\\bfseries] at (4, 1.2) {$]$};
+  \\draw[very thick, teal!80!black] (1, 0.6) -- (6, 0.6) node[midway, above=2pt] {$B = [1; 6)$};
+  \\node[teal!80!black, font=\\bfseries] at (1, 0.6) {$[$};
+  \\node[teal!80!black, font=\\bfseries] at (6, 0.6) {$)$};
+  \\node[red!80!black, font=\\bfseries] at (5.8, 1.55) {$A \\setminus B = ?$};
+\\end{tikzpicture}`;
+
+    case 'ck1_d3_p1_q4':
+      return `% TikZ: Tam giác MNP có MN = 5, MP = 8 và góc M = 60 độ (Đề ôn CK1 03 - Phần I Câu 4)
+\\begin{tikzpicture}[scale=0.6]
+  \\coordinate (M) at (0,0);
+  \\coordinate (P) at (8,0);
+  \\coordinate (N) at ({5*cos(60)}, {5*sin(60)});
+  \\draw[thick, fill=blue!5] (M) -- (P) node[midway, below] {$MP = 8$}
+    -- (N) node[midway, above right, red!80!black] {$NP = ?$}
+    -- cycle node[midway, above left] {$MN = 5$};
+  \\draw (1.1,0) arc (0:60:1.1);
+  \\node at (1.5, 0.55) {$60^\\circ$};
+  \\filldraw (M) circle (2.4pt) node[below left] {$M$};
+  \\filldraw (P) circle (2.4pt) node[below right] {$P$};
+  \\filldraw (N) circle (2.4pt) node[above] {$N$};
+\\end{tikzpicture}`;
+
+    case 'ck1_d3_p1_q5':
+      return `% TikZ: Hình chữ nhật ABCD với vectơ mẫu AB (Đề ôn CK1 03 - Phần I Câu 5)
+\\begin{tikzpicture}[>=stealth, scale=0.9]
+  \\coordinate (A) at (0,0);
+  \\coordinate (B) at (4.5,0);
+  \\coordinate (C) at (4.5,2.4);
+  \\coordinate (D) at (0,2.4);
+  \\draw[thick, fill=blue!5] (B) -- (C) -- (D) -- (A);
+  \\draw[->, very thick, blue!80!black] (A) -- (B) node[midway, below=3pt] {$\\overrightarrow{AB}$};
+  \\draw (0,0.3) -- (0.3,0.3) -- (0.3,0);
+  \\draw (0,2.1) -- (0.3,2.1) -- (0.3,2.4);
+  \\filldraw (A) circle (1.8pt) node[below left] {$A$};
+  \\filldraw (B) circle (1.8pt) node[below right] {$B$};
+  \\filldraw (C) circle (1.8pt) node[above right] {$C$};
+  \\filldraw (D) circle (1.8pt) node[above left] {$D$};
+\\end{tikzpicture}`;
+
+    case 'ck1_d3_p2_q1':
+      return `% TikZ: Tam giác ABC trên Oxy với A(-1; 1), B(2; 2), C(1; -5) (Đề ôn CK1 03 - Phần II Câu 1)
+\\begin{tikzpicture}[>=stealth, scale=0.6]
+  \\draw[->, thick] (-2.2,0) -- (3.6,0) node[below] {$x$};
+  \\draw[->, thick] (0,-5.8) -- (0,3.2) node[left] {$y$};
+  \\node[below left] at (0,0) {$O$};
+  \\coordinate (A) at (-1,1);
+  \\coordinate (B) at (2,2);
+  \\coordinate (C) at (1,-5);
+  \\draw[thick, fill=blue!8] (A) -- (B) -- (C) -- cycle;
+  \\filldraw[blue!80!black] (A) circle (2.4pt) node[above left] {$A(-1;1)$};
+  \\filldraw[blue!80!black] (B) circle (2.4pt) node[above right] {$B(2;2)$};
+  \\filldraw[blue!80!black] (C) circle (2.4pt) node[below right] {$C(1;-5)$};
+\\end{tikzpicture}`;
+
+    case 'ck1_d3_p3_q1':
+      return `% TikZ: Bài toán tính chiều dài đường hầm xuyên núi AB = ? (Đề ôn CK1 03 - Phần III Câu 1)
+\\begin{tikzpicture}[>=stealth, scale=0.85]
+  \\coordinate (D) at (0,0);
+  \\coordinate (C) at (2.2,0);
+  \\coordinate (A) at (3.0,3.0);
+  \\coordinate (B) at (5.92,1.0);
+  \\draw[thick] (D) -- (C) node[midway, below] {$CD = 200\\text{ m}$};
+  \\draw[thick] (D) -- (A);
+  \\draw[thick] (C) -- (A);
+  \\draw[thick] (C) -- (B) node[midway, below right] {$BC = 350\\text{ m}$};
+  \\draw[dashed, very thick, red!80!black] (A) -- (B) node[midway, above right] {$AB = ?$};
+  \\draw (0.65,0) arc (0:45:0.65);
+  \\node at (0.92, 0.28) {$45^\\circ$};
+  \\draw (1.55,0) arc (180:75:0.65);
+  \\node at (1.92, 0.45) {$105^\\circ$};
+  \\draw (2.82,0.16) arc (15:75:0.65);
+  \\node at (2.75, 0.56) {$60^\\circ$};
+  \\filldraw (A) circle (2pt) node[above] {$A$};
+  \\filldraw (B) circle (2pt) node[right] {$B$};
+  \\filldraw (C) circle (2pt) node[below] {$C$};
+  \\filldraw (D) circle (2pt) node[below] {$D$};
+\\end{tikzpicture}`;
+
+    case 'ck1_d3_p3_q2':
+      return `% TikZ: Tam giác ABC với BM = 2MC, I là trung điểm AM, BI cắt AC tại N (Đề ôn CK1 03 - Phần III Câu 2)
+\\begin{tikzpicture}[scale=0.85]
+  \\coordinate (A) at (1.8, 3.6);
+  \\coordinate (B) at (0, 0);
+  \\coordinate (C) at (6.0, 0);
+  \\coordinate (M) at (4.0, 0);
+  \\coordinate (I) at (2.9, 1.8);
+  \\coordinate (N) at (3.48, 2.16);
+  \\draw[thick, fill=blue!5] (A) -- (B) -- (C) -- cycle;
+  \\draw[thick, blue!80!black] (A) -- (M);
+  \\draw[thick, teal!80!black] (B) -- (N);
+  \\filldraw (A) circle (1.8pt) node[above] {$A$};
+  \\filldraw (B) circle (1.8pt) node[below left] {$B$};
+  \\filldraw (C) circle (1.8pt) node[below right] {$C$};
+  \\filldraw[blue!80!black] (M) circle (2pt) node[below] {$M$};
+  \\filldraw[teal!80!black] (I) circle (2pt) node[above left] {$I$};
+  \\filldraw[red!80!black] (N) circle (2.2pt) node[above right] {$N$};
+\\end{tikzpicture}`;
+
+    case 'ck1_d3_p3_q3':
+      return `% TikZ: Kéo xe đẩy hành lí quãng đường 40 m, góc 30 độ, công A = 2000 J, tìm |F| = ? (Đề ôn CK1 03 - Phần III Câu 3)
+\\begin{tikzpicture}[>=stealth, scale=0.85]
+  \\draw[thick] (-0.5,0) -- (7.5,0);
+  \\fill[blue!10, draw=black, thick] (0.5,0.2) rectangle (1.9,1.1);
+  \\draw[dashed, gray] (5.2,0.2) rectangle (6.6,1.1);
+  \\draw[dashed] (1.9,0.65) -- (5.2,0.65);
+  \\draw[->, very thick, red!80!black] (1.9,0.65) -- (4.1,1.92) node[above right] {$|\\vec{F}| = ?$};
+  \\draw (2.7,0.65) arc (0:30:0.8);
+  \\node at (3.05, 0.87) {$30^\\circ$};
+  \\draw[<->, thick, blue!80!black] (1.2,-0.45) -- (5.9,-0.45) node[midway, below] {$d = 40\\text{ m},\\ A = 2000\\text{ J}$};
+\\end{tikzpicture}`;
+
+    case 'ck1_d3_p4_q1':
+      return `% TikZ: Tứ giác ABCD có M, N lần lượt là trung điểm AB và CD (Đề ôn CK1 03 - Phần IV Câu 1)
+\\begin{tikzpicture}[scale=0.85]
+  \\coordinate (A) at (0,0);
+  \\coordinate (B) at (1.0,2.8);
+  \\coordinate (C) at (5.0,2.6);
+  \\coordinate (D) at (5.8,-0.2);
+  \\coordinate (M) at (0.5,1.4);
+  \\coordinate (N) at (5.4,1.2);
+  \\draw[thick, fill=blue!5] (A) -- (B) -- (C) -- (D) -- cycle;
+  \\draw[thick, red!80!black] (M) -- (N);
+  \\filldraw (A) circle (1.8pt) node[below left] {$A$};
+  \\filldraw (B) circle (1.8pt) node[above left] {$B$};
+  \\filldraw (C) circle (1.8pt) node[above right] {$C$};
+  \\filldraw (D) circle (1.8pt) node[below right] {$D$};
+  \\filldraw[red!80!black] (M) circle (2pt) node[left] {$M$};
+  \\filldraw[red!80!black] (N) circle (2pt) node[right] {$N$};
+\\end{tikzpicture}`;
+
+    case 'ck1_d3_p4_q2':
+      return `% TikZ: Tổng hợp vận tốc ca nô qua khúc sông thẳng (vn = 6 km/h, vr = 18 km/h, góc 120 độ) (Đề ôn CK1 03 - Phần IV Câu 2)
+\\begin{tikzpicture}[>=stealth, scale=0.8]
+  \\coordinate (O) at (3.0,0);
+  \\coordinate (Vn) at (4.5,0);
+  \\coordinate (Vr) at (0.75,3.897);
+  \\coordinate (V) at (2.25,3.897);
+  \\draw[->, very thick, teal!80!black] (O) -- (Vn) node[midway, below] {$\\vec{v}_n\\ (6\\text{ km/h})$};
+  \\draw[->, very thick, blue!80!black] (O) -- (Vr) node[midway, left] {$\\vec{v}_r\\ (18\\text{ km/h})$};
+  \\draw[dashed, gray] (Vr) -- (V) -- (Vn);
+  \\draw[->, very thick, red!80!black] (O) -- (V) node[midway, right] {$|\\vec{v}| = ?$};
+  \\draw (3.85,0) arc (0:120:0.85);
+  \\node at (3.35, 0.65) {$120^\\circ$};
+\\end{tikzpicture}`;
+
+    case 'ck1_d3_p4_q3':
+      return `% TikZ: Tam giác ABC với A(1; 2), B(-2; 5), C(4; 3) tìm trực tâm H(?; ?) (Đề ôn CK1 03 - Phần IV Câu 3)
+\\begin{tikzpicture}[>=stealth, scale=0.65]
+  \\draw[->, thick] (-2.8,0) -- (4.8,0) node[below] {$x$};
+  \\draw[->, thick] (0,-1.2) -- (0,5.8) node[left] {$y$};
+  \\node[below left] at (0,0) {$O$};
+  \\coordinate (A) at (1,2);
+  \\coordinate (B) at (-2,5);
+  \\coordinate (C) at (4,3);
+  \\draw[thick, fill=blue!8] (A) -- (B) -- (C) -- cycle;
+  \\filldraw[blue!80!black] (A) circle (2.2pt) node[below] {$A(1;2)$};
+  \\filldraw[blue!80!black] (B) circle (2.2pt) node[above left] {$B(-2;5)$};
+  \\filldraw[blue!80!black] (C) circle (2.2pt) node[above right] {$C(4;3)$};
+\\end{tikzpicture}`;
+
+    case 'ck1_d3_p4_q4':
+      return `% TikZ: Hình thoi ABCD cạnh a, góc BAD = 60 độ, trung điểm M của BC (Đề ôn CK1 03 - Phần IV Câu 4)
+\\begin{tikzpicture}[>=stealth, scale=0.85]
+  \\coordinate (A) at (0,0);
+  \\coordinate (B) at (4,0);
+  \\coordinate (D) at (2, 3.464);
+  \\coordinate (C) at (6, 3.464);
+  \\coordinate (M) at (5, 1.732);
+  \\draw[thick, fill=blue!5] (A) -- (B) node[midway, below] {$a$}
+    -- (C) -- (D) -- cycle node[midway, left] {$a$};
+  \\draw (0.85,0) arc (0:60:0.85);
+  \\node at (1.15, 0.45) {$60^\\circ$};
+  \\draw[->, very thick, blue!80!black] (A) -- (M);
+  \\draw[->, very thick, teal!80!black] (B) -- (D);
+  \\filldraw (A) circle (2pt) node[below left] {$A$};
+  \\filldraw (B) circle (2pt) node[below right] {$B$};
+  \\filldraw (C) circle (2pt) node[above right] {$C$};
+  \\filldraw (D) circle (2pt) node[above left] {$D$};
+  \\filldraw[red!80!black] (M) circle (2.2pt) node[right] {$M$};
+\\end{tikzpicture}`;
+
     default:
       return null;
   }
@@ -1560,6 +1751,623 @@ export function renderCk1DiagramSvg(diagramType: string): React.ReactNode | null
           <rect x="305" y="24" width="138" height="28" rx="6" fill="#fef2f2" stroke="#fecaca" strokeWidth="1.2" />
           <text x="374" y="43" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="14" fontWeight="bold" textAnchor="middle">
             AM⃗ · BC⃗ = ?
+          </text>
+        </svg>
+      );
+
+    /* ========================= ĐỀ ÔN CK1 03 ========================= */
+
+    case 'ck1_d3_p1_q2':
+      return (
+        <svg viewBox="0 0 520 148" className={svgClass}>
+          <defs>
+            <marker id="ck1-d3-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 L 2 5 z" fill="#0f172a" />
+            </marker>
+          </defs>
+
+          <line x1="30" y1="112" x2="490" y2="112" stroke="#0f172a" strokeWidth="1.8" markerEnd="url(#ck1-d3-arr)" />
+          <text x="488" y="132" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14" fontWeight="bold" textAnchor="end">
+            ℝ
+          </text>
+
+          <line x1="100" y1="42" x2="100" y2="112" stroke="#94a3b8" strokeWidth="1.1" strokeDasharray="4 3" />
+          <line x1="215" y1="76" x2="215" y2="112" stroke="#94a3b8" strokeWidth="1.1" strokeDasharray="4 3" />
+          <line x1="330" y1="42" x2="330" y2="112" stroke="#94a3b8" strokeWidth="1.1" strokeDasharray="4 3" />
+          <line x1="425" y1="76" x2="425" y2="112" stroke="#94a3b8" strokeWidth="1.1" strokeDasharray="4 3" />
+
+          {[
+            { x: 100, label: '−2' },
+            { x: 215, label: '1' },
+            { x: 330, label: '4' },
+            { x: 425, label: '6' },
+          ].map((tk) => (
+            <g key={tk.label}>
+              <line x1={tk.x} y1="106" x2={tk.x} y2="118" stroke="#0f172a" strokeWidth="1.6" />
+              <text x={tk.x} y="135" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold" textAnchor="middle">
+                {tk.label}
+              </text>
+            </g>
+          ))}
+
+          {/* Tập hợp A = (-2; 4] */}
+          <line x1="100" y1="42" x2="330" y2="42" stroke="#1d4ed8" strokeWidth="3.2" />
+          <text x="100" y="47.5" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="20" fontWeight="bold" textAnchor="middle">
+            (
+          </text>
+          <text x="330" y="47.5" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="20" fontWeight="bold" textAnchor="middle">
+            ]
+          </text>
+          <text x="215" y="29" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold" textAnchor="middle">
+            A = (−2; 4]
+          </text>
+
+          {/* Tập hợp B = [1; 6) */}
+          <line x1="215" y1="76" x2="425" y2="76" stroke="#0f766e" strokeWidth="3.2" />
+          <text x="215" y="81.5" fill="#0f766e" fontFamily={MATH_SERIF} fontSize="20" fontWeight="bold" textAnchor="middle">
+            [
+          </text>
+          <text x="425" y="81.5" fill="#0f766e" fontFamily={MATH_SERIF} fontSize="20" fontWeight="bold" textAnchor="middle">
+            )
+          </text>
+          <text x="358" y="65" fill="#0f766e" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold" textAnchor="middle">
+            B = [1; 6)
+          </text>
+
+          <rect x="388" y="12" width="110" height="26" rx="6" fill="#fef2f2" stroke="#fecaca" strokeWidth="1.2" />
+          <text x="443" y="30" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="14" fontWeight="bold" textAnchor="middle">
+            A \ B = ?
+          </text>
+        </svg>
+      );
+
+    case 'ck1_d3_p1_q4':
+      return (
+        <svg viewBox="0 0 460 238" className={svgClass}>
+          {/* M(105, 196), P(361, 196), N(185, 57) -> MN = 5, MP = 8, ∠M = 60° */}
+          <polygon points="105,196 361,196 185,57" fill="#eff6ff" stroke="#0f172a" strokeWidth="2" strokeLinejoin="round" />
+
+          {/* Cung góc M = 60° */}
+          <path d="M 147 196 A 42 42 0 0 0 126 159.6" fill="none" stroke="#1d4ed8" strokeWidth="1.7" />
+          <text x="155" y="179" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">
+            60°
+          </text>
+
+          <circle cx="105" cy="196" r="3.2" fill="#0f172a" />
+          <circle cx="361" cy="196" r="3.2" fill="#0f172a" />
+          <circle cx="185" cy="57" r="3.2" fill="#0f172a" />
+
+          <text x="90" y="212" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            M
+          </text>
+          <text x="369" y="212" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            P
+          </text>
+          <text x="185" y="44" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold" textAnchor="middle">
+            N
+          </text>
+
+          <text x="132" y="122" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="15" fontWeight="bold" textAnchor="end">
+            MN = 5
+          </text>
+          <text x="233" y="218" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="15" fontWeight="bold" textAnchor="middle">
+            MP = 8
+          </text>
+          <text x="285" y="116" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="15.5" fontWeight="bold">
+            NP = ?
+          </text>
+        </svg>
+      );
+
+    case 'ck1_d3_p1_q5':
+      return (
+        <svg viewBox="0 0 460 218" className={svgClass}>
+          <defs>
+            <marker id="ck1-d3q5-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 L 2 5 z" fill="#1d4ed8" />
+            </marker>
+          </defs>
+
+          {/* Hình chữ nhật ABCD, chỉ vẽ vectơ mẫu AB */}
+          <rect x="105" y="48" width="250" height="124" fill="#eff6ff" stroke="#0f172a" strokeWidth="1.9" />
+          <polyline points="105,64 121,64 121,48" fill="none" stroke="#0f172a" strokeWidth="1.4" />
+          <polyline points="105,156 121,156 121,172" fill="none" stroke="#0f172a" strokeWidth="1.4" />
+
+          <line x1="105" y1="172" x2="348" y2="172" stroke="#1d4ed8" strokeWidth="3" markerEnd="url(#ck1-d3q5-b)" />
+
+          <circle cx="105" cy="172" r="3.2" fill="#1d4ed8" />
+          <circle cx="355" cy="172" r="3.2" fill="#1d4ed8" />
+          <circle cx="355" cy="48" r="3.2" fill="#0f172a" />
+          <circle cx="105" cy="48" r="3.2" fill="#0f172a" />
+
+          <text x="90" y="186" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            A
+          </text>
+          <text x="364" y="186" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            B
+          </text>
+          <text x="364" y="46" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            C
+          </text>
+          <text x="90" y="46" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            D
+          </text>
+          <text x="230" y="198" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="15" fontWeight="bold" textAnchor="middle">
+            AB⃗
+          </text>
+        </svg>
+      );
+
+    case 'ck1_d3_p2_q1':
+      return (
+        <svg viewBox="0 0 430 282" className={svgClass}>
+          <defs>
+            <marker id="ck1-d3-oxy1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 L 2 5 z" fill="#0f172a" />
+            </marker>
+          </defs>
+
+          {/* O(185, 92), scale = 32px/đơn vị. CHỈ vẽ 3 đỉnh A(-1;1), B(2;2), C(1;-5), không đánh dấu góc vuông hay H */}
+          <line x1="65" y1="92" x2="365" y2="92" stroke="#0f172a" strokeWidth="1.7" markerEnd="url(#ck1-d3-oxy1)" />
+          <line x1="185" y1="272" x2="185" y2="14" stroke="#0f172a" strokeWidth="1.7" markerEnd="url(#ck1-d3-oxy1)" />
+          <text x="362" y="110" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold" textAnchor="end">
+            x
+          </text>
+          <text x="172" y="24" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold" textAnchor="end">
+            y
+          </text>
+          <text x="174" y="109" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14" fontStyle="italic" fontWeight="bold" textAnchor="end">
+            O
+          </text>
+
+          {/* A(-1;1)->(153,60), B(2;2)->(249,28), C(1;-5)->(217,252) */}
+          <polygon points="153,60 249,28 217,252" fill="rgba(59,130,246,0.10)" stroke="#1e40af" strokeWidth="1.9" strokeLinejoin="round" />
+
+          <g stroke="#94a3b8" strokeWidth="1.1" strokeDasharray="4 3">
+            <line x1="153" y1="92" x2="153" y2="60" />
+            <line x1="185" y1="60" x2="153" y2="60" />
+            <line x1="249" y1="92" x2="249" y2="28" />
+            <line x1="185" y1="28" x2="249" y2="28" />
+            <line x1="217" y1="92" x2="217" y2="252" />
+            <line x1="185" y1="252" x2="217" y2="252" />
+          </g>
+
+          <text x="153" y="108" fill="#334155" fontFamily={MATH_SERIF} fontSize="13" textAnchor="middle">−1</text>
+          <text x="217" y="85" fill="#334155" fontFamily={MATH_SERIF} fontSize="13" textAnchor="middle">1</text>
+          <text x="249" y="108" fill="#334155" fontFamily={MATH_SERIF} fontSize="13" textAnchor="middle">2</text>
+          <text x="195" y="64" fill="#334155" fontFamily={MATH_SERIF} fontSize="13">1</text>
+          <text x="174" y="33" fill="#334155" fontFamily={MATH_SERIF} fontSize="13" textAnchor="end">2</text>
+          <text x="174" y="256" fill="#334155" fontFamily={MATH_SERIF} fontSize="13" textAnchor="end">−5</text>
+
+          <circle cx="153" cy="60" r="3.6" fill="#1d4ed8" />
+          <circle cx="249" cy="28" r="3.6" fill="#1d4ed8" />
+          <circle cx="217" cy="252" r="3.6" fill="#1d4ed8" />
+
+          <text x="145" y="55" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold" textAnchor="end">
+            A(−1; 1)
+          </text>
+          <text x="258" y="32" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">
+            B(2; 2)
+          </text>
+          <text x="228" y="256" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">
+            C(1; −5)
+          </text>
+        </svg>
+      );
+
+    case 'ck1_d3_p3_q1':
+      return (
+        <svg viewBox="0 0 490 272" className={svgClass}>
+          {/* Ngọn núi che giữa 2 cửa hầm A(265, 68) và B(412, 168) */}
+          <path
+            d="M 235 128 Q 275 30 345 48 Q 405 62 442 152 Q 418 192 340 165 Q 268 148 235 128 Z"
+            fill="#dcfce7"
+            stroke="#16a34a"
+            strokeWidth="1.5"
+          />
+          <text x="352" y="92" fill="#15803d" fontFamily={MATH_SERIF} fontSize="13.5" fontStyle="italic" fontWeight="bold" textAnchor="middle">
+            Ngọn núi
+          </text>
+
+          {/* D(115, 218), C(225, 218), A(265, 68), B(412, 168) -> tỉ lệ đúng góc 45°, 105°, 60° */}
+          <line x1="115" y1="218" x2="225" y2="218" stroke="#0f172a" strokeWidth="2" />
+          <line x1="115" y1="218" x2="265" y2="68" stroke="#0f172a" strokeWidth="1.8" />
+          <line x1="225" y1="218" x2="265" y2="68" stroke="#0f172a" strokeWidth="1.8" />
+          <line x1="225" y1="218" x2="412" y2="168" stroke="#0f172a" strokeWidth="2" />
+
+          {/* Đường hầm AB xuyên qua núi */}
+          <line x1="265" y1="68" x2="412" y2="168" stroke="#dc2626" strokeWidth="2.6" strokeDasharray="7 4" />
+
+          {/* Cung góc ADC = 45° tại D */}
+          <path d="M 155 218 A 40 40 0 0 0 143.3 189.7" fill="none" stroke="#1d4ed8" strokeWidth="1.6" />
+          <text x="163" y="206" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="13.5" fontWeight="bold">
+            45°
+          </text>
+
+          {/* Cung góc ACD = 105° tại C */}
+          <path d="M 189 218 A 36 36 0 0 1 234.3 183.2" fill="none" stroke="#0f766e" strokeWidth="1.6" />
+          <text x="206" y="182" fill="#0f766e" fontFamily={MATH_SERIF} fontSize="13.5" fontWeight="bold" textAnchor="end">
+            105°
+          </text>
+
+          {/* Cung góc ACB = 60° tại C */}
+          <path d="M 236.9 173.6 A 46 46 0 0 1 269.4 206.1" fill="none" stroke="#b45309" strokeWidth="1.6" />
+          <text x="268" y="191" fill="#b45309" fontFamily={MATH_SERIF} fontSize="13.5" fontWeight="bold">
+            60°
+          </text>
+
+          {/* Các điểm A, B, C, D */}
+          <circle cx="115" cy="218" r="3.6" fill="#0f172a" />
+          <circle cx="225" cy="218" r="3.6" fill="#0f172a" />
+          <circle cx="265" cy="68" r="4" fill="#dc2626" />
+          <circle cx="412" cy="168" r="4" fill="#dc2626" />
+
+          <text x="108" y="240" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold" textAnchor="middle">
+            D
+          </text>
+          <text x="225" y="242" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold" textAnchor="middle">
+            C
+          </text>
+          <text x="256" y="54" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="15" fontWeight="bold" textAnchor="end">
+            A (Cửa hầm)
+          </text>
+          <text x="422" y="176" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="15" fontWeight="bold">
+            B
+          </text>
+
+          {/* Số đo đã biết và đoạn cần tìm */}
+          <text x="170" y="238" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="14" fontWeight="bold" textAnchor="middle">
+            200 m
+          </text>
+          <text x="334" y="216" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold" textAnchor="middle">
+            BC = 350 m
+          </text>
+          <rect x="292" y="114" width="76" height="24" rx="5" fill="#ffffff" stroke="#fecaca" strokeWidth="1.2" />
+          <text x="330" y="131" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="14" fontWeight="bold" textAnchor="middle">
+            AB = ?
+          </text>
+        </svg>
+      );
+
+    case 'ck1_d3_p3_q2':
+      return (
+        <svg viewBox="0 0 470 248" className={svgClass}>
+          {/* A(170, 38), B(85, 208), C(395, 208), M(292, 208), I(231, 123), N(260, 106) */}
+          <polygon points="170,38 85,208 395,208" fill="#eff6ff" stroke="#0f172a" strokeWidth="2" strokeLinejoin="round" />
+
+          {/* Đường AM và BI cắt AC tại N */}
+          <line x1="170" y1="38" x2="292" y2="208" stroke="#1d4ed8" strokeWidth="1.9" />
+          <line x1="85" y1="208" x2="260" y2="106" stroke="#0f766e" strokeWidth="2.1" />
+
+          {/* Ký hiệu I là trung điểm AM */}
+          <line x1="194" y1="84" x2="206" y2="76" stroke="#1d4ed8" strokeWidth="1.6" />
+          <line x1="255" y1="169" x2="267" y2="161" stroke="#1d4ed8" strokeWidth="1.6" />
+
+          {/* Chú thích tỉ lệ BM = 2MC */}
+          <text x="188" y="228" fill="#475569" fontFamily={MATH_SERIF} fontSize="13.5" fontStyle="italic" textAnchor="middle">
+            BM = 2MC
+          </text>
+
+          <circle cx="170" cy="38" r="3.2" fill="#0f172a" />
+          <circle cx="85" cy="208" r="3.2" fill="#0f172a" />
+          <circle cx="395" cy="208" r="3.2" fill="#0f172a" />
+          <circle cx="292" cy="208" r="3.6" fill="#1d4ed8" />
+          <circle cx="231" cy="123" r="3.6" fill="#0f766e" />
+          <circle cx="260" cy="106" r="4" fill="#dc2626" />
+
+          <text x="170" y="25" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold" textAnchor="middle">
+            A
+          </text>
+          <text x="72" y="220" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            B
+          </text>
+          <text x="403" y="220" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            C
+          </text>
+          <text x="292" y="229" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold" textAnchor="middle">
+            M
+          </text>
+          <text x="220" y="114" fill="#0f766e" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold" textAnchor="end">
+            I
+          </text>
+          <text x="272" y="102" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold">
+            N
+          </text>
+
+          <rect x="302" y="18" width="152" height="28" rx="6" fill="#fef2f2" stroke="#fecaca" strokeWidth="1.2" />
+          <text x="378" y="37" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="13.5" fontWeight="bold" textAnchor="middle">
+            AN⃗ = k·AC⃗ (k = ?)
+          </text>
+        </svg>
+      );
+
+    case 'ck1_d3_p3_q3':
+      return (
+        <svg viewBox="0 0 500 225" className={svgClass}>
+          <defs>
+            <marker id="ck1-d3f-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 L 2 5 z" fill="#dc2626" />
+            </marker>
+            <marker id="ck1-d3d-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 L 2 5 z" fill="#1d4ed8" />
+            </marker>
+            <pattern id="ck1-d3-floor" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" strokeWidth="1.2" />
+            </pattern>
+          </defs>
+
+          <rect x="25" y="164" width="450" height="14" fill="url(#ck1-d3-floor)" />
+          <line x1="25" y1="164" x2="475" y2="164" stroke="#0f172a" strokeWidth="2" />
+
+          {/* Xe đẩy hành lí vị trí đầu */}
+          <rect x="65" y="106" width="76" height="46" rx="5" fill="#dbeafe" stroke="#1e3a8a" strokeWidth="2" />
+          <circle cx="82" cy="158" r="6" fill="#334155" />
+          <circle cx="124" cy="158" r="6" fill="#334155" />
+
+          {/* Vị trí đích (nét đứt) */}
+          <rect x="355" y="106" width="76" height="46" rx="5" fill="#f1f5f9" stroke="#64748b" strokeWidth="1.6" strokeDasharray="5 4" />
+          <circle cx="372" cy="158" r="6" fill="none" stroke="#64748b" strokeWidth="1.4" strokeDasharray="3 2" />
+          <circle cx="414" cy="158" r="6" fill="none" stroke="#64748b" strokeWidth="1.4" strokeDasharray="3 2" />
+
+          {/* Phương chuyển động */}
+          <line x1="141" y1="130" x2="348" y2="130" stroke="#1d4ed8" strokeWidth="2" strokeDasharray="5 4" markerEnd="url(#ck1-d3d-b)" />
+
+          {/* Lực kéo F hợp góc 30°, ẩn độ lớn F = ? */}
+          <line x1="141" y1="130" x2="262" y2="60" stroke="#dc2626" strokeWidth="2.8" markerEnd="url(#ck1-d3f-r)" />
+          <text x="270" y="58" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="15" fontWeight="bold">
+            |F⃗| = ? (N)
+          </text>
+
+          {/* Cung góc 30° */}
+          <path d="M 196 130 A 55 55 0 0 0 188.6 102.5" fill="none" stroke="#0f172a" strokeWidth="1.6" />
+          <text x="210" y="119" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">
+            30°
+          </text>
+
+          {/* Quãng đường 40 m */}
+          <line x1="103" y1="194" x2="393" y2="194" stroke="#1d4ed8" strokeWidth="1.8" markerEnd="url(#ck1-d3d-b)" />
+          <line x1="103" y1="186" x2="103" y2="202" stroke="#1d4ed8" strokeWidth="1.5" />
+          <text x="248" y="213" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold" textAnchor="middle">
+            Quãng đường d = 40 m
+          </text>
+
+          {/* Thông tin công đã cho */}
+          <rect x="348" y="18" width="132" height="28" rx="6" fill="#eff6ff" stroke="#bfdbfe" strokeWidth="1.2" />
+          <text x="414" y="37" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="14" fontWeight="bold" textAnchor="middle">
+            Công A = 2000 J
+          </text>
+        </svg>
+      );
+
+    case 'ck1_d3_p4_q1':
+      return (
+        <svg viewBox="0 0 460 235" className={svgClass}>
+          {/* Tứ giác ABCD: A(90, 186), B(145, 48), C(345, 58), D(385, 196); M(117.5, 117), N(365, 127) */}
+          <polygon points="90,186 145,48 345,58 385,196" fill="#eff6ff" stroke="#0f172a" strokeWidth="2" strokeLinejoin="round" />
+
+          {/* Đoạn MN nối hai trung điểm */}
+          <line x1="117.5" y1="117" x2="365" y2="127" stroke="#dc2626" strokeWidth="2.2" strokeDasharray="6 4" />
+
+          {/* Ký hiệu trung điểm M trên AB (1 gạch) */}
+          <line x1="97" y1="149" x2="111" y2="154" stroke="#334155" strokeWidth="1.6" />
+          <line x1="125" y1="80" x2="139" y2="85" stroke="#334155" strokeWidth="1.6" />
+
+          {/* Ký hiệu trung điểm N trên CD (2 gạch) */}
+          <line x1="348" y1="92" x2="362" y2="88" stroke="#334155" strokeWidth="1.6" />
+          <line x1="350" y1="98" x2="364" y2="94" stroke="#334155" strokeWidth="1.6" />
+          <line x1="368" y1="160" x2="382" y2="156" stroke="#334155" strokeWidth="1.6" />
+          <line x1="370" y1="166" x2="384" y2="162" stroke="#334155" strokeWidth="1.6" />
+
+          <circle cx="90" cy="186" r="3.2" fill="#0f172a" />
+          <circle cx="145" cy="48" r="3.2" fill="#0f172a" />
+          <circle cx="345" cy="58" r="3.2" fill="#0f172a" />
+          <circle cx="385" cy="196" r="3.2" fill="#0f172a" />
+          <circle cx="117.5" cy="117" r="3.8" fill="#dc2626" />
+          <circle cx="365" cy="127" r="3.8" fill="#dc2626" />
+
+          <text x="76" y="200" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            A
+          </text>
+          <text x="136" y="38" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            B
+          </text>
+          <text x="352" y="48" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            C
+          </text>
+          <text x="394" y="210" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            D
+          </text>
+          <text x="98" y="121" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold" textAnchor="end">
+            M
+          </text>
+          <text x="382" y="131" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            N
+          </text>
+        </svg>
+      );
+
+    case 'ck1_d3_p4_q2':
+      return (
+        <svg viewBox="0 0 490 245" className={svgClass}>
+          <defs>
+            <marker id="ck1-riv-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 L 2 5 z" fill="#1d4ed8" />
+            </marker>
+            <marker id="ck1-riv-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 L 2 5 z" fill="#0f766e" />
+            </marker>
+            <marker id="ck1-riv-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 L 2 5 z" fill="#dc2626" />
+            </marker>
+          </defs>
+
+          {/* Hai bờ sông và dòng nước */}
+          <rect x="20" y="34" width="450" height="176" fill="#ecfeff" />
+          <line x1="20" y1="34" x2="470" y2="34" stroke="#0e7490" strokeWidth="2" />
+          <line x1="20" y1="210" x2="470" y2="210" stroke="#0e7490" strokeWidth="2" />
+          <text x="458" y="26" fill="#0e7490" fontFamily={MATH_SERIF} fontSize="13" fontStyle="italic" textAnchor="end">
+            Bờ sông bên kia
+          </text>
+          <text x="458" y="229" fill="#0e7490" fontFamily={MATH_SERIF} fontSize="13" fontStyle="italic" textAnchor="end">
+            Bờ sông xuất phát
+          </text>
+
+          {/* Hình bình hành vận tốc: O(270, 200), Vn(342, 200), Vr(184, 51), V(256, 51) */}
+          <line x1="184" y1="51" x2="256" y2="51" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="5 4" />
+          <line x1="342" y1="200" x2="256" y2="51" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="5 4" />
+
+          {/* Vận tốc dòng nước vn (6 km/h) */}
+          <line x1="270" y1="200" x2="335" y2="200" stroke="#0f766e" strokeWidth="2.8" markerEnd="url(#ck1-riv-t)" />
+          {/* Vận tốc riêng vr (18 km/h) hợp góc 120° */}
+          <line x1="270" y1="200" x2="188" y2="58" stroke="#1d4ed8" strokeWidth="2.8" markerEnd="url(#ck1-riv-b)" />
+          {/* Vận tốc thực tế v = vr + vn */}
+          <line x1="270" y1="200" x2="257" y2="58" stroke="#dc2626" strokeWidth="2.8" markerEnd="url(#ck1-riv-r)" />
+
+          {/* Cung góc 120° */}
+          <path d="M 308 200 A 38 38 0 0 0 251 167.1" fill="none" stroke="#0f172a" strokeWidth="1.6" />
+          <text x="292" y="172" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14" fontWeight="bold">
+            120°
+          </text>
+
+          <circle cx="270" cy="200" r="3.8" fill="#0f172a" />
+
+          <text x="366" y="198" fill="#0f766e" fontFamily={MATH_SERIF} fontSize="14" fontWeight="bold">
+            v⃗ₙ (6 km/h)
+          </text>
+          <text x="172" y="128" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="14" fontWeight="bold" textAnchor="end">
+            v⃗ᵣ (18 km/h)
+          </text>
+
+          <rect x="330" y="54" width="128" height="28" rx="6" fill="#fef2f2" stroke="#fecaca" strokeWidth="1.2" />
+          <text x="394" y="73" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="14" fontWeight="bold" textAnchor="middle">
+            |v⃗| = ? (km/h)
+          </text>
+        </svg>
+      );
+
+    case 'ck1_d3_p4_q3':
+      return (
+        <svg viewBox="0 0 440 264" className={svgClass}>
+          <defs>
+            <marker id="ck1-d3-oxy2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 L 2 5 z" fill="#0f172a" />
+            </marker>
+          </defs>
+
+          {/* O(175, 222), scale = 37px/đơn vị. CHỈ vẽ tam giác ABC, KHÔNG vẽ trực tâm H(0;-1) */}
+          <line x1="45" y1="222" x2="405" y2="222" stroke="#0f172a" strokeWidth="1.7" markerEnd="url(#ck1-d3-oxy2)" />
+          <line x1="175" y1="254" x2="175" y2="16" stroke="#0f172a" strokeWidth="1.7" markerEnd="url(#ck1-d3-oxy2)" />
+          <text x="402" y="240" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold" textAnchor="end">
+            x
+          </text>
+          <text x="163" y="26" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold" textAnchor="end">
+            y
+          </text>
+          <text x="164" y="239" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14" fontStyle="italic" fontWeight="bold" textAnchor="end">
+            O
+          </text>
+
+          {/* A(1;2)->(212,148), B(-2;5)->(101,37), C(4;3)->(323,111) */}
+          <polygon points="212,148 101,37 323,111" fill="rgba(59,130,246,0.10)" stroke="#1e40af" strokeWidth="2" strokeLinejoin="round" />
+
+          <g stroke="#94a3b8" strokeWidth="1.1" strokeDasharray="4 3">
+            <line x1="212" y1="222" x2="212" y2="148" />
+            <line x1="175" y1="148" x2="212" y2="148" />
+            <line x1="101" y1="222" x2="101" y2="37" />
+            <line x1="175" y1="37" x2="101" y2="37" />
+            <line x1="323" y1="222" x2="323" y2="111" />
+            <line x1="175" y1="111" x2="323" y2="111" />
+          </g>
+
+          <text x="101" y="239" fill="#334155" fontFamily={MATH_SERIF} fontSize="13" textAnchor="middle">−2</text>
+          <text x="212" y="239" fill="#334155" fontFamily={MATH_SERIF} fontSize="13" textAnchor="middle">1</text>
+          <text x="323" y="239" fill="#334155" fontFamily={MATH_SERIF} fontSize="13" textAnchor="middle">4</text>
+          <text x="165" y="152" fill="#334155" fontFamily={MATH_SERIF} fontSize="13" textAnchor="end">2</text>
+          <text x="165" y="115" fill="#334155" fontFamily={MATH_SERIF} fontSize="13" textAnchor="end">3</text>
+          <text x="184" y="42" fill="#334155" fontFamily={MATH_SERIF} fontSize="13">5</text>
+
+          <circle cx="212" cy="148" r="3.6" fill="#1d4ed8" />
+          <circle cx="101" cy="37" r="3.6" fill="#1d4ed8" />
+          <circle cx="323" cy="111" r="3.6" fill="#1d4ed8" />
+
+          <text x="220" y="162" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">
+            A(1; 2)
+          </text>
+          <text x="95" y="30" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold" textAnchor="middle">
+            B(−2; 5)
+          </text>
+          <text x="331" y="110" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">
+            C(4; 3)
+          </text>
+
+          <rect x="292" y="16" width="132" height="28" rx="6" fill="#fef2f2" stroke="#fecaca" strokeWidth="1.2" />
+          <text x="358" y="35" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="14" fontWeight="bold" textAnchor="middle">
+            Trực tâm H(?; ?)
+          </text>
+        </svg>
+      );
+
+    case 'ck1_d3_p4_q4':
+      return (
+        <svg viewBox="0 0 460 245" className={svgClass}>
+          <defs>
+            <marker id="ck1-rho-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 L 2 5 z" fill="#1d4ed8" />
+            </marker>
+            <marker id="ck1-rho-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 L 2 5 z" fill="#0f766e" />
+            </marker>
+          </defs>
+
+          {/* Hình thoi ABCD: A(85, 200), B(250, 200), C(332.5, 57), D(167.5, 57), M(291.25, 128.5) */}
+          <polygon points="85,200 250,200 332.5,57 167.5,57" fill="#eff6ff" stroke="#0f172a" strokeWidth="2" strokeLinejoin="round" />
+
+          {/* Cung góc BAD = 60° */}
+          <path d="M 127 200 A 42 42 0 0 0 106 163.6" fill="none" stroke="#1d4ed8" strokeWidth="1.6" />
+          <text x="135" y="182" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="14" fontWeight="bold">
+            60°
+          </text>
+
+          {/* Ký hiệu trung điểm M trên BC */}
+          <line x1="264" y1="162" x2="278" y2="168" stroke="#334155" strokeWidth="1.6" />
+          <line x1="305" y1="90" x2="319" y2="96" stroke="#334155" strokeWidth="1.6" />
+
+          {/* Vectơ AM và BD */}
+          <line x1="85" y1="200" x2="285" y2="130.5" stroke="#1d4ed8" strokeWidth="2.6" markerEnd="url(#ck1-rho-b)" />
+          <line x1="250" y1="200" x2="171" y2="63" stroke="#0f766e" strokeWidth="2.6" markerEnd="url(#ck1-rho-t)" />
+
+          <circle cx="85" cy="200" r="3.2" fill="#0f172a" />
+          <circle cx="250" cy="200" r="3.2" fill="#0f172a" />
+          <circle cx="332.5" cy="57" r="3.2" fill="#0f172a" />
+          <circle cx="167.5" cy="57" r="3.2" fill="#0f172a" />
+          <circle cx="291.25" cy="128.5" r="3.8" fill="#dc2626" />
+
+          <text x="72" y="214" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            A
+          </text>
+          <text x="256" y="216" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            B
+          </text>
+          <text x="342" y="54" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            C
+          </text>
+          <text x="158" y="49" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold" textAnchor="end">
+            D
+          </text>
+          <text x="307" y="135" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">
+            M
+          </text>
+
+          <text x="168" y="220" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold" textAnchor="middle">
+            a
+          </text>
+          <text x="115" y="124" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold" textAnchor="end">
+            a
+          </text>
+
+          <rect x="315" y="198" width="132" height="28" rx="6" fill="#fef2f2" stroke="#fecaca" strokeWidth="1.2" />
+          <text x="381" y="217" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="14" fontWeight="bold" textAnchor="middle">
+            AM⃗ · BD⃗ = ?
           </text>
         </svg>
       );

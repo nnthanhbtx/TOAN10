@@ -1190,4 +1190,596 @@ export const ck1ExamSets: ExamSet[] = [
       },
     ],
   },
+  {
+    id: 'de-ck1-03',
+    title: 'đề ôn ck1 03',
+    subtitle:
+      'Đề ôn tập Cuối học kì I — Toán 10 (Mệnh đề, Tập hợp, Hệ thức lượng, Vectơ, Tọa độ Oxy, Thống kê)',
+    grade: 10,
+    durationMinutes: 90,
+    totalPoints: 10,
+    description:
+      'Đề ôn CK1 03 gồm 4 phần chuẩn cấu trúc: Phần I (12 câu trắc nghiệm nhiều phương án - 3,0 điểm), Phần II (2 câu Đúng/Sai - 2,0 điểm), Phần III (4 câu trả lời ngắn - 2,0 điểm), Phần IV (4 câu tự luận sắp xếp bước - 3,0 điểm).',
+    part1: [
+      {
+        id: 'ck1_d3_p1_q1',
+        part: 'part1',
+        number: 1,
+        topic: 'Bài 1: Mệnh đề toán học',
+        prompt: 'Trong các phát biểu sau, phát biểu nào là một mệnh đề toán học **sai**?',
+        options: [
+          { key: 'A', content: 'Số $2$ là số nguyên tố chẵn duy nhất.' },
+          { key: 'B', content: '$\\sqrt{9} = 3$.' },
+          { key: 'C', content: 'Mọi số tự nhiên đều là số nguyên dương.' },
+          { key: 'D', content: 'Tổng ba góc trong của một tam giác bằng $180^\\circ$.' },
+        ],
+        correctAnswer: 'C',
+        explanation:
+          'Số $0$ là số tự nhiên ($0 \\in \\mathbb{N}$) nhưng $0$ không phải là số nguyên dương ($\\mathbb{Z}^+ = \\{1; 2; 3; \\dots\\}$). Do đó phát biểu "Mọi số tự nhiên đều là số nguyên dương" là mệnh đề sai. Các phát biểu A, B, D đều đúng.',
+        pedagogicalTip:
+          'Tập số tự nhiên $\\mathbb{N} = \\{0; 1; 2; \\dots\\}$ có chứa số $0$, còn tập số nguyên dương $\\mathbb{N}^* = \\{1; 2; 3; \\dots\\}$ không chứa số $0$.',
+        points: 0.25,
+      },
+      {
+        id: 'ck1_d3_p1_q2',
+        tikzType: 'ck1_d3_p1_q2',
+        part: 'part1',
+        number: 2,
+        topic: 'Bài 2: Hiệu của hai tập hợp số thực',
+        prompt:
+          'Cho hai tập hợp $A = (-2; 4]$ và $B = [1; 6)$. Tập hợp $A \\setminus B$ bằng:',
+        options: [
+          { key: 'A', content: '$(-2; 1)$.' },
+          { key: 'B', content: '$(-2; 1]$.' },
+          { key: 'C', content: '$[1; 4]$.' },
+          { key: 'D', content: '$(4; 6)$.' },
+        ],
+        correctAnswer: 'A',
+        explanation:
+          'Hiệu $A \\setminus B$ gồm các phần tử thuộc $A$ nhưng không thuộc $B$. Vì $1 \\in B$ nên khi bỏ phần tử của $B$ ra khỏi $A = (-2; 4]$, phần tử $1$ cũng bị loại. Do đó $A \\setminus B = (-2; 1)$.',
+        pedagogicalTip:
+          'Khi lấy hiệu $A \\setminus B$, nếu đầu mút thuộc $B$ (dấu ngoặc vuông $[1$) thì bị loại đi nên kết quả đổi sang ngoặc tròn $1)$.',
+        points: 0.25,
+      },
+      {
+        id: 'ck1_d3_p1_q3',
+        part: 'part1',
+        number: 3,
+        topic: 'Bài 6: Định lí sin trong tam giác',
+        prompt:
+          'Cho tam giác $ABC$ có $BC = a,\\ CA = b,\\ AB = c$ và $R$ là bán kính đường tròn ngoại tiếp tam giác $ABC$. Khẳng định nào sau đây đúng?',
+        options: [
+          { key: 'A', content: '$\\dfrac{a}{\\sin A} = R$.' },
+          { key: 'B', content: '$\\dfrac{a}{\\sin A} = 2R$.' },
+          { key: 'C', content: '$\\dfrac{a}{\\cos A} = 2R$.' },
+          { key: 'D', content: '$a = R\\sin A$.' },
+        ],
+        correctAnswer: 'B',
+        explanation:
+          'Theo định lí sin trong tam giác $ABC$: $\\dfrac{a}{\\sin A} = \\dfrac{b}{\\sin B} = \\dfrac{c}{\\sin C} = 2R$.',
+        pedagogicalTip:
+          'Nhớ hệ số $2R$ (đường kính đường tròn ngoại tiếp), tránh nhầm lẫn với $R$.',
+        points: 0.25,
+      },
+      {
+        id: 'ck1_d3_p1_q4',
+        tikzType: 'ck1_d3_p1_q4',
+        part: 'part1',
+        number: 4,
+        topic: 'Bài 6: Định lí cosin trong tam giác',
+        prompt:
+          'Cho tam giác $MNP$ có $MN = 5,\\ MP = 8$ và $\\widehat{M} = 60^\\circ$. Độ dài cạnh $NP$ bằng:',
+        options: [
+          { key: 'A', content: '$\\sqrt{129}$.' },
+          { key: 'B', content: '$6$.' },
+          { key: 'C', content: '$\\sqrt{39}$.' },
+          { key: 'D', content: '$7$.' },
+        ],
+        correctAnswer: 'D',
+        explanation:
+          'Áp dụng định lí cosin trong $\\triangle MNP$: $NP^2 = MN^2 + MP^2 - 2 \\cdot MN \\cdot MP \\cdot \\cos M = 5^2 + 8^2 - 2 \\cdot 5 \\cdot 8 \\cdot \\cos 60^\\circ = 25 + 64 - 80 \\cdot \\dfrac{1}{2} = 89 - 40 = 49$. Suy ra $NP = 7$.',
+        pedagogicalTip:
+          'Cẩn thận dấu trừ trong định lí cosin: $NP^2 = MN^2 + MP^2 - 2\\cdot MN\\cdot MP\\cdot \\cos M$ (nếu nhầm thành dấu cộng sẽ ra $\\sqrt{129}$).',
+        points: 0.25,
+      },
+      {
+        id: 'ck1_d3_p1_q5',
+        tikzType: 'ck1_d3_p1_q5',
+        part: 'part1',
+        number: 5,
+        topic: 'Bài 7: Hai vectơ bằng nhau',
+        prompt: 'Cho hình chữ nhật $ABCD$. Vectơ nào sau đây bằng vectơ $\\overrightarrow{AB}$?',
+        options: [
+          { key: 'A', content: '$\\overrightarrow{CD}$.' },
+          { key: 'B', content: '$\\overrightarrow{DC}$.' },
+          { key: 'C', content: '$\\overrightarrow{BA}$.' },
+          { key: 'D', content: '$\\overrightarrow{AD}$.' },
+        ],
+        correctAnswer: 'B',
+        explanation:
+          'Trong hình chữ nhật $ABCD$, hai cạnh đối $AB$ và $DC$ song song và bằng nhau, đồng thời $\\overrightarrow{AB}$ và $\\overrightarrow{DC}$ cùng hướng nên $\\overrightarrow{AB} = \\overrightarrow{DC}$.',
+        pedagogicalTip:
+          'Hai vectơ bằng nhau khi và chỉ khi chúng cùng hướng và cùng độ dài; chú ý $\\overrightarrow{CD}$ ngược hướng với $\\overrightarrow{AB}$.',
+        points: 0.25,
+      },
+      {
+        id: 'ck1_d3_p1_q6',
+        part: 'part1',
+        number: 6,
+        topic: 'Bài 9: Tính chất trọng tâm của tam giác',
+        prompt:
+          'Cho tam giác $ABC$ có trọng tâm $G$ và $M$ là một điểm bất kì trong mặt phẳng. Khẳng định nào sau đây đúng?',
+        options: [
+          { key: 'A', content: '$\\overrightarrow{MA} + \\overrightarrow{MB} + \\overrightarrow{MC} = 3\\overrightarrow{MG}$.' },
+          { key: 'B', content: '$\\overrightarrow{MA} + \\overrightarrow{MB} + \\overrightarrow{MC} = \\overrightarrow{MG}$.' },
+          { key: 'C', content: '$\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} = 3\\overrightarrow{MG}$.' },
+          { key: 'D', content: '$\\overrightarrow{MA} + \\overrightarrow{MB} + \\overrightarrow{MC} = \\overrightarrow{0}$.' },
+        ],
+        correctAnswer: 'A',
+        explanation:
+          'Với trọng tâm $G$ của tam giác $ABC$ và điểm $M$ bất kì trong mặt phẳng, ta luôn có đẳng thức trọng tâm: $\\overrightarrow{MA} + \\overrightarrow{MB} + \\overrightarrow{MC} = 3\\overrightarrow{MG}$.',
+        pedagogicalTip:
+          'Phân biệt hai đẳng thức: $\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} = \\overrightarrow{0}$ và $\\overrightarrow{MA} + \\overrightarrow{MB} + \\overrightarrow{MC} = 3\\overrightarrow{MG}$.',
+        points: 0.25,
+      },
+      {
+        id: 'ck1_d3_p1_q7',
+        part: 'part1',
+        number: 7,
+        topic: 'Bài 10: Tọa độ vectơ theo hai vectơ đơn vị',
+        prompt:
+          'Trong mặt phẳng tọa độ $Oxy$, cho vectơ $\\vec{a} = -4\\vec{j} + 2\\vec{i}$. Tọa độ của vectơ $\\vec{a}$ là:',
+        options: [
+          { key: 'A', content: '$(-4; 2)$.' },
+          { key: 'B', content: '$(4; -2)$.' },
+          { key: 'C', content: '$(2; -4)$.' },
+          { key: 'D', content: '$(-2; 4)$.' },
+        ],
+        correctAnswer: 'C',
+        explanation:
+          'Viết lại theo đúng thứ tự $\\vec{i}$ trước, $\\vec{j}$ sau: $\\vec{a} = 2\\vec{i} - 4\\vec{j}$. Vậy tọa độ của $\\vec{a}$ là $(2; -4)$.',
+        pedagogicalTip:
+          'Cẩn thận bẫy đảo thứ tự $\\vec{j}$ đứng trước $\\vec{i}$! Hoành độ luôn là hệ số của $\\vec{i}$, tung độ là hệ số của $\\vec{j}$.',
+        points: 0.25,
+      },
+      {
+        id: 'ck1_d3_p1_q8',
+        part: 'part1',
+        number: 8,
+        topic: 'Bài 10: Khoảng cách giữa hai điểm trên mặt phẳng tọa độ',
+        prompt:
+          'Trong mặt phẳng tọa độ $Oxy$, cho hai điểm $P(1; -2)$ và $Q(4; 2)$. Độ dài đoạn thẳng $PQ$ bằng:',
+        options: [
+          { key: 'A', content: '$25$.' },
+          { key: 'B', content: '$7$.' },
+          { key: 'C', content: '$\\sqrt{7}$.' },
+          { key: 'D', content: '$5$.' },
+        ],
+        correctAnswer: 'D',
+        explanation:
+          'Ta có $\\overrightarrow{PQ} = (4 - 1;\\ 2 - (-2)) = (3; 4)$. Suy ra $PQ = \\sqrt{3^2 + 4^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5$.',
+        pedagogicalTip:
+          'Đừng quên lấy căn bậc hai sau khi tính $(x_Q - x_P)^2 + (y_Q - y_P)^2$ để tránh chọn nhầm $25$.',
+        points: 0.25,
+      },
+      {
+        id: 'ck1_d3_p1_q9',
+        part: 'part1',
+        number: 9,
+        topic: 'Bài 10: Biểu thức tọa độ tổ hợp tuyến tính hai vectơ',
+        prompt:
+          'Trong mặt phẳng tọa độ $Oxy$, cho hai vectơ $\\vec{a} = (2; -1)$ và $\\vec{b} = (-3; 4)$. Tọa độ của vectơ $\\vec{c} = 3\\vec{a} + 2\\vec{b}$ là:',
+        options: [
+          { key: 'A', content: '$(0; 5)$.' },
+          { key: 'B', content: '$(0; -5)$.' },
+          { key: 'C', content: '$(-1; 3)$.' },
+          { key: 'D', content: '$(12; 5)$.' },
+        ],
+        correctAnswer: 'A',
+        explanation:
+          'Ta có $3\\vec{a} = (6; -3)$ và $2\\vec{b} = (-6; 8)$. Suy ra $\\vec{c} = 3\\vec{a} + 2\\vec{b} = (6 + (-6);\\ -3 + 8) = (0; 5)$.',
+        pedagogicalTip:
+          'Nhân hệ số vào từng tọa độ rồi mới cộng hoành độ với hoành độ, tung độ với tung độ.',
+        points: 0.25,
+      },
+      {
+        id: 'ck1_d3_p1_q10',
+        part: 'part1',
+        number: 10,
+        topic: 'Bài 11: Góc giữa hai vectơ theo tọa độ',
+        prompt:
+          'Trong mặt phẳng tọa độ $Oxy$, cho hai vectơ $\\vec{u} = (1; 1)$ và $\\vec{v} = (-3; 0)$. Số đo góc giữa hai vectơ $\\vec{u}$ và $\\vec{v}$ bằng:',
+        options: [
+          { key: 'A', content: '$45^\\circ$.' },
+          { key: 'B', content: '$135^\\circ$.' },
+          { key: 'C', content: '$120^\\circ$.' },
+          { key: 'D', content: '$60^\\circ$.' },
+        ],
+        correctAnswer: 'B',
+        explanation:
+          'Ta có $\\cos(\\vec{u}, \\vec{v}) = \\dfrac{\\vec{u} \\cdot \\vec{v}}{|\\vec{u}| \\cdot |\\vec{v}|} = \\dfrac{1 \\cdot (-3) + 1 \\cdot 0}{\\sqrt{1^2 + 1^2} \\cdot \\sqrt{(-3)^2 + 0^2}} = \\dfrac{-3}{\\sqrt{2} \\cdot 3} = -\\dfrac{\\sqrt{2}}{2}$. Suy ra $(\\vec{u}, \\vec{v}) = 135^\\circ$.',
+        pedagogicalTip:
+          'Khi $\\cos(\\vec{u}, \\vec{v}) = -\\frac{\\sqrt{2}}{2} < 0$ thì góc giữa hai vectơ là góc tù $135^\\circ$.',
+        points: 0.25,
+      },
+      {
+        id: 'ck1_d3_p1_q11',
+        part: 'part1',
+        number: 11,
+        topic: 'Bài 12: Quy tròn số gần đúng theo độ chính xác d',
+        prompt:
+          'Cho số gần đúng $a = 3,1415926$ với độ chính xác $d = 0,002$. Số quy tròn của số gần đúng $a$ là:',
+        options: [
+          { key: 'A', content: '$3,142$.' },
+          { key: 'B', content: '$3,1$.' },
+          { key: 'C', content: '$3,14$.' },
+          { key: 'D', content: '$3,1416$.' },
+        ],
+        correctAnswer: 'C',
+        explanation:
+          'Độ chính xác $d = 0,002$ có hàng cao nhất khác $0$ là hàng phần nghìn ($10^{-3}$), nên ta quy tròn số $a$ đến hàng lớn hơn một bậc là hàng phần trăm ($10^{-2}$). Vì chữ số hàng phần nghìn là $1 < 5$ nên số quy tròn là $3,14$.',
+        pedagogicalTip:
+          'Hàng cao nhất của $d = 0,002$ là hàng phần nghìn $\\implies$ quy tròn lên hàng phần trăm ($2$ chữ số thập phân).',
+        points: 0.25,
+      },
+      {
+        id: 'ck1_d3_p1_q12',
+        part: 'part1',
+        number: 12,
+        topic: 'Bài 14: Khoảng tứ phân vị của mẫu số liệu',
+        prompt:
+          'Thời gian tập thể dục mỗi ngày (đơn vị: phút) của $7$ học sinh trong tổ 1 được sắp xếp theo thứ tự tăng dần là: $14;\\ 16;\\ 19;\\ 21;\\ 24;\\ 27;\\ 30$. Khoảng tứ phân vị của mẫu số liệu trên là:',
+        options: [
+          { key: 'A', content: '$16$.' },
+          { key: 'B', content: '$9$.' },
+          { key: 'C', content: '$13$.' },
+          { key: 'D', content: '$11$.' },
+        ],
+        correctAnswer: 'D',
+        explanation:
+          'Mẫu có $n = 7$ số liệu (lẻ) nên trung vị là $Q_2 = 21$. Nửa dưới gồm $14; 16; 19$ có trung vị $Q_1 = 16$. Nửa trên gồm $24; 27; 30$ có trung vị $Q_3 = 27$. Vậy khoảng tứ phân vị là $\\Delta_Q = Q_3 - Q_1 = 27 - 16 = 11$.',
+        pedagogicalTip:
+          'Với mẫu có số phần tử lẻ, bỏ phần tử trung vị $Q_2$ ở giữa trước khi tìm $Q_1$ và $Q_3$ ở hai nửa còn lại.',
+        points: 0.25,
+      },
+    ],
+    part2: [
+      {
+        id: 'ck1_d3_p2_q1',
+        tikzType: 'ck1_d3_p2_q1',
+        part: 'part2',
+        number: 1,
+        topic: 'Bài 10 & 11: Tam giác vuông, đường tròn ngoại tiếp và hình chiếu trên Oxy',
+        prompt:
+          'Trong mặt phẳng tọa độ $Oxy$, cho tam giác $ABC$ có các đỉnh $A(-1; 1),\\ B(2; 2)$ và $C(1; -5)$. Xét tính đúng/sai của các khẳng định sau:',
+        statements: [
+          {
+            id: 'a',
+            label: 'a',
+            statement:
+              'Tọa độ của vectơ $\\overrightarrow{AB}$ là $(3; 1)$ và tọa độ của vectơ $\\overrightarrow{AC}$ là $(2; -6)$.',
+            isCorrect: true,
+            explanation:
+              'Ta có $\\overrightarrow{AB} = (2 - (-1);\\ 2 - 1) = (3; 1)$ và $\\overrightarrow{AC} = (1 - (-1);\\ -5 - 1) = (2; -6)$. Khẳng định đúng.',
+          },
+          {
+            id: 'b',
+            label: 'b',
+            statement: 'Tam giác $ABC$ vuông tại $A$ và có diện tích bằng $10$.',
+            isCorrect: true,
+            explanation:
+              'Ta có $\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = 3 \\cdot 2 + 1 \\cdot (-6) = 0 \\implies AB \\perp AC$, nên $\\triangle ABC$ vuông tại $A$. Độ dài $AB = \\sqrt{3^2 + 1^2} = \\sqrt{10}$, $AC = \\sqrt{2^2 + (-6)^2} = 2\\sqrt{10}$. Diện tích $S = \\dfrac{1}{2}AB \\cdot AC = \\dfrac{1}{2} \\cdot \\sqrt{10} \\cdot 2\\sqrt{10} = 10$. Khẳng định đúng.',
+          },
+          {
+            id: 'c',
+            label: 'c',
+            statement:
+              'Độ dài cạnh $BC$ bằng $5\\sqrt{2}$ và bán kính đường tròn ngoại tiếp tam giác $ABC$ bằng $5\\sqrt{2}$.',
+            isCorrect: false,
+            explanation:
+              'Ta có $\\overrightarrow{BC} = (-1; -7) \\implies BC = \\sqrt{(-1)^2 + (-7)^2} = \\sqrt{50} = 5\\sqrt{2}$. Tuy nhiên, vì $\\triangle ABC$ vuông tại $A$ nên bán kính đường tròn ngoại tiếp bằng nửa cạnh huyền: $R = \\dfrac{BC}{2} = \\dfrac{5\\sqrt{2}}{2} \\ne 5\\sqrt{2}$. Khẳng định sai.',
+          },
+          {
+            id: 'd',
+            label: 'd',
+            statement:
+              'Gọi $H(x_H; y_H)$ là hình chiếu vuông góc của đỉnh $A$ lên đường thẳng $BC$. Khi đó $x_H + y_H = \\dfrac{12}{5}$.',
+            isCorrect: true,
+            explanation:
+              'Vì $H \\in BC$ nên $\\overrightarrow{BH} = t\\overrightarrow{BC} = (-t; -7t) \\implies H(2 - t;\\ 2 - 7t)$ và $\\overrightarrow{AH} = (3 - t;\\ 1 - 7t)$. Điều kiện $AH \\perp BC \\Leftrightarrow \\overrightarrow{AH} \\cdot \\overrightarrow{BC} = 0 \\Leftrightarrow -(3 - t) - 7(1 - 7t) = 0 \\Leftrightarrow 50t = 10 \\Leftrightarrow t = \\dfrac{1}{5}$. Suy ra $x_H = 2 - \\dfrac{1}{5} = \\dfrac{9}{5},\\ y_H = 2 - \\dfrac{7}{5} = \\dfrac{3}{5}$, do đó $x_H + y_H = \\dfrac{12}{5}$. Khẳng định đúng.',
+          },
+        ],
+        pedagogicalTip:
+          'Ở ý c, chú ý phân biệt đường kính $BC = 5\\sqrt{2}$ với bán kính đường tròn ngoại tiếp $R = \\frac{BC}{2} = \\frac{5\\sqrt{2}}{2}$.',
+      },
+      {
+        id: 'ck1_d3_p2_q2',
+        part: 'part2',
+        number: 2,
+        topic: 'Bài 13 & 14: Các số đặc trưng của mẫu số liệu chưa sắp xếp',
+        prompt:
+          'Số ly cà phê bán được mỗi ngày trong $10$ ngày đầu tháng của một quán cà phê nhỏ được thống kê như sau: $42;\\ 38;\\ 45;\\ 40;\\ 44;\\ 39;\\ 41;\\ 45;\\ 72;\\ 44$. Xét tính đúng/sai của các khẳng định sau:',
+        statements: [
+          {
+            id: 'a',
+            label: 'a',
+            statement: 'Khoảng biến thiên của mẫu số liệu trên là $R = 34$.',
+            isCorrect: true,
+            explanation:
+              'Sắp xếp mẫu số liệu theo thứ tự không giảm: $38;\\ 39;\\ 40;\\ 41;\\ 42;\\ 44;\\ 44;\\ 45;\\ 45;\\ 72$. Khoảng biến thiên là $R = x_{\\max} - x_{\\min} = 72 - 38 = 34$. Khẳng định đúng.',
+          },
+          {
+            id: 'b',
+            label: 'b',
+            statement: 'Khoảng tứ phân vị của mẫu số liệu trên là $\\Delta_Q = 5$.',
+            isCorrect: true,
+            explanation:
+              'Nửa dưới gồm $38; 39; 40; 41; 42$ có trung vị $Q_1 = 40$. Nửa trên gồm $44; 44; 45; 45; 72$ có trung vị $Q_3 = 45$. Khoảng tứ phân vị là $\\Delta_Q = Q_3 - Q_1 = 45 - 40 = 5$. Khẳng định đúng.',
+          },
+          {
+            id: 'c',
+            label: 'c',
+            statement:
+              'Số trung bình của mẫu số liệu trên là $\\bar{x} = 45$ và số trung vị là $M_e = 42$.',
+            isCorrect: false,
+            explanation:
+              'Số trung bình: $\\bar{x} = \\dfrac{38 + 39 + 40 + 41 + 42 + 44 + 44 + 45 + 45 + 72}{10} = \\dfrac{450}{10} = 45$. Tuy nhiên, số trung vị của $10$ số đã sắp xếp là trung bình cộng hai số ở vị trí thứ 5 ($42$) và thứ 6 ($44$): $M_e = \\dfrac{42 + 44}{2} = 43 \\ne 42$. Khẳng định sai.',
+          },
+          {
+            id: 'd',
+            label: 'd',
+            statement: 'Mẫu số liệu trên có đúng một giá trị bất thường là $72$.',
+            isCorrect: true,
+            explanation:
+              'Các ngưỡng phát hiện giá trị bất thường là $Q_1 - 1,5\\Delta_Q = 40 - 1,5 \\cdot 5 = 32,5$ và $Q_3 + 1,5\\Delta_Q = 45 + 1,5 \\cdot 5 = 52,5$. Chỉ có duy nhất giá trị $72 > 52,5$ nằm ngoài đoạn $[32,5; 52,5]$. Vậy có đúng một giá trị bất thường là $72$. Khẳng định đúng.',
+          },
+        ],
+        pedagogicalTip:
+          'Bước đầu tiên bắt buộc khi làm bài thống kê là sắp xếp lại dãy số theo thứ tự không giảm trước khi tìm $M_e, Q_1, Q_3$.',
+      },
+    ],
+    part3: [
+      {
+        id: 'ck1_d3_p3_q1',
+        tikzType: 'ck1_d3_p3_q1',
+        part: 'part3',
+        number: 1,
+        topic: 'Bài 6: Ứng dụng định lí sin và cosin đo chiều dài đường hầm xuyên núi',
+        prompt:
+          'Để thiết kế một đường hầm thẳng xuyên qua một ngọn núi nối hai cửa hầm $A$ và $B$, các kĩ sư trắc địa chọn hai điểm quan sát $C$ và $D$ ở cùng một phía ngoài núi sao cho $CD = 200\\text{ m}$ và đo được $\\widehat{ACD} = 105^\\circ,\\ \\widehat{ADC} = 45^\\circ$. Đồng thời, các kĩ sư đo trực tiếp được khoảng cách $BC = 350\\text{ m}$ và góc $\\widehat{ACB} = 60^\\circ$. Tính chiều dài đường hầm $AB$ (đơn vị: mét, làm tròn kết quả đến hàng đơn vị).',
+        acceptableAnswers: ['322'],
+        explanation:
+          'Trong $\\triangle ACD$, ta có $\\widehat{CAD} = 180^\\circ - (105^\\circ + 45^\\circ) = 30^\\circ$. Áp dụng định lí sin cho $\\triangle ACD$: $\\dfrac{AC}{\\sin 45^\\circ} = \\dfrac{CD}{\\sin 30^\\circ} \\implies AC = \\dfrac{200 \\cdot \\frac{\\sqrt{2}}{2}}{\\frac{1}{2}} = 200\\sqrt{2}\\text{ (m)}$. Áp dụng định lí cosin trong $\\triangle ABC$: $AB^2 = AC^2 + BC^2 - 2 \\cdot AC \\cdot BC \\cdot \\cos 60^\\circ = (200\\sqrt{2})^2 + 350^2 - 2 \\cdot 200\\sqrt{2} \\cdot 350 \\cdot \\dfrac{1}{2} = 80000 + 122500 - 70000\\sqrt{2} = 202500 - 70000\\sqrt{2} \\approx 103505,05$. Suy ra $AB \\approx 321,72 \\approx 322\\text{ (m)}$.',
+        pedagogicalTip:
+          'Giải theo 2 bước: tính góc còn lại và cạnh $AC$ trong $\\triangle ACD$ bằng định lí sin, sau đó giữ nguyên giá trị chính xác $AC = 200\\sqrt{2}$ thay vào định lí cosin trong $\\triangle ABC$ để tránh sai số làm tròn sớm.',
+        points: 0.5,
+      },
+      {
+        id: 'ck1_d3_p3_q2',
+        tikzType: 'ck1_d3_p3_q2',
+        part: 'part3',
+        number: 2,
+        topic: 'Bài 9: Điều kiện ba điểm thẳng hàng bằng vectơ',
+        prompt:
+          'Cho tam giác $ABC$. Gọi $M$ là điểm nằm trên cạnh $BC$ sao cho $BM = 2MC$ và $I$ là trung điểm của đoạn thẳng $AM$. Đường thẳng $BI$ cắt cạnh $AC$ tại điểm $N$. Biết rằng $\\overrightarrow{AN} = k\\overrightarrow{AC}$, hãy tìm giá trị của số thực $k$ (viết kết quả dưới dạng số thập phân).',
+        acceptableAnswers: ['0,4', '0.4', '2/5'],
+        explanation:
+          'Vì $M$ nằm trên cạnh $BC$ và $BM = 2MC$ nên $\\overrightarrow{BM} = \\dfrac{2}{3}\\overrightarrow{BC} = \\dfrac{2}{3}(\\overrightarrow{AC} - \\overrightarrow{AB}) \\implies \\overrightarrow{AM} = \\overrightarrow{AB} + \\overrightarrow{BM} = \\dfrac{1}{3}\\overrightarrow{AB} + \\dfrac{2}{3}\\overrightarrow{AC}$. Vì $I$ là trung điểm của $AM$ nên $\\overrightarrow{AI} = \\dfrac{1}{2}\\overrightarrow{AM} = \\dfrac{1}{6}\\overrightarrow{AB} + \\dfrac{1}{3}\\overrightarrow{AC}$. Do đó $\\overrightarrow{BI} = \\overrightarrow{AI} - \\overrightarrow{AB} = -\\dfrac{5}{6}\\overrightarrow{AB} + \\dfrac{1}{3}\\overrightarrow{AC}$. Mặt khác $\\overrightarrow{BN} = \\overrightarrow{AN} - \\overrightarrow{AB} = -\\overrightarrow{AB} + k\\overrightarrow{AC}$. Vì $B, I, N$ thẳng hàng nên $\\dfrac{-5/6}{-1} = \\dfrac{1/3}{k} \\Leftrightarrow \\dfrac{5}{6} = \\dfrac{1}{3k} \\Leftrightarrow k = \\dfrac{2}{5} = 0,4$.',
+        pedagogicalTip:
+          'Phân tích hai vectơ $\\overrightarrow{BI}$ và $\\overrightarrow{BN}$ theo cùng cặp cơ sở $\\overrightarrow{AB}, \\overrightarrow{AC}$ rồi lập tỉ lệ hoành/tung hệ số vì $B, I, N$ thẳng hàng.',
+        points: 0.5,
+      },
+      {
+        id: 'ck1_d3_p3_q3',
+        tikzType: 'ck1_d3_p3_q3',
+        part: 'part3',
+        number: 3,
+        topic: 'Bài 11: Tìm độ lớn lực kéo từ công cơ học',
+        prompt:
+          'Một nhân viên sân bay kéo một chiếc xe đẩy hành lí chuyển động thẳng trên mặt sàn nằm ngang một quãng đường dài $40\\text{ m}$ bằng một lực không đổi $\\vec{F}$ hợp với hướng chuyển động một góc $30^\\circ$. Biết rằng công sinh ra bởi lực $\\vec{F}$ là $2000\\text{ J}$. Tính độ lớn của lực kéo $\\vec{F}$ (đơn vị: N, làm tròn kết quả đến hàng phần mười).',
+        acceptableAnswers: ['57,7', '57.7'],
+        explanation:
+          'Áp dụng công thức tính công của lực không đổi: $A = |\\vec{F}| \\cdot d \\cdot \\cos 30^\\circ$. Thay số ta có $2000 = |\\vec{F}| \\cdot 40 \\cdot \\dfrac{\\sqrt{3}}{2} = 20\\sqrt{3} \\cdot |\\vec{F}|$. Suy ra $|\\vec{F}| = \\dfrac{2000}{20\\sqrt{3}} = \\dfrac{100}{\\sqrt{3}} = \\dfrac{100\\sqrt{3}}{3} \\approx 57,7\\text{ (N)}$.',
+        pedagogicalTip:
+          'Từ $A = F \\cdot d \\cdot \\cos \\alpha$, rút ra ngay $F = \\dfrac{A}{d \\cdot \\cos \\alpha}$.',
+        points: 0.5,
+      },
+      {
+        id: 'ck1_d3_p3_q4',
+        part: 'part3',
+        number: 4,
+        topic: 'Bài 13: Tìm số trung vị từ bảng tần số',
+        prompt:
+          'Thống kê số cuốn sách đọc được trong học kì I của $30$ học sinh lớp 10A được cho trong bảng tần số sau:\n$$\\begin{array}{|c|c|c|c|c|c|c|} \\hline \\textbf{Số cuốn sách} & 2 & 3 & 4 & 5 & 6 & 7 \\\\ \\hline \\textbf{Số học sinh} & 3 & 5 & 7 & 8 & 5 & 2 \\\\ \\hline \\end{array}$$\nTìm số trung vị của mẫu số liệu trên (viết kết quả dưới dạng số thập phân).',
+        acceptableAnswers: ['4,5', '4.5', '9/2'],
+        explanation:
+          'Cỡ mẫu là $n = 30$ (chẵn) nên số trung vị là trung bình cộng của số liệu thứ $15$ và số liệu thứ $16$ sau khi sắp xếp tăng dần. Cộng dồn tần số: $3$ học sinh đọc $2$ cuốn; $3 + 5 = 8$ học sinh đọc $\\le 3$ cuốn; $8 + 7 = 15$ học sinh đọc $\\le 4$ cuốn; $15 + 8 = 23$ học sinh đọc $\\le 5$ cuốn. Do đó $x_{15} = 4$ và $x_{16} = 5$, suy ra $M_e = \\dfrac{4 + 5}{2} = 4,5$.',
+        pedagogicalTip:
+          'Với bảng tần số có $n = 30$ (chẵn), tính tần số tích lũy để xác định chính xác giá trị ở vị trí thứ $15$ và vị trí thứ $16$.',
+        points: 0.5,
+      },
+    ],
+    part4: [
+      {
+        id: 'ck1_d3_p4_q1',
+        tikzType: 'ck1_d3_p4_q1',
+        part: 'part4',
+        number: 1,
+        topic: 'Bài 8 & 9: Chứng minh đẳng thức vectơ về trung điểm trong tứ giác',
+        problemStatement:
+          'Cho tứ giác $ABCD$. Gọi $M$ và $N$ lần lượt là trung điểm của hai cạnh $AB$ và $CD$. Chứng minh rằng: $\\overrightarrow{AD} + \\overrightarrow{BC} = 2\\overrightarrow{MN}$.',
+        conclusionTarget: 'Chứng minh hoàn chỉnh đẳng thức $\\overrightarrow{AD} + \\overrightarrow{BC} = 2\\overrightarrow{MN}$.',
+        steps: [
+          {
+            id: 'ck1_d3_p4_q1_s1',
+            originalIndex: 1,
+            content:
+              'Áp dụng quy tắc chèn điểm $M$ và $N$ vào hai vectơ ở vế trái: $\\overrightarrow{AD} = \\overrightarrow{AM} + \\overrightarrow{MN} + \\overrightarrow{ND}$ và $\\overrightarrow{BC} = \\overrightarrow{BM} + \\overrightarrow{MN} + \\overrightarrow{NC}$.',
+            roleDescription: 'Chèn hai trung điểm M và N để làm xuất hiện vectơ MN',
+          },
+          {
+            id: 'ck1_d3_p4_q1_s2',
+            originalIndex: 2,
+            content:
+              'Cộng vế theo vế hai đẳng thức trên rồi nhóm các hạng tử tương ứng: $\\overrightarrow{AD} + \\overrightarrow{BC} = (\\overrightarrow{AM} + \\overrightarrow{BM}) + 2\\overrightarrow{MN} + (\\overrightarrow{ND} + \\overrightarrow{NC})$.',
+            roleDescription: 'Cộng vế theo vế và nhóm cặp vectơ đối nhau',
+          },
+          {
+            id: 'ck1_d3_p4_q1_s3',
+            originalIndex: 3,
+            content:
+              'Vì $M$ là trung điểm của $AB$ và $N$ là trung điểm của $CD$ nên ta có $\\overrightarrow{AM} + \\overrightarrow{BM} = \\overrightarrow{0}$ và $\\overrightarrow{ND} + \\overrightarrow{NC} = \\overrightarrow{0}$.',
+            roleDescription: 'Sử dụng tính chất vectơ của trung điểm đoạn thẳng',
+          },
+          {
+            id: 'ck1_d3_p4_q1_s4',
+            originalIndex: 4,
+            content:
+              'Thay vào tổng trên ta thu được $\\overrightarrow{AD} + \\overrightarrow{BC} = \\overrightarrow{0} + 2\\overrightarrow{MN} + \\overrightarrow{0} = 2\\overrightarrow{MN}$ (điều phải chứng minh).',
+            roleDescription: 'Thu gọn biểu thức và kết luận điều phải chứng minh',
+          },
+        ],
+        pedagogicalTip:
+          'Đây là bổ đề trung điểm rất quen thuộc cho tứ giác bất kì: chỉ cần chèn liên tiếp hai trung điểm $M, N$ là xuất hiện ngay $2\\overrightarrow{MN}$ và các cặp vectơ đối nhau triệt tiêu.',
+        teacherAnalysis:
+          'Kiểm tra kỹ năng chèn điểm linh hoạt và vận dụng tính chất trung điểm để chứng minh đẳng thức vectơ.',
+        points: 0.75,
+      },
+      {
+        id: 'ck1_d3_p4_q2',
+        tikzType: 'ck1_d3_p4_q2',
+        part: 'part4',
+        number: 2,
+        topic: 'Bài 8 & 11: Tổng hợp hai vectơ vận tốc ca nô qua sông',
+        problemStatement:
+          'Một chiếc ca nô chạy qua một khúc sông thẳng có dòng nước chảy đều song song với bờ với vận tốc $\\vec{v}_n$ có độ lớn $6\\text{ km/h}$. Người lái điều khiển mũi ca nô hướng chếch ngược dòng sao cho vectơ vận tốc riêng $\\vec{v}_r$ của ca nô (khi nước đứng yên) có độ lớn $18\\text{ km/h}$ và tạo với vectơ vận tốc dòng nước $\\vec{v}_n$ một góc $120^\\circ$. Tính độ lớn vận tốc thực tế $\\vec{v} = \\vec{v}_r + \\vec{v}_n$ của ca nô so với bờ (đơn vị: km/h, làm tròn kết quả đến hàng phần mười).',
+        conclusionTarget: 'Tính được độ lớn vận tốc thực tế $|\\vec{v}| = |\\vec{v}_r + \\vec{v}_n| = ?\\text{ (km/h)}$.',
+        steps: [
+          {
+            id: 'ck1_d3_p4_q2_s1',
+            originalIndex: 1,
+            content:
+              'Từ hệ thức tổng hợp vận tốc $\\vec{v} = \\vec{v}_r + \\vec{v}_n$, bình phương vô hướng hai vế ta có: $|\\vec{v}|^2 = (\\vec{v}_r + \\vec{v}_n)^2 = |\\vec{v}_r|^2 + |\\vec{v}_n|^2 + 2\\vec{v}_r \\cdot \\vec{v}_n$.',
+            roleDescription: 'Thiết lập công thức bình phương độ lớn vận tốc thực tế',
+          },
+          {
+            id: 'ck1_d3_p4_q2_s2',
+            originalIndex: 2,
+            content:
+              'Tính tích vô hướng của $\\vec{v}_r$ và $\\vec{v}_n$ với góc xen giữa $120^\\circ$: $\\vec{v}_r \\cdot \\vec{v}_n = |\\vec{v}_r| \\cdot |\\vec{v}_n| \\cdot \\cos 120^\\circ = 18 \\cdot 6 \\cdot \\left(-\\dfrac{1}{2}\\right) = -54$.',
+            roleDescription: 'Tính tích vô hướng hai vectơ vận tốc',
+          },
+          {
+            id: 'ck1_d3_p4_q2_s3',
+            originalIndex: 3,
+            content:
+              'Thay số vào biểu thức bình phương độ lớn: $|\\vec{v}|^2 = 18^2 + 6^2 + 2 \\cdot (-54) = 324 + 36 - 108 = 252$.',
+            roleDescription: 'Tính giá trị bình phương độ lớn vận tốc',
+          },
+          {
+            id: 'ck1_d3_p4_q2_s4',
+            originalIndex: 4,
+            content:
+              'Lấy căn bậc hai: $|\\vec{v}| = \\sqrt{252} = 6\\sqrt{7} \\approx 15,9\\text{ (km/h)}$. Vậy độ lớn vận tốc thực tế của ca nô so với bờ xấp xỉ $15,9\\text{ km/h}$.',
+            roleDescription: 'Khai căn, làm tròn đến hàng phần mười và kết luận',
+          },
+        ],
+        pedagogicalTip:
+          'Vì góc giữa $\\vec{v}_r$ và $\\vec{v}_n$ là $120^\\circ$ nên $\\cos 120^\\circ = -\\frac{1}{2} < 0$, làm giảm độ lớn vận tốc thực tế xuống còn $\\sqrt{252} \\approx 15,9\\text{ km/h}$.',
+        teacherAnalysis:
+          'Bài toán thực tế liên môn Toán – Vật lí giúp rèn luyện công thức độ dài tổng hai vectơ $|\\vec{a} + \\vec{b}| = \\sqrt{|\\vec{a}|^2 + |\\vec{b}|^2 + 2|\\vec{a}||\\vec{b}|\\cos(\\vec{a}, \\vec{b})}$.',
+        points: 0.75,
+      },
+      {
+        id: 'ck1_d3_p4_q3',
+        tikzType: 'ck1_d3_p4_q3',
+        part: 'part4',
+        number: 3,
+        topic: 'Bài 11: Tìm tọa độ trực tâm tam giác bằng tích vô hướng',
+        problemStatement:
+          'Trong mặt phẳng tọa độ $Oxy$, cho tam giác $ABC$ có $A(1; 2),\\ B(-2; 5)$ và $C(4; 3)$. Tìm tọa độ trực tâm $H$ của tam giác $ABC$.',
+        conclusionTarget: 'Xác định tọa độ trực tâm $H(x; y)$ của tam giác $ABC$.',
+        steps: [
+          {
+            id: 'ck1_d3_p4_q3_s1',
+            originalIndex: 1,
+            content:
+              'Gọi $H(x; y)$ là trực tâm của tam giác $ABC$. Ta tính tọa độ các vectơ: $\\overrightarrow{AH} = (x - 1;\\ y - 2)$, $\\overrightarrow{BC} = (6; -2)$, $\\overrightarrow{BH} = (x + 2;\\ y - 5)$ và $\\overrightarrow{AC} = (3; 1)$.',
+            roleDescription: 'Đặt ẩn tọa độ trực tâm H và tính các vectơ cần thiết',
+          },
+          {
+            id: 'ck1_d3_p4_q3_s2',
+            originalIndex: 2,
+            content:
+              'Vì $H$ là trực tâm tam giác $ABC$ nên $AH \\perp BC$ và $BH \\perp AC$, suy ra hệ điều kiện tích vô hướng: $\\begin{cases} \\overrightarrow{AH} \\cdot \\overrightarrow{BC} = 0 \\\\ \\overrightarrow{BH} \\cdot \\overrightarrow{AC} = 0 \\end{cases}$.',
+            roleDescription: 'Thiết lập hệ điều kiện vuông góc của hai đường cao',
+          },
+          {
+            id: 'ck1_d3_p4_q3_s3',
+            originalIndex: 3,
+            content:
+              'Thay tọa độ vào hệ phương trình: $\\begin{cases} 6(x - 1) - 2(y - 2) = 0 \\\\ 3(x + 2) + 1(y - 5) = 0 \\end{cases} \\Leftrightarrow \\begin{cases} 3x - y = 1 \\\\ 3x + y = -1 \\end{cases}$.',
+            roleDescription: 'Rút gọn thành hệ phương trình bậc nhất hai ẩn x, y',
+          },
+          {
+            id: 'ck1_d3_p4_q3_s4',
+            originalIndex: 4,
+            content:
+              'Cộng hai phương trình của hệ ta được $6x = 0 \\Leftrightarrow x = 0$, thay lại suy ra $y = -1$. Vậy tọa độ trực tâm của tam giác $ABC$ là $H(0; -1)$.',
+            roleDescription: 'Giải hệ tìm x, y và kết luận tọa độ trực tâm H',
+          },
+        ],
+        pedagogicalTip:
+          'Sau khi tìm ra $H(0; -1)$, nên kiểm tra nhanh đường cao thứ ba: $\\overrightarrow{CH} = (-4; -4)$ và $\\overrightarrow{AB} = (-3; 3)$ có tích vô hướng $12 - 12 = 0$, bảo đảm chính xác $100\\%$.',
+        teacherAnalysis:
+          'Dạng bài kinh điển ứng dụng tích vô hướng giải hệ phương trình tìm trực tâm $H$ trong mặt phẳng $Oxy$.',
+        points: 0.75,
+      },
+      {
+        id: 'ck1_d3_p4_q4',
+        tikzType: 'ck1_d3_p4_q4',
+        part: 'part4',
+        number: 4,
+        topic: 'Bài 11: Tính tích vô hướng trong hình thoi bằng phương pháp phân tích vectơ',
+        problemStatement:
+          'Cho hình thoi $ABCD$ có cạnh bằng $a$ và góc $\\widehat{BAD} = 60^\\circ$. Gọi $M$ là trung điểm của cạnh $BC$. Tính tích vô hướng $\\overrightarrow{AM} \\cdot \\overrightarrow{BD}$ theo $a$.',
+        conclusionTarget: 'Tính được giá trị tích vô hướng $\\overrightarrow{AM} \\cdot \\overrightarrow{BD} = ?$ theo $a$.',
+        steps: [
+          {
+            id: 'ck1_d3_p4_q4_s1',
+            originalIndex: 1,
+            content:
+              'Phân tích hai vectơ $\\overrightarrow{AM}$ và $\\overrightarrow{BD}$ theo hai vectơ cạnh chung gốc $\\overrightarrow{AB}, \\overrightarrow{AD}$: vì $M$ là trung điểm $BC$ và $\\overrightarrow{BC} = \\overrightarrow{AD}$ nên $\\overrightarrow{AM} = \\overrightarrow{AB} + \\overrightarrow{BM} = \\overrightarrow{AB} + \\dfrac{1}{2}\\overrightarrow{AD}$, đồng thời $\\overrightarrow{BD} = \\overrightarrow{AD} - \\overrightarrow{AB}$.',
+            roleDescription: 'Biểu diễn các vectơ AM và BD theo hai cạnh AB, AD',
+          },
+          {
+            id: 'ck1_d3_p4_q4_s2',
+            originalIndex: 2,
+            content:
+              'Khai triển tích vô hướng: $\\overrightarrow{AM} \\cdot \\overrightarrow{BD} = \\left(\\overrightarrow{AB} + \\dfrac{1}{2}\\overrightarrow{AD}\\right)(\\overrightarrow{AD} - \\overrightarrow{AB}) = \\dfrac{1}{2}\\overrightarrow{AB} \\cdot \\overrightarrow{AD} - AB^2 + \\dfrac{1}{2}AD^2$.',
+            roleDescription: 'Nhân phân phối và thu gọn biểu thức tích vô hướng',
+          },
+          {
+            id: 'ck1_d3_p4_q4_s3',
+            originalIndex: 3,
+            content:
+              'Vì hình thoi $ABCD$ có cạnh bằng $a$ và $\\widehat{BAD} = 60^\\circ$ nên $AB = AD = a$ và $\\overrightarrow{AB} \\cdot \\overrightarrow{AD} = a \\cdot a \\cdot \\cos 60^\\circ = \\dfrac{a^2}{2}$.',
+            roleDescription: 'Tính tích vô hướng hai cạnh kề AB và AD theo a',
+          },
+          {
+            id: 'ck1_d3_p4_q4_s4',
+            originalIndex: 4,
+            content:
+              'Thay vào biểu thức ta được: $\\overrightarrow{AM} \\cdot \\overrightarrow{BD} = \\dfrac{1}{2} \\cdot \\dfrac{a^2}{2} - a^2 + \\dfrac{1}{2}a^2 = \\dfrac{a^2}{4} - \\dfrac{a^2}{2} = -\\dfrac{a^2}{4}$.',
+            roleDescription: 'Thay giá trị theo a, rút gọn và kết luận',
+          },
+        ],
+        pedagogicalTip:
+          'Trong hình bình hành / hình thoi $ABCD$, luôn chọn cặp vectơ gốc $A$ là $\\overrightarrow{AB}, \\overrightarrow{AD}$ (đã biết rõ độ dài và góc xen giữa $\\widehat{BAD}$) để phân tích mọi vectơ khác.',
+        teacherAnalysis:
+          'Bài tập vận dụng cao giúp học sinh thành thạo kỹ thuật phân tích vectơ theo hai vectơ cơ sở để tính tích vô hướng nhanh gọn và chính xác.',
+        points: 0.75,
+      },
+    ],
+  },
 ];
