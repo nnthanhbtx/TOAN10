@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Copy, Check, Eye, Code2 } from 'lucide-react';
+import { Copy, Check, Eye, Code2, ZoomIn, ZoomOut, X } from 'lucide-react';
 import { playClickSound } from '../utils/audio';
 import { getTheoryTikzCode, renderTheoryDiagramSvg } from './theoryDiagrams';
+import { getCk1TikzCode, renderCk1DiagramSvg } from './ck1Diagrams';
 
 export type TikzDiagramType =
   | 'number_line_intersection'
@@ -731,6 +732,8 @@ export const TikzFigure: React.FC<TikzFigureProps> = React.memo(({
 }) => {
   const [showCode, setShowCode] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomScale, setZoomScale] = useState(1);
 
   // Chuẩn mã TikZ tương ứng cho từng hình vẽ toán học (ẩn kết quả bằng dấu ?)
   const getTikzCode = (diagramType?: TikzDiagramType | string): string => {
@@ -740,6 +743,10 @@ export const TikzFigure: React.FC<TikzFigureProps> = React.memo(({
     if (diagramType && diagramType.startsWith('theory_')) {
       const theoryCode = getTheoryTikzCode(diagramType);
       if (theoryCode) return theoryCode;
+    }
+    if (diagramType && diagramType.startsWith('ck1_')) {
+      const ck1Code = getCk1TikzCode(diagramType);
+      if (ck1Code) return ck1Code;
     }
 
     switch (diagramType) {
@@ -1611,6 +1618,10 @@ export const TikzFigure: React.FC<TikzFigureProps> = React.memo(({
     if (type && type.startsWith('theory_')) {
       const theorySvg = renderTheoryDiagramSvg(type);
       if (theorySvg) return theorySvg;
+    }
+    if (type && type.startsWith('ck1_')) {
+      const ck1Svg = renderCk1DiagramSvg(type);
+      if (ck1Svg) return ck1Svg;
     }
     if (tikzCode && tikzCode.trim() && (!type || type === 'custom')) {
       return renderCustomTikzToSvg(tikzCode);
@@ -4343,7 +4354,21 @@ export const TikzFigure: React.FC<TikzFigureProps> = React.memo(({
           {caption && <span className="text-sky-300 font-semibold">{caption}</span>}
         </div>
 
-        <div className="flex items-center gap-1.5 ml-auto">
+        <div className="flex items-center gap-1.5 ml-auto flex-wrap">
+          <button
+            type="button"
+            onClick={() => {
+              playClickSound();
+              setZoomScale(1);
+              setIsZoomed(true);
+            }}
+            className="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-950/80 text-emerald-300 hover:text-white border border-emerald-700/60 hover:bg-emerald-900/40 transition-all flex items-center gap-1"
+            title="Phóng to hình vẽ để xem rõ chi tiết"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+            <span>Phóng to</span>
+          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -4373,10 +4398,82 @@ export const TikzFigure: React.FC<TikzFigureProps> = React.memo(({
         </div>
       </div>
 
-      {/* Vector Figure Container */}
-      <div className="flex justify-center items-center py-2 overflow-x-auto">
+      {/* Vector Figure Container (chạm để phóng to xem rõ hơn) */}
+      <div
+        className="flex justify-center items-center py-2 overflow-x-auto cursor-zoom-in"
+        onClick={() => {
+          setZoomScale(1);
+          setIsZoomed(true);
+        }}
+        title="Nhấn để phóng to hình vẽ"
+      >
         {renderedSvg}
       </div>
+
+      {/* Modal phóng to hình vẽ xem rõ hơn (không gây vi phạm) */}
+      {isZoomed && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-6 animate-fadeIn"
+          onClick={() => setIsZoomed(false)}
+        >
+          <div
+            className="bg-[#071126] border border-sky-700/80 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-sky-900 bg-[#050c1d]">
+              <span className="text-xs sm:text-sm font-bold text-cyan-300 flex items-center gap-1.5">
+                <ZoomIn className="w-4 h-4" />
+                <span>Xem phóng to hình vẽ ({Math.round(zoomScale * 100)}%)</span>
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setZoomScale((s) => Math.max(0.75, +(s - 0.25).toFixed(2)))}
+                  className="p-1.5 rounded-lg bg-sky-950 hover:bg-sky-900 text-sky-200 border border-sky-800"
+                  title="Thu nhỏ"
+                >
+                  <ZoomOut className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoomScale(1)}
+                  className="px-2.5 py-1 rounded-lg bg-sky-950 hover:bg-sky-900 text-xs font-bold text-sky-200 border border-sky-800"
+                >
+                  100%
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoomScale((s) => Math.min(2.5, +(s + 0.25).toFixed(2)))}
+                  className="p-1.5 rounded-lg bg-sky-950 hover:bg-sky-900 text-sky-200 border border-sky-800"
+                  title="Phóng to thêm"
+                >
+                  <ZoomIn className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsZoomed(false)}
+                  className="p-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-700/70 ml-1"
+                  title="Đóng"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-auto p-4 sm:p-6 flex items-center justify-center bg-[#060e20]">
+              <div
+                style={{
+                  transform: `scale(${zoomScale})`,
+                  transformOrigin: 'center center',
+                  transition: 'transform 150ms ease',
+                }}
+                className="w-full max-w-2xl"
+              >
+                {renderedSvg}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Expandable TikZ LaTeX Code */}
       {showCode && (

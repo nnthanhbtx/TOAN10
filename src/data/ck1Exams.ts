@@ -33,6 +33,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d1_p1_q2',
+        tikzType: 'ck1_d1_p1_q2',
         part: 'part1',
         number: 2,
         topic: 'Bài 2: Hợp của hai tập hợp số thực',
@@ -73,6 +74,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d1_p1_q4',
+        tikzType: 'ck1_d1_p1_q4',
         part: 'part1',
         number: 4,
         topic: 'Bài 6: Hệ quả định lí cosin',
@@ -113,6 +115,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d1_p1_q6',
+        tikzType: 'ck1_d1_p1_q6',
         part: 'part1',
         number: 6,
         topic: 'Bài 8: Tổng và hiệu của hai vectơ',
@@ -255,6 +258,7 @@ export const ck1ExamSets: ExamSet[] = [
     part2: [
       {
         id: 'ck1_d1_p2_q1',
+        tikzType: 'ck1_d1_p2_q1',
         part: 'part2',
         number: 1,
         topic: 'Bài 10 & 11: Tọa độ vectơ, trọng tâm, tích vô hướng và hình bình hành',
@@ -350,6 +354,7 @@ export const ck1ExamSets: ExamSet[] = [
     part3: [
       {
         id: 'ck1_d1_p3_q1',
+        tikzType: 'ck1_d1_p3_q1',
         part: 'part3',
         number: 1,
         topic: 'Bài 6: Ứng dụng định lí cosin tính khoảng cách hai tàu',
@@ -364,6 +369,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d1_p3_q2',
+        tikzType: 'ck1_d1_p3_q2',
         part: 'part3',
         number: 2,
         topic: 'Bài 9: Phân tích một vectơ theo hai vectơ không cùng phương',
@@ -378,6 +384,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d1_p3_q3',
+        tikzType: 'ck1_d1_p3_q3',
         part: 'part3',
         number: 3,
         topic: 'Bài 11: Ứng dụng tích vô hướng tính công cơ học',
@@ -408,6 +415,7 @@ export const ck1ExamSets: ExamSet[] = [
     part4: [
       {
         id: 'ck1_d1_p4_q1',
+        tikzType: 'ck1_d1_p4_q1',
         part: 'part4',
         number: 1,
         topic: 'Bài 8: Biến đổi tổng và hiệu nhiều vectơ',
@@ -452,6 +460,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d1_p4_q2',
+        tikzType: 'ck1_d1_p4_q2',
         part: 'part4',
         number: 2,
         topic: 'Bài 8 & 11: Tổng hợp hai lực đồng quy',
@@ -496,6 +505,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d1_p4_q3',
+        tikzType: 'ck1_d1_p4_q3',
         part: 'part4',
         number: 3,
         topic: 'Bài 11: Tìm tọa độ điểm để tam giác vuông bằng tích vô hướng',
@@ -540,6 +550,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d1_p4_q4',
+        tikzType: 'ck1_d1_p4_q4',
         part: 'part4',
         number: 4,
         topic: 'Bài 11: Tính tích vô hướng trong hình thang vuông',
@@ -656,6 +667,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d2_p1_q4',
+        tikzType: 'ck1_d2_p1_q4',
         part: 'part1',
         number: 4,
         topic: 'Bài 6: Định lí sin trong tam giác',
@@ -676,6 +688,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d2_p1_q5',
+        tikzType: 'ck1_d2_p1_q5',
         part: 'part1',
         number: 5,
         topic: 'Bài 7: Hai vectơ cùng phương',
@@ -696,6 +709,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d2_p1_q6',
+        tikzType: 'ck1_d2_p1_q6',
         part: 'part1',
         number: 6,
         topic: 'Bài 9: Quy tắc trung điểm của vectơ',
@@ -776,6 +790,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d2_p1_q10',
+        tikzType: 'ck1_d2_p1_q10',
         part: 'part1',
         number: 10,
         topic: 'Bài 11: Tích vô hướng của hai vectơ trong tam giác vuông',
@@ -838,6 +853,7 @@ export const ck1ExamSets: ExamSet[] = [
     part2: [
       {
         id: 'ck1_d2_p2_q1',
+        tikzType: 'ck1_d2_p2_q1',
         part: 'part2',
         number: 1,
         topic: 'Bài 10 & 11: Tọa độ trong tam giác cân trên mặt phẳng Oxy',
@@ -933,6 +949,7 @@ export const ck1ExamSets: ExamSet[] = [
     part3: [
       {
         id: 'ck1_d2_p3_q1',
+        tikzType: 'ck1_d2_p3_q1',
         part: 'part3',
         number: 1,
         topic: 'Bài 6: Bài toán thực tế đo chiều cao ngọn đồi',
@@ -947,6 +964,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d2_p3_q2',
+        tikzType: 'ck1_d2_p3_q2',
         part: 'part3',
         number: 2,
         topic: 'Bài 9: Phân tích vectơ bằng quy tắc chèn điểm',
@@ -961,6 +979,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d2_p3_q3',
+        tikzType: 'ck1_d2_p3_q3',
         part: 'part3',
         number: 3,
         topic: 'Bài 11: Tính công sinh bởi lực không đổi',
@@ -991,6 +1010,7 @@ export const ck1ExamSets: ExamSet[] = [
     part4: [
       {
         id: 'ck1_d2_p4_q1',
+        tikzType: 'ck1_d2_p4_q1',
         part: 'part4',
         number: 1,
         topic: 'Bài 8 & 9: Rút gọn biểu thức vectơ trong hình bình hành',
@@ -1035,6 +1055,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d2_p4_q2',
+        tikzType: 'ck1_d2_p4_q2',
         part: 'part4',
         number: 2,
         topic: 'Bài 8 & 11: Cân bằng của ba lực đồng quy',
@@ -1079,6 +1100,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d2_p4_q3',
+        tikzType: 'ck1_d2_p4_q3',
         part: 'part4',
         number: 3,
         topic: 'Bài 10: Bài toán cực trị độ dài tổng vectơ trên trục tọa độ',
@@ -1123,6 +1145,7 @@ export const ck1ExamSets: ExamSet[] = [
       },
       {
         id: 'ck1_d2_p4_q4',
+        tikzType: 'ck1_d2_p4_q4',
         part: 'part4',
         number: 4,
         topic: 'Bài 11: Tính tích vô hướng liên quan đến đường trung tuyến trong tam giác vuông',
