@@ -19,7 +19,6 @@ const KATEX_MACROS: Record<string, string> = {
   '\\Z': '\\mathbb{Z}',
   '\\Q': '\\mathbb{Q}',
   '\\C': '\\mathbb{C}',
-  '\\vec': '\\overrightarrow{#1}',
   '\\wideparen': '\\widehat{#1}',
   '\\tg': '\\tan',
   '\\cotg': '\\cot',
@@ -75,18 +74,25 @@ function sanitizeLatexFormula(rawFormula: string): string {
     .replace(/⁴/g, '^{4}')
     .replace(/−/g, '-')
     .replace(/(\d),(\d)/g, '$1{,}$2')
+    // Chuẩn hóa ký hiệu vectơ: 2+ ký tự dùng \overrightarrow{AB}, 1 ký tự (a, u, F, 0...) dùng \vec{a}
+    .replace(/\\vec\{([A-Za-z0-9']{2,})\}/g, '\\overrightarrow{$1}')
+    .replace(/\\overrightarrow\{([A-Za-z0-9])\}/g, '\\vec{$1}')
     .trim();
 
-  // Tự động cân bằng dấu ngoặc nhọn { } không có \ phía trước để tránh lỗi KaTeX render màu đỏ
+  // Tự động cân bằng dấu ngoặc nhọn { } không bị escape (\{ hoặc \}) để tránh lỗi KaTeX render màu đỏ
   let balanced = '';
   let depth = 0;
   for (let i = 0; i < cleaned.length; i++) {
     const ch = cleaned[i];
-    const prev = i > 0 ? cleaned[i - 1] : '';
-    if (ch === '{' && prev !== '\\') {
+    let bsCount = 0;
+    for (let j = i - 1; j >= 0 && cleaned[j] === '\\'; j--) {
+      bsCount++;
+    }
+    const isEscaped = bsCount % 2 === 1;
+    if (ch === '{' && !isEscaped) {
       depth++;
       balanced += ch;
-    } else if (ch === '}' && prev !== '\\') {
+    } else if (ch === '}' && !isEscaped) {
       if (depth > 0) {
         depth--;
         balanced += ch;
@@ -129,7 +135,7 @@ function preprocessRawMathContent(input: string): string {
     .replace(/(\\begin\{(?:cases|aligned|matrix|pmatrix|bmatrix|vmatrix)\}[\s\S]*?\\end\{(?:cases|aligned|matrix|pmatrix|bmatrix|vmatrix)\})/g, '$$$1$$')
     .replace(/(\\frac\{[^{}]+\}\{[^{}]+\})/g, '$$$1$$')
     .replace(/(\\sqrt(?:\[[^\]]+\])?\{[^{}]+\})/g, '$$$1$$')
-    .replace(/(\\(?:widehat|overrightarrow|overline|underline)\{[^{}]+\})/g, '$$$1$$')
+    .replace(/(\\(?:widehat|overrightarrow|vec|overline|underline)\{[^{}]+\})/g, '$$$1$$')
     .replace(/(\\mathbb\{[RZNQC]\})/g, '$$$1$$')
     .replace(/(\d+)\s*°/g, '$$$1^\\circ$$')
     .replace(/([a-zA-Z0-9\)\}])\s*²/g, '$$$1^2$$')

@@ -361,8 +361,8 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
                       {/* Step Content */}
                       <div className="flex-1 min-w-0 break-words overflow-visible py-0.5 space-y-1">
                         {cleanRoleDescription(step.roleDescription) && (
-                          <div className="text-xs font-bold text-cyan-300 uppercase tracking-wider">
-                            {cleanRoleDescription(step.roleDescription)}
+                          <div className="text-xs font-bold text-cyan-300 tracking-wide [&_.katex]:text-cyan-200 [&_.katex]:text-[1.05em]">
+                            <MathRenderer content={cleanRoleDescription(step.roleDescription)} />
                           </div>
                         )}
                         <div
@@ -470,8 +470,8 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
                             </span>
                             <div className="flex-1 [&_.katex]:text-emerald-200">
                               {cleanRoleDescription(step.roleDescription) && (
-                                <span className="font-semibold text-emerald-300">
-                                  [{cleanRoleDescription(step.roleDescription)}]:{' '}
+                                <span className="font-semibold text-emerald-300 [&_.katex]:text-emerald-300">
+                                  [<MathRenderer content={cleanRoleDescription(step.roleDescription)} />]:{' '}
                                 </span>
                               )}
                               <MathRenderer content={step.content} />
