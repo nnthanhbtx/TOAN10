@@ -138,7 +138,7 @@ export const Part3ShortAnswer: React.FC<Part3ShortAnswerProps> = React.memo(({
         const showSolution = isSubmitted || (examMode === 'practice' && isLocked);
 
         return (
-          <div key={q.id} id={`q-part3-${idx}`} className="space-y-3 scroll-mt-24">
+          <div key={q.id} id={`q-part3-${idx}`} className="space-y-3 scroll-mt-exam">
             {/* Top Question Card (Màu xanh đậm, chữ trắng to nổi bật) */}
             <div className="rounded-2xl border border-sky-900/60 bg-[#071126] p-3.5 sm:p-6 md:p-7 shadow-2xl">
               {/* Header with Pills */}

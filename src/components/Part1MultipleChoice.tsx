@@ -67,7 +67,7 @@ export const Part1MultipleChoice: React.FC<Part1MultipleChoiceProps> = React.mem
           <div
             key={q.id}
             id={`q-part1-${idx}`}
-            className="space-y-3 scroll-mt-24"
+            className="space-y-3 scroll-mt-exam"
           >
             {/* Top Question Card (Khung câu hỏi nền xanh đậm, chữ trắng lớn nổi bật, vừa khít màn hình ĐT) */}
             <div

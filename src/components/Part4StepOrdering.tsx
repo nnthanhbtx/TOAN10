@@ -186,7 +186,7 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
         const isFullyCorrect = correctPositions === q.steps.length;
 
         return (
-          <div key={q.id} id={`q-part4-${idx}`} className="space-y-3 scroll-mt-24">
+          <div key={q.id} id={`q-part4-${idx}`} className="space-y-3 scroll-mt-exam">
             {/* Top Question Card (Màu xanh đậm, chữ trắng to nổi bật) */}
             <div className="rounded-2xl border border-sky-900/60 bg-[#071126] p-3.5 sm:p-6 md:p-7 shadow-2xl">
               {/* Header with Pills */}

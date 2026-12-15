@@ -84,6 +84,9 @@ import {
   ShieldCheck,
   EyeOff,
   FolderOpen,
+  ArrowUp,
+  ChevronUp,
+  ChevronDown,
 } from 'lucide-react';
 
 const LEADERBOARD_STORAGE_KEY = 'math10_leaderboard_v3_empty';
@@ -204,26 +207,34 @@ export default function App() {
     [allExams, allLessonPracticeExams, selectedExamId]
   );
 
-  // Đo chiều cao thực của Header (bao gồm Safe Area Notch iPhone X/XS Max -> 18) để thanh lọc sticky không bao giờ bị che
+  // Đo chiều cao thực của Header và thanh lọc sticky (bao gồm Safe Area Notch) để nhảy 1 chạm tới câu hỏi không bao giờ bị che
   const rootContainerRef = useRef<HTMLDivElement | null>(null);
   const headerElRef = useRef<HTMLElement | null>(null);
+  const stickyBarElRef = useRef<HTMLDivElement | null>(null);
+  const questionStripRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    const updateHeaderOffset = () => {
+    const updateStickyOffsets = () => {
+      if (!rootContainerRef.current) return;
       const h = headerElRef.current?.offsetHeight;
-      if (h && rootContainerRef.current) {
+      if (h) {
         rootContainerRef.current.style.setProperty('--app-header-h', `${h}px`);
       }
+      const sh = stickyBarElRef.current?.offsetHeight;
+      if (sh) {
+        rootContainerRef.current.style.setProperty('--exam-sticky-h', `${sh}px`);
+      }
     };
-    updateHeaderOffset();
+    updateStickyOffsets();
     let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined' && headerElRef.current) {
-      ro = new ResizeObserver(updateHeaderOffset);
-      ro.observe(headerElRef.current);
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(updateStickyOffsets);
+      if (headerElRef.current) ro.observe(headerElRef.current);
+      if (stickyBarElRef.current) ro.observe(stickyBarElRef.current);
     }
-    window.addEventListener('resize', updateHeaderOffset);
+    window.addEventListener('resize', updateStickyOffsets);
     return () => {
       ro?.disconnect();
-      window.removeEventListener('resize', updateHeaderOffset);
+      window.removeEventListener('resize', updateStickyOffsets);
     };
   }, []);
 
@@ -1164,16 +1175,207 @@ export default function App() {
     return idx >= 0 ? idx + 1 : undefined;
   }, [sortedAllEntries]);
 
-  // Navigation scroll helper
-  const handleNavigateQuestion = (part: ExamPart, index: number) => {
-    setActiveFilterPart('all');
-    setTimeout(() => {
-      const el = document.getElementById(`q-${part}-${index}`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  // Danh sách phẳng tất cả các câu hỏi trong đề để điều hướng 1 chạm (thanh trượt câu + nút Câu trước / Câu tiếp)
+  const orderedQuestions = useMemo(() => {
+    const items: Array<{
+      id: string;
+      domId: string;
+      part: ExamPart;
+      index: number;
+      shortLabel: string;
+      status: 'unanswered' | 'partial' | 'answered';
+      isBookmarked: boolean;
+    }> = [];
+
+    currentExam.part1.forEach((q, idx) => {
+      const answered = answers.part1[q.id] !== undefined;
+      items.push({
+        id: q.id,
+        domId: `q-part1-${idx}`,
+        part: 'part1',
+        index: idx,
+        shortLabel: `${idx + 1}`,
+        status: answered ? 'answered' : 'unanswered',
+        isBookmarked: bookmarkedQuestions.has(q.id),
+      });
+    });
+
+    currentExam.part2.forEach((q, idx) => {
+      const a = answers.part2[q.id];
+      const count = a
+        ? (['a', 'b', 'c', 'd'] as const).filter((k) => a[k] !== null && a[k] !== undefined).length
+        : 0;
+      items.push({
+        id: q.id,
+        domId: `q-part2-${idx}`,
+        part: 'part2',
+        index: idx,
+        shortLabel: `II.${idx + 1}`,
+        status: count === 4 ? 'answered' : count > 0 ? 'partial' : 'unanswered',
+        isBookmarked: bookmarkedQuestions.has(q.id),
+      });
+    });
+
+    currentExam.part3.forEach((q, idx) => {
+      const val = answers.part3[q.id];
+      items.push({
+        id: q.id,
+        domId: `q-part3-${idx}`,
+        part: 'part3',
+        index: idx,
+        shortLabel: `III.${idx + 1}`,
+        status: val && val.trim().length > 0 ? 'answered' : 'unanswered',
+        isBookmarked: bookmarkedQuestions.has(q.id),
+      });
+    });
+
+    (currentExam.part4 || []).forEach((q, idx) => {
+      const answered = interactedPart4.has(q.id) || isSubmitted;
+      items.push({
+        id: q.id,
+        domId: `q-part4-${idx}`,
+        part: 'part4',
+        index: idx,
+        shortLabel: `IV.${idx + 1}`,
+        status: answered ? 'answered' : 'unanswered',
+        isBookmarked: bookmarkedQuestions.has(q.id),
+      });
+    });
+
+    return items;
+  }, [currentExam, answers, interactedPart4, isSubmitted, bookmarkedQuestions]);
+
+  const visibleQuestions = useMemo(() => {
+    if (activeFilterPart === 'all') return orderedQuestions;
+    return orderedQuestions.filter((item) => item.part === activeFilterPart);
+  }, [orderedQuestions, activeFilterPart]);
+
+  const [activeQuestionDomId, setActiveQuestionDomId] = useState<string>('');
+  const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
+
+  // Theo dõi câu hỏi đang xem trên màn hình khi cuộn 1 ngón tay để tự động đánh dấu trên thanh trượt câu
+  useEffect(() => {
+    if (visibleQuestions.length === 0) {
+      setActiveQuestionDomId('');
+      return;
+    }
+    setActiveQuestionDomId((prev) =>
+      visibleQuestions.some((q) => q.domId === prev) ? prev : visibleQuestions[0].domId
+    );
+
+    if (typeof IntersectionObserver === 'undefined') return;
+    const elements = visibleQuestions
+      .map((q) => document.getElementById(q.domId))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0 && visible[0].target.id) {
+          setActiveQuestionDomId(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-18% 0px -55% 0px',
+        threshold: [0.05, 0.25],
       }
-    }, 50);
-  };
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [visibleQuestions]);
+
+  // Tự động trượt ngang thanh câu hỏi về đúng câu đang đọc (chỉ cuộn ngang, không gây giật màn hình dọc)
+  useEffect(() => {
+    const strip = questionStripRef.current;
+    if (!strip || !activeQuestionDomId) return;
+    const btn = strip.querySelector<HTMLElement>(`[data-q-chip="${activeQuestionDomId}"]`);
+    if (!btn) return;
+    const targetLeft = btn.offsetLeft - strip.clientWidth / 2 + btn.clientWidth / 2;
+    strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  }, [activeQuestionDomId]);
+
+  // Hiển thị nút cuộn nhanh lên đầu trang khi học sinh đã lướt xuống
+  useEffect(() => {
+    const onScroll = () => {
+      setShowScrollTop(window.scrollY > 360);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Điều hướng 1 chạm tới đúng câu hỏi (đặt gọn ngay dưới thanh sticky)
+  const handleNavigateQuestion = useCallback(
+    (part: ExamPart, index: number) => {
+      const domId = `q-${part}-${index}`;
+      setActiveQuestionDomId(domId);
+
+      const scrollToTarget = () => {
+        const el = document.getElementById(domId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+
+      if (activeFilterPart !== 'all' && activeFilterPart !== part) {
+        setActiveFilterPart('all');
+        window.setTimeout(scrollToTarget, 60);
+      } else {
+        scrollToTarget();
+      }
+    },
+    [activeFilterPart]
+  );
+
+  // Chuyển Phần (Tất cả / Phần I..IV) 1 chạm và đưa mượt về đầu danh sách câu hỏi
+  const handleSelectFilterPart = useCallback((nextPart: 'all' | ExamPart) => {
+    setActiveFilterPart(nextPart);
+    window.setTimeout(() => {
+      const container = questionsContainerRef.current;
+      if (container) {
+        const headerH = headerElRef.current?.offsetHeight || 84;
+        const top = container.getBoundingClientRect().top + window.scrollY - headerH - 8;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
+    }, 30);
+  }, []);
+
+  // Bước 1 chạm sang Câu trước / Câu tiếp theo
+  const activeVisibleIndex = useMemo(() => {
+    const idx = visibleQuestions.findIndex((q) => q.domId === activeQuestionDomId);
+    return idx >= 0 ? idx : 0;
+  }, [visibleQuestions, activeQuestionDomId]);
+
+  const handleStepQuestion = useCallback(
+    (delta: -1 | 1) => {
+      if (visibleQuestions.length === 0) return;
+      const nextIdx = Math.min(
+        visibleQuestions.length - 1,
+        Math.max(0, activeVisibleIndex + delta)
+      );
+      const target = visibleQuestions[nextIdx];
+      if (target) {
+        handleNavigateQuestion(target.part, target.index);
+      }
+    },
+    [visibleQuestions, activeVisibleIndex, handleNavigateQuestion]
+  );
+
+  const isAnyOverlayOpen =
+    isLessonCatalogOpen ||
+    isMobileNavOpen ||
+    isLeaderboardOpen ||
+    isImportWordOpen ||
+    isStudentModalOpen ||
+    isViolationModalOpen ||
+    isPWAInfoOpen ||
+    isGoogleSheetModalOpen ||
+    showSubmitConfirm;
 
   // Count answered questions accurately
   const totalAnswered = useMemo(() => {
@@ -1267,148 +1469,203 @@ export default function App() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Left Column: Questions Container (8-9 Cols) */}
           <div ref={questionsContainerRef} className="lg:col-span-8 xl:col-span-9 space-y-4 sm:space-y-6">
-            {/* Sticky Part Filter Tabs, Timer & Font Size Bar for 1-tap switching on iPhone 8 / X / XS Max -> 18 */}
-            <div className="sticky sticky-below-header z-30 bg-[#040817]/95 backdrop-blur-md py-1.5 -mx-2.5 px-2.5 sm:mx-0 sm:px-0 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3 no-print border-b border-sky-950/60">
-              <div className="flex items-center gap-1.5 sm:gap-2 p-1 bg-[#071126] border border-sky-900/60 rounded-2xl overflow-x-auto no-scrollbar text-xs font-bold shadow-lg">
-                <button
-                  type="button"
-                  onClick={() => setActiveFilterPart('all')}
-                  className={`min-h-[38px] px-3 sm:px-3.5 py-1.5 rounded-xl touch-manipulation select-none transition-transform duration-75 whitespace-nowrap active:scale-95 ${
-                    activeFilterPart === 'all'
-                      ? 'bg-cyan-500 text-[#071126] font-black shadow-md'
-                      : 'text-sky-300 hover:text-white hover:bg-sky-950/60'
-                  }`}
-                >
-                  Tất cả ({totalExamQuestions})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveFilterPart('part1')}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-xl touch-manipulation select-none transition-transform duration-75 whitespace-nowrap active:scale-95 ${
-                    activeFilterPart === 'part1'
-                      ? 'bg-cyan-500 text-[#071126] font-black shadow-md'
-                      : 'text-sky-300 hover:text-white hover:bg-sky-950/60'
-                  }`}
-                >
-                  Phần I ({currentExam.part1.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveFilterPart('part2')}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-xl touch-manipulation select-none transition-transform duration-75 whitespace-nowrap active:scale-95 ${
-                    activeFilterPart === 'part2'
-                      ? 'bg-cyan-500 text-[#071126] font-black shadow-md'
-                      : 'text-sky-300 hover:text-white hover:bg-sky-950/60'
-                  }`}
-                >
-                  Phần II ({currentExam.part2.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveFilterPart('part3')}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-xl touch-manipulation select-none transition-transform duration-75 whitespace-nowrap active:scale-95 ${
-                    activeFilterPart === 'part3'
-                      ? 'bg-cyan-500 text-[#071126] font-black shadow-md'
-                      : 'text-sky-300 hover:text-white hover:bg-sky-950/60'
-                  }`}
-                >
-                  Phần III ({currentExam.part3.length})
-                </button>
-                {currentExam.part4 && currentExam.part4.length > 0 && (
+            {/* Sticky Part Filter Tabs, 1-Tap Question Strip, Timer & Font Size Bar */}
+            <div
+              ref={stickyBarElRef}
+              className="sticky sticky-below-header z-30 bg-[#040817]/95 backdrop-blur-md py-1.5 -mx-2.5 px-2.5 sm:mx-0 sm:px-0 flex flex-col gap-1.5 no-print border-b border-sky-950/70"
+            >
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-1.5 sm:gap-3">
+                <div className="flex items-center gap-1.5 sm:gap-2 p-1 bg-[#071126] border border-sky-900/60 rounded-2xl overflow-x-auto no-scrollbar touch-pan-x text-xs font-bold shadow-lg">
                   <button
                     type="button"
-                    onClick={() => setActiveFilterPart('part4')}
-                    className={`min-h-[38px] px-3 py-1.5 rounded-xl touch-manipulation select-none transition-transform duration-75 whitespace-nowrap active:scale-95 ${
-                      activeFilterPart === 'part4'
+                    onClick={() => handleSelectFilterPart('all')}
+                    className={`min-h-[38px] px-3 sm:px-3.5 py-1.5 rounded-xl touch-manipulation select-none transition-transform duration-75 whitespace-nowrap active:scale-95 ${
+                      activeFilterPart === 'all'
                         ? 'bg-cyan-500 text-[#071126] font-black shadow-md'
                         : 'text-sky-300 hover:text-white hover:bg-sky-950/60'
                     }`}
                   >
-                    Phần IV ({currentExam.part4.length})
+                    Tất cả ({totalExamQuestions})
                   </button>
-                )}
-              </div>
-
-              {/* Đồng hồ làm bài (CHỈ xuất hiện khi học sinh đã nhấn Bắt Đầu Làm Bài), Nút Báo Vi Phạm & Tuỳ chỉnh cỡ chữ */}
-              <div className="flex items-center justify-between sm:justify-end gap-2 flex-wrap">
-                {allExams.length === 0 && (
                   <button
                     type="button"
-                    onClick={handleRestoreDefaultExam}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-bold touch-manipulation select-none active:scale-95"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Khôi phục đề mặc định</span>
-                  </button>
-                )}
-
-                {/* Mục Thời Gian: Ẩn hoàn toàn trước khi thi, chỉ hiển thị khi học sinh chọn Bắt Đầu Làm Bài */}
-                {examMode === 'exam' && isExamStarted && !isSubmitted && (
-                  <Timer
-                    initialMinutes={currentExam.durationMinutes}
-                    isRunning={isExamStarted && !isSubmitted}
-                    onTimeUp={handleFinalSubmit}
-                    resetKey={`${currentExam.id}-${examSessionKey}`}
-                    onElapsedChange={handleTimerElapsedChange}
-                  />
-                )}
-
-                {/* Báo Vi Phạm: Ẩn trước khi thi, CHỈ xuất hiện khi học sinh đã nhấn Bắt Đầu Làm Bài */}
-                {isExamStarted && (
-                  <button
-                    type="button"
-                    onClick={() => setIsViolationModalOpen(true)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold touch-manipulation select-none active:scale-95 shadow-md ${
-                      violations.length > 0
-                        ? 'bg-rose-950/90 border-rose-500 text-rose-200 animate-pulse'
-                        : !isSubmitted
-                        ? 'bg-[#0b1739] border-emerald-500/40 text-emerald-300 hover:bg-sky-950'
-                        : 'bg-[#071126] border-sky-900/70 text-sky-300 hover:text-white'
+                    onClick={() => handleSelectFilterPart('part1')}
+                    className={`min-h-[38px] px-3 py-1.5 rounded-xl touch-manipulation select-none transition-transform duration-75 whitespace-nowrap active:scale-95 ${
+                      activeFilterPart === 'part1'
+                        ? 'bg-cyan-500 text-[#071126] font-black shadow-md'
+                        : 'text-sky-300 hover:text-white hover:bg-sky-950/60'
                     }`}
-                    title="Báo vi phạm khi học sinh mở tab khác, khóa màn hình hoặc che góc màn hình dùng AI giải bài"
                   >
-                    {violations.length > 0 ? (
-                      <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
-                    ) : (
-                      <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                    )}
-                    <span>
-                      Báo Vi Phạm:{' '}
-                      <strong className="font-mono">{violations.length}</strong>
-                    </span>
+                    Phần I ({currentExam.part1.length})
                   </button>
-                )}
-
-                <div className="flex items-center bg-[#071126] border border-sky-900/70 rounded-xl p-1 text-xs ml-auto sm:ml-0">
-                  {(
-                    [
-                      { id: 'normal', label: 'A' },
-                      { id: 'large', label: 'A+' },
-                      { id: 'xlarge', label: 'A++' },
-                    ] as const
-                  ).map((sz) => (
+                  <button
+                    type="button"
+                    onClick={() => handleSelectFilterPart('part2')}
+                    className={`min-h-[38px] px-3 py-1.5 rounded-xl touch-manipulation select-none transition-transform duration-75 whitespace-nowrap active:scale-95 ${
+                      activeFilterPart === 'part2'
+                        ? 'bg-cyan-500 text-[#071126] font-black shadow-md'
+                        : 'text-sky-300 hover:text-white hover:bg-sky-950/60'
+                    }`}
+                  >
+                    Phần II ({currentExam.part2.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectFilterPart('part3')}
+                    className={`min-h-[38px] px-3 py-1.5 rounded-xl touch-manipulation select-none transition-transform duration-75 whitespace-nowrap active:scale-95 ${
+                      activeFilterPart === 'part3'
+                        ? 'bg-cyan-500 text-[#071126] font-black shadow-md'
+                        : 'text-sky-300 hover:text-white hover:bg-sky-950/60'
+                    }`}
+                  >
+                    Phần III ({currentExam.part3.length})
+                  </button>
+                  {currentExam.part4 && currentExam.part4.length > 0 && (
                     <button
-                      key={sz.id}
                       type="button"
-                      onClick={() => setFontSize(sz.id)}
-                      className={`min-w-[36px] min-h-[32px] px-2 py-1 rounded-lg font-bold touch-manipulation select-none active:scale-95 ${
-                        fontSize === sz.id
-                          ? 'bg-cyan-500 text-[#040817]'
-                          : 'text-sky-300 hover:text-white'
+                      onClick={() => handleSelectFilterPart('part4')}
+                      className={`min-h-[38px] px-3 py-1.5 rounded-xl touch-manipulation select-none transition-transform duration-75 whitespace-nowrap active:scale-95 ${
+                        activeFilterPart === 'part4'
+                          ? 'bg-cyan-500 text-[#071126] font-black shadow-md'
+                          : 'text-sky-300 hover:text-white hover:bg-sky-950/60'
                       }`}
-                      title="Thay đổi cỡ chữ đề thi"
                     >
-                      {sz.label}
+                      Phần IV ({currentExam.part4.length})
                     </button>
-                  ))}
+                  )}
+                </div>
+
+                {/* Đồng hồ làm bài (CHỈ xuất hiện khi học sinh đã nhấn Bắt Đầu Làm Bài), Nút Báo Vi Phạm & Tuỳ chỉnh cỡ chữ */}
+                <div className="flex items-center justify-between sm:justify-end gap-2 flex-wrap">
+                  {allExams.length === 0 && (
+                    <button
+                      type="button"
+                      onClick={handleRestoreDefaultExam}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-bold touch-manipulation select-none active:scale-95"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Khôi phục đề mặc định</span>
+                    </button>
+                  )}
+
+                  {/* Mục Thời Gian: Ẩn hoàn toàn trước khi thi, chỉ hiển thị khi học sinh chọn Bắt Đầu Làm Bài */}
+                  {examMode === 'exam' && isExamStarted && !isSubmitted && (
+                    <Timer
+                      initialMinutes={currentExam.durationMinutes}
+                      isRunning={isExamStarted && !isSubmitted}
+                      onTimeUp={handleFinalSubmit}
+                      resetKey={`${currentExam.id}-${examSessionKey}`}
+                      onElapsedChange={handleTimerElapsedChange}
+                    />
+                  )}
+
+                  {/* Báo Vi Phạm: Ẩn trước khi thi, CHỈ xuất hiện khi học sinh đã nhấn Bắt Đầu Làm Bài */}
+                  {isExamStarted && (
+                    <button
+                      type="button"
+                      onClick={() => setIsViolationModalOpen(true)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold touch-manipulation select-none active:scale-95 shadow-md ${
+                        violations.length > 0
+                          ? 'bg-rose-950/90 border-rose-500 text-rose-200 animate-pulse'
+                          : !isSubmitted
+                          ? 'bg-[#0b1739] border-emerald-500/40 text-emerald-300 hover:bg-sky-950'
+                          : 'bg-[#071126] border-sky-900/70 text-sky-300 hover:text-white'
+                      }`}
+                      title="Báo vi phạm khi học sinh mở tab khác, khóa màn hình hoặc che góc màn hình dùng AI giải bài"
+                    >
+                      {violations.length > 0 ? (
+                        <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
+                      ) : (
+                        <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                      )}
+                      <span>
+                        Báo Vi Phạm:{' '}
+                        <strong className="font-mono">{violations.length}</strong>
+                      </span>
+                    </button>
+                  )}
+
+                  <div className="flex items-center bg-[#071126] border border-sky-900/70 rounded-xl p-1 text-xs ml-auto sm:ml-0">
+                    {(
+                      [
+                        { id: 'normal', label: 'A' },
+                        { id: 'large', label: 'A+' },
+                        { id: 'xlarge', label: 'A++' },
+                      ] as const
+                    ).map((sz) => (
+                      <button
+                        key={sz.id}
+                        type="button"
+                        onClick={() => setFontSize(sz.id)}
+                        className={`min-w-[36px] min-h-[32px] px-2 py-1 rounded-lg font-bold touch-manipulation select-none active:scale-95 ${
+                          fontSize === sz.id
+                            ? 'bg-cyan-500 text-[#040817]'
+                            : 'text-sky-300 hover:text-white'
+                        }`}
+                        title="Thay đổi cỡ chữ đề thi"
+                      >
+                        {sz.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
+
+              {/* Thanh trượt ngang nhảy 1 chạm tới bất kỳ câu hỏi nào trong đề */}
+              {visibleQuestions.length > 0 && (
+                <div className="flex items-center gap-1.5">
+                  <span className="shrink-0 text-[11px] font-bold text-sky-300/90 px-2 py-1 rounded-lg bg-[#071126] border border-sky-900/60 font-mono">
+                    {totalAnswered}/{totalExamQuestions}
+                  </span>
+                  <div
+                    ref={questionStripRef}
+                    className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x py-0.5"
+                    aria-label="Thanh chuyển nhanh câu hỏi 1 chạm"
+                  >
+                    {visibleQuestions.map((item) => {
+                      const isActive = activeQuestionDomId === item.domId;
+                      let chipClass =
+                        'bg-[#071126] border-sky-900/80 text-sky-200 hover:border-cyan-500/60 hover:text-white';
+                      if (isActive) {
+                        chipClass =
+                          'bg-cyan-400 border-cyan-300 text-[#040817] font-black shadow-md shadow-cyan-950/60';
+                      } else if (item.status === 'answered') {
+                        chipClass =
+                          'bg-emerald-500/20 border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/30';
+                      } else if (item.status === 'partial') {
+                        chipClass =
+                          'bg-amber-500/20 border-amber-400/50 text-amber-200 hover:bg-amber-500/30';
+                      }
+
+                      return (
+                        <button
+                          key={item.domId}
+                          type="button"
+                          data-q-chip={item.domId}
+                          onClick={() => handleNavigateQuestion(item.part, item.index)}
+                          className={`relative shrink-0 min-w-[38px] min-h-[34px] px-2.5 rounded-xl border text-xs font-bold font-mono transition-colors touch-manipulation select-none active:scale-95 ${chipClass}`}
+                          title={`Nhảy nhanh đến câu ${item.shortLabel}`}
+                        >
+                          {item.shortLabel}
+                          {item.isBookmarked && (
+                            <span
+                              className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-1 ring-[#040817]"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Phần I: Trắc nghiệm */}
             {(activeFilterPart === 'all' || activeFilterPart === 'part1') && (
               <section id="section-part1">
                 <Part1MultipleChoice
+                  key={`p1-${currentExam.id}-${examSessionKey}`}
                   questions={currentExam.part1}
                   selectedAnswers={answers.part1}
                   onSelectAnswer={handleSelectPart1Answer}
@@ -1426,6 +1683,7 @@ export default function App() {
             {(activeFilterPart === 'all' || activeFilterPart === 'part2') && (
               <section id="section-part2">
                 <Part2TrueFalse
+                  key={`p2-${currentExam.id}-${examSessionKey}`}
                   questions={currentExam.part2}
                   answers={answers.part2}
                   onSelectStatement={handleSelectPart2Statement}
@@ -1443,6 +1701,7 @@ export default function App() {
             {(activeFilterPart === 'all' || activeFilterPart === 'part3') && (
               <section id="section-part3">
                 <Part3ShortAnswer
+                  key={`p3-${currentExam.id}-${examSessionKey}`}
                   questions={currentExam.part3}
                   answers={answers.part3}
                   onAnswerChange={handleChangePart3Answer}
@@ -1464,6 +1723,7 @@ export default function App() {
               (activeFilterPart === 'all' || activeFilterPart === 'part4') && (
                 <section id="section-part4">
                   <Part4StepOrdering
+                    key={`p4-${currentExam.id}-${examSessionKey}`}
                     questions={currentExam.part4}
                     answers={answers.part4}
                     onOrderChange={handleChangePart4Order}
@@ -1526,8 +1786,8 @@ export default function App() {
             )}
           </div>
 
-          {/* Right Column: Sticky Question Bubble Navigator (Phiếu Trả Lời) */}
-          <div className="lg:col-span-4 xl:col-span-3 sticky top-20 space-y-4 no-print">
+          {/* Right Column: Sticky Question Bubble Navigator (Desktop lg+; mobile sử dụng Phiếu TL dạng bottom-sheet) */}
+          <div className="hidden lg:block lg:col-span-4 xl:col-span-3 sticky top-20 space-y-4 no-print">
             <QuestionNav
               exam={currentExam}
               answers={answers}
@@ -2065,6 +2325,48 @@ export default function App() {
         </div>
       )}
 
+      {/* Cụm nút nổi 1 chạm chuyển Câu trước / Câu tiếp / Đầu trang */}
+      {!isAnyOverlayOpen && visibleQuestions.length > 1 && (
+        <div
+          className="fixed right-3 sm:right-5 bottom-[74px] lg:bottom-6 z-30 flex flex-col items-center gap-2 no-print"
+          aria-label="Điều hướng nhanh câu hỏi"
+        >
+          {showScrollTop && (
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="w-11 h-11 rounded-2xl bg-[#0b1739]/95 hover:bg-cyan-500 text-cyan-300 hover:text-[#040817] border border-cyan-500/50 shadow-xl backdrop-blur-md flex items-center justify-center touch-manipulation active:scale-95 transition-all"
+              title="Lên đầu trang"
+              aria-label="Lên đầu trang"
+            >
+              <ArrowUp className="w-5 h-5" />
+            </button>
+          )}
+          <div className="flex flex-col rounded-2xl bg-[#071126]/95 border border-sky-700/70 shadow-2xl backdrop-blur-md overflow-hidden">
+            <button
+              type="button"
+              onClick={() => handleStepQuestion(-1)}
+              disabled={activeVisibleIndex <= 0}
+              className="w-11 h-11 flex items-center justify-center text-sky-200 hover:text-white hover:bg-sky-900/70 disabled:opacity-35 disabled:pointer-events-none border-b border-sky-900/70 touch-manipulation active:scale-95 transition-colors"
+              title="Câu trước"
+              aria-label="Câu trước"
+            >
+              <ChevronUp className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleStepQuestion(1)}
+              disabled={activeVisibleIndex >= visibleQuestions.length - 1}
+              className="w-11 h-11 flex items-center justify-center text-cyan-300 hover:text-white hover:bg-sky-900/70 disabled:opacity-35 disabled:pointer-events-none touch-manipulation active:scale-95 transition-colors"
+              title="Câu tiếp theo"
+              aria-label="Câu tiếp theo"
+            >
+              <ChevronDown className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Thanh Điều Hướng Nhanh Cố Định Đáy Màn Hình Điện Thoại (lg:hidden) */}
       <div className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-[#070f24]/95 backdrop-blur-md border-t border-sky-900/80 px-3 py-2 pb-safe shadow-2xl no-print">
         <div className="max-w-lg mx-auto flex items-center justify-between gap-2">
@@ -2083,14 +2385,14 @@ export default function App() {
             </span>
           </button>
 
-          {/* Nút Mở Bài Học (Lý thuyết & 2 Đề ôn) nhanh trên ĐT */}
+          {/* Nút Mở Lý Thuyết & Bài Học 1 chạm trên ĐT */}
           <button
             type="button"
             onClick={() => setIsLessonCatalogOpen(true)}
             className="min-h-[44px] px-3 py-2 rounded-xl bg-[#0b1739] hover:bg-sky-900 border border-cyan-500/40 text-cyan-300 flex items-center gap-1.5 text-xs font-bold touch-manipulation select-none active:scale-95 transition-transform duration-75"
           >
             <BookOpen className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-            <span>Bài Học</span>
+            <span>Lý Thuyết</span>
           </button>
 
           {/* Nút Hành Động Chính (Bắt Đầu / Nộp Bài / Làm Lại) */}

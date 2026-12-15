@@ -91,7 +91,7 @@ export const Part2TrueFalse: React.FC<Part2TrueFalseProps> = React.memo(({
           isSubmitted || (examMode === 'practice' && allStatementsLocked);
 
         return (
-          <div key={q.id} id={`q-part2-${idx}`} className="space-y-3 scroll-mt-24">
+          <div key={q.id} id={`q-part2-${idx}`} className="space-y-3 scroll-mt-exam">
             {/* Top Question Card (Màn hình câu hỏi màu xanh đậm & chữ trắng to rõ) */}
             <div className="rounded-2xl border border-sky-900/60 bg-[#071126] p-3.5 sm:p-6 md:p-7 shadow-2xl">
               {/* Header with Pills */}

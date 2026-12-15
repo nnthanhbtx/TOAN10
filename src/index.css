@@ -7,11 +7,11 @@
     background-color: #040817;
     color: #f1f5f9;
     -webkit-tap-highlight-color: transparent;
-    overflow-x: hidden;
+    overflow-x: clip;
+    scroll-behavior: smooth;
     text-size-adjust: 100%;
     -webkit-text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
-    height: -webkit-fill-available;
   }
 
   body {
@@ -19,10 +19,9 @@
     background-color: #040817;
     color: #f1f5f9;
     -webkit-tap-highlight-color: transparent;
-    overflow-x: hidden;
-    overscroll-behavior-y: none;
+    overflow-x: clip;
     min-height: 100vh;
-    min-height: -webkit-fill-available;
+    min-height: 100dvh;
   }
 
   button,
@@ -42,10 +41,25 @@
   }
 }
 
-/* Cuộn mượt cảm ứng quán tính trên iOS WebKit */
+/* Cuộn mượt cảm ứng quán tính 1 chạm trên iOS WebKit & Android */
 .ios-scroll {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
+}
+
+.touch-pan-x {
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
+}
+
+.touch-pan-y {
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Đảm bảo khi nhảy 1 chạm đến bất kỳ câu hỏi nào thì tiêu đề câu luôn nằm gọn ngay dưới Header + Thanh lọc sticky */
+.scroll-mt-exam {
+  scroll-margin-top: calc(var(--app-header-h, 88px) + var(--exam-sticky-h, 118px) + 12px);
 }
 
 /* Chuẩn font Times New Roman cho toàn bộ nội dung chữ trong câu hỏi Toán */

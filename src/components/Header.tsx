@@ -139,7 +139,7 @@ export const Header: React.FC<HeaderProps> = ({
                 title="Bài Học (Bài 1 -> Bài 27: Lý thuyết & 2 Đề ôn)"
               >
                 <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Bài Học</span>
+                <span>Lý Thuyết</span>
                 <span className="px-1.5 py-0.2 rounded-full bg-cyan-400/20 text-cyan-200 text-[10px] font-mono">
                   {activeLessonLabel || '1–27'}
                 </span>
@@ -244,7 +244,7 @@ export const Header: React.FC<HeaderProps> = ({
                   title="Bài Học (Bài 1 -> Bài 27: Lý thuyết & 2 Đề ôn)"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                  <span>Bài Học</span>
+                  <span>Lý Thuyết</span>
                 </button>
               )}
 
