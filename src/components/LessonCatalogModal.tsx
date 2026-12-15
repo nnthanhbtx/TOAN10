@@ -521,7 +521,7 @@ export const LessonCatalogModal: React.FC<LessonCatalogModalProps> = ({
                         {activeTheory.terms.map((term, i) => (
                           <li key={i} className="flex items-start gap-2.5">
                             <span className="text-rose-400 font-bold shrink-0">•</span>
-                            <span>{term}</span>
+                            <span className="flex-1 min-w-0"><MathRenderer content={term} /></span>
                           </li>
                         ))}
                       </ul>
@@ -561,7 +561,7 @@ export const LessonCatalogModal: React.FC<LessonCatalogModalProps> = ({
                           className="p-4 sm:p-6 rounded-2xl bg-[#0d1a3a] border border-amber-400/50 space-y-3"
                         >
                           <div className="text-base sm:text-xl font-extrabold text-amber-300">
-                            {idx + 1}. {qf.name}
+                            {idx + 1}. <MathRenderer content={qf.name} />
                           </div>
                           <div
                             className={`p-4 sm:p-5 rounded-xl bg-[#050c1e] border border-sky-800/80 text-white overflow-x-auto ios-scroll touch-pan-x ${formulaSizeClass}`}
@@ -594,7 +594,7 @@ export const LessonCatalogModal: React.FC<LessonCatalogModalProps> = ({
                         <h5
                           className={`${headingSizeClass} font-extrabold text-white pb-3 border-b border-sky-800/80`}
                         >
-                          {sec.title}
+                          <MathRenderer content={sec.title} />
                         </h5>
 
                         {sec.theoryPoints.length > 0 && (
@@ -617,7 +617,7 @@ export const LessonCatalogModal: React.FC<LessonCatalogModalProps> = ({
                                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-amber-400/30">
                                   <div className="flex items-center gap-2 text-sm sm:text-lg font-extrabold text-amber-300">
                                     <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 shrink-0" />
-                                    <span>{fBox.label}</span>
+                                    <MathRenderer content={fBox.label} />
                                   </div>
                                   <span className="text-xs font-bold text-amber-200/90">
                                     Kiến thức trọng tâm
@@ -746,8 +746,12 @@ export const LessonCatalogModal: React.FC<LessonCatalogModalProps> = ({
                                       <Lightbulb className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 shrink-0" />
                                     )}
                                     <span>
-                                      {noteItem.title ||
-                                        (isChuY ? 'Chú ý quan trọng' : 'Nhận xét quan trọng')}
+                                      <MathRenderer
+                                        content={
+                                          noteItem.title ||
+                                          (isChuY ? 'Chú ý quan trọng' : 'Nhận xét quan trọng')
+                                        }
+                                      />
                                     </span>
                                   </div>
                                   <div

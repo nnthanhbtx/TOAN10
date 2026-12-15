@@ -1,4 +1,5 @@
 import React from 'react';
+import { SvgMath } from '../svgMath';
 
 const MATH_SERIF = '"Times New Roman", Times, "KaTeX_Main", Georgia, serif';
 const SANS_UI = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -179,15 +180,13 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           <text x="65" y="159" textAnchor="middle" fill="#475569" fontFamily={SANS_UI} fontSize="11">(Điểm đầu)</text>
           <text x="256" y="54" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">B</text>
           <text x="256" y="71" fill="#475569" fontFamily={SANS_UI} fontSize="11">(Điểm cuối)</text>
-          <text x="148" y="72" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="16" fontWeight="bold">AB⃗</text>
+          <SvgMath x={148} y={72} fill="#0284c7" fontFamily={MATH_SERIF} fontSize={16} fontWeight="bold" expr="\overrightarrow{AB}" />
 
           {/* Vector a */}
           <line x1="322" y1="115" x2="435" y2="62" stroke="#dc2626" strokeWidth="2.8" markerEnd="url(#t-b7-rd)" />
-          <text x="372" y="77" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="17" fontStyle="italic" fontWeight="bold">a⃗</text>
+          <SvgMath x={372} y={77} fill="#dc2626" fontFamily={MATH_SERIF} fontSize={17} fontStyle="italic" fontWeight="bold" expr="\vec{a}" />
 
-          <text x="240" y="176" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">
-            Hình 4.2: Vectơ AB⃗ (độ dài |AB⃗| = AB) và vectơ a⃗
-          </text>
+          <SvgMath x={240} y={176} textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize={12} fontWeight="bold" expr="Hình 4.2: Vectơ \overrightarrow{AB} (độ dài |\overrightarrow{AB}| = AB) và vectơ \vec{a}" />
         </svg>
       );
 
@@ -208,19 +207,17 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           {/* Left panel: Parallel lines (giá song song) */}
           <line x1="25" y1="52" x2="255" y2="52" stroke="#cbd5e1" strokeWidth="1.4" strokeDasharray="5 4" />
           <line x1="45" y1="52" x2="155" y2="52" stroke="#0284c7" strokeWidth="2.8" markerEnd="url(#t-b7c-bl)" />
-          <text x="100" y="42" textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">a⃗</text>
+          <SvgMath x={100} y={42} textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize={16} fontStyle="italic" fontWeight="bold" expr="\vec{a}" />
 
           <line x1="25" y1="98" x2="255" y2="98" stroke="#cbd5e1" strokeWidth="1.4" strokeDasharray="5 4" />
           <line x1="65" y1="98" x2="215" y2="98" stroke="#0284c7" strokeWidth="2.8" markerEnd="url(#t-b7c-bl)" />
-          <text x="140" y="88" textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">b⃗</text>
+          <SvgMath x={140} y={88} textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize={16} fontStyle="italic" fontWeight="bold" expr="\vec{b}" />
 
           <line x1="25" y1="142" x2="255" y2="142" stroke="#cbd5e1" strokeWidth="1.4" strokeDasharray="5 4" />
           <line x1="210" y1="142" x2="82" y2="142" stroke="#dc2626" strokeWidth="2.8" markerEnd="url(#t-b7c-rd)" />
-          <text x="148" y="132" textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">c⃗</text>
+          <SvgMath x={148} y={132} textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize={16} fontStyle="italic" fontWeight="bold" expr="\vec{c}" />
 
-          <text x="140" y="175" textAnchor="middle" fill="#0f172a" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">
-            a⃗, b⃗ cùng hướng; a⃗, c⃗ ngược hướng
-          </text>
+          <SvgMath x={140} y={175} textAnchor="middle" fill="#0f172a" fontFamily={SANS_UI} fontSize={11.5} fontWeight="bold" expr="\vec{a}, \vec{b} cùng hướng; \vec{a}, \vec{c} ngược hướng" />
           <text x="140" y="192" textAnchor="middle" fill="#64748b" fontFamily={SANS_UI} fontSize="10.5">
             (Cả 3 vectơ cùng phương vì có giá song song)
           </text>
@@ -236,9 +233,7 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           <text x="458" y="156" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold">B</text>
           <text x="500" y="54" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold">C</text>
           <text x="332" y="54" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold">D</text>
-          <text x="405" y="176" textAnchor="middle" fill="#0f766e" fontFamily={MATH_SERIF} fontSize="15.5" fontWeight="bold">
-            AB⃗ = DC⃗
-          </text>
+          <SvgMath x={405} y={176} textAnchor="middle" fill="#0f766e" fontFamily={MATH_SERIF} fontSize={15.5} fontWeight="bold" expr="\overrightarrow{AB} = \overrightarrow{DC}" />
           <text x="405" y="193" textAnchor="middle" fill="#64748b" fontFamily={SANS_UI} fontSize="10.5">
             (Cùng độ dài và cùng hướng)
           </text>
@@ -266,7 +261,7 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           <text x="33" y="156" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">A</text>
           <text x="128" y="34" textAnchor="middle" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">B</text>
           <text x="246" y="136" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">C</text>
-          <text x="140" y="182" textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="15.5" fontWeight="bold">AB⃗ + BC⃗ = AC⃗</text>
+          <SvgMath x={140} y={182} textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize={15.5} fontWeight="bold" expr="\overrightarrow{AB} + \overrightarrow{BC} = \overrightarrow{AC}" />
           <text x="140" y="201" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">a) Quy tắc ba điểm</text>
 
           {/* Divider */}
@@ -282,7 +277,7 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           <text x="450" y="158" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">B</text>
           <text x="502" y="52" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">C</text>
           <text x="348" y="45" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">D</text>
-          <text x="412" y="182" textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="15.5" fontWeight="bold">AB⃗ + AD⃗ = AC⃗</text>
+          <SvgMath x={412} y={182} textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize={15.5} fontWeight="bold" expr="\overrightarrow{AB} + \overrightarrow{AD} = \overrightarrow{AC}" />
           <text x="412" y="201" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">b) Quy tắc hình bình hành</text>
         </svg>
       );
@@ -303,12 +298,12 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           </defs>
           {/* Left: Vectơ đối */}
           <line x1="55" y1="70" x2="205" y2="70" stroke="#0284c7" strokeWidth="2.8" markerEnd="url(#t-b8d-bl)" />
-          <text x="130" y="58" textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="16.5" fontStyle="italic" fontWeight="bold">a⃗</text>
+          <SvgMath x={130} y={58} textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize={16.5} fontStyle="italic" fontWeight="bold" expr="\vec{a}" />
 
           <line x1="205" y1="115" x2="55" y2="115" stroke="#dc2626" strokeWidth="2.8" markerEnd="url(#t-b8d-rd)" />
-          <text x="130" y="138" textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="16.5" fontStyle="italic" fontWeight="bold">−a⃗</text>
+          <SvgMath x={130} y={138} textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize={16.5} fontStyle="italic" fontWeight="bold" expr="−\vec{a}" />
 
-          <text x="130" y="172" textAnchor="middle" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">a⃗ + (−a⃗) = 0⃗</text>
+          <SvgMath x={130} y={172} textAnchor="middle" fill="#0f172a" fontFamily={MATH_SERIF} fontSize={14.5} fontWeight="bold" expr="\vec{a} + (−\vec{a}) = \vec{0}" />
           <text x="130" y="191" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">a) Hai vectơ đối nhau</text>
 
           <line x1="258" y1="20" x2="258" y2="190" stroke="#cbd5e1" strokeWidth="1.2" strokeDasharray="4 4" />
@@ -320,7 +315,7 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           <text x="285" y="155" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">O</text>
           <text x="480" y="155" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">A</text>
           <text x="412" y="32" textAnchor="middle" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">B</text>
-          <text x="398" y="174" textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="15.5" fontWeight="bold">OB⃗ − OA⃗ = AB⃗</text>
+          <SvgMath x={398} y={174} textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize={15.5} fontWeight="bold" expr="\overrightarrow{OB} − \overrightarrow{OA} = \overrightarrow{AB}" />
           <text x="398" y="192" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">b) Quy tắc hiệu (chung điểm đầu O)</text>
         </svg>
       );
@@ -346,22 +341,20 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
 
           {/* a */}
           <line x1="65" y1="44" x2="165" y2="44" stroke="#0284c7" strokeWidth="3" markerEnd="url(#t-b9-bl)" />
-          <text x="115" y="34" textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">a⃗</text>
-          <text x="295" y="49" fill="#334155" fontFamily={SANS_UI} fontSize="12">Vectơ gốc a⃗ ≠ 0⃗</text>
+          <SvgMath x={115} y={34} textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize={16} fontStyle="italic" fontWeight="bold" expr="\vec{a}" />
+          <SvgMath x={295} y={49} fill="#334155" fontFamily={SANS_UI} fontSize={12} fontWeight="normal" expr="Vectơ gốc \vec{a} ≠ \vec{0}" />
 
           {/* 2a */}
           <line x1="65" y1="92" x2="265" y2="92" stroke="#0d9488" strokeWidth="3" markerEnd="url(#t-b9-tl)" />
-          <text x="165" y="81" textAnchor="middle" fill="#0d9488" fontFamily={MATH_SERIF} fontSize="16" fontWeight="bold">2a⃗</text>
+          <SvgMath x={165} y={81} textAnchor="middle" fill="#0d9488" fontFamily={MATH_SERIF} fontSize={16} fontWeight="bold" expr="2\vec{a}" />
           <text x="295" y="97" fill="#0f766e" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">k = 2 &gt; 0: cùng hướng, dài gấp 2</text>
 
           {/* -1.5a */}
           <line x1="215" y1="142" x2="65" y2="142" stroke="#dc2626" strokeWidth="3" markerEnd="url(#t-b9-rd)" />
-          <text x="140" y="131" textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="16" fontWeight="bold">−(3/2)a⃗</text>
+          <SvgMath x={140} y={131} textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize={16} fontWeight="bold" expr="−(3/2)\vec{a}" />
           <text x="295" y="147" fill="#b91c1c" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">k = −3/2 &lt; 0: ngược hướng, dài gấp 1,5</text>
 
-          <text x="250" y="182" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">
-            Hình 4.21: Minh hoạ tích k·a⃗ với k &gt; 0 và k &lt; 0
-          </text>
+          <SvgMath x={250} y={182} textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize={12} fontWeight="bold" expr="Hình 4.21: Minh hoạ tích k·\vec{a} với k > 0 và k < 0" />
         </svg>
       );
 
@@ -386,7 +379,7 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           <text x="95" y="36" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold">A</text>
           <text x="238" y="122" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold">B</text>
           <text x="172" y="74" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold">I</text>
-          <text x="135" y="182" textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">OA⃗ + OB⃗ = 2OI⃗</text>
+          <SvgMath x={135} y={182} textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize={14.5} fontWeight="bold" expr="\overrightarrow{OA} + \overrightarrow{OB} = 2\overrightarrow{OI}" />
           <text x="135" y="201" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">a) Trung điểm I của AB</text>
 
           <line x1="268" y1="20" x2="268" y2="196" stroke="#cbd5e1" strokeWidth="1.2" strokeDasharray="4 4" />
@@ -402,8 +395,8 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           <text x="511" y="160" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold">C</text>
           <text x="405" y="168" textAnchor="middle" fill="#475569" fontFamily={MATH_SERIF} fontSize="14" fontStyle="italic" fontWeight="bold">M</text>
           <text x="412" y="118" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold">G</text>
-          <text x="405" y="185" textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">GA⃗ + GB⃗ + GC⃗ = 0⃗</text>
-          <text x="405" y="202" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">b) Trọng tâm G (AG⃗ = ⅔AM⃗)</text>
+          <SvgMath x={405} y={185} textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize={14.5} fontWeight="bold" expr="\overrightarrow{GA} + \overrightarrow{GB} + \overrightarrow{GC} = \vec{0}" />
+          <SvgMath x={405} y={202} textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize={11.5} fontWeight="bold" expr="b) Trọng tâm G (\overrightarrow{AG} = (2/3)\overrightarrow{AM})" />
         </svg>
       );
 
@@ -439,22 +432,20 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           {/* Unit vectors i and j */}
           <line x1="100" y1="190" x2="158" y2="190" stroke="#dc2626" strokeWidth="3.2" markerEnd="url(#t-b10-rd)" />
           <line x1="100" y1="190" x2="100" y2="132" stroke="#dc2626" strokeWidth="3.2" markerEnd="url(#t-b10-rd)" />
-          <text x="130" y="209" textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">i⃗</text>
-          <text x="84" y="162" textAnchor="end" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">j⃗</text>
+          <SvgMath x={130} y={209} textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize={16} fontStyle="italic" fontWeight="bold" expr="\vec{i}" />
+          <SvgMath x={84} y={162} textAnchor="end" fill="#dc2626" fontFamily={MATH_SERIF} fontSize={16} fontStyle="italic" fontWeight="bold" expr="\vec{j}" />
 
           {/* Vector OM to M(320, 72) */}
           <line x1="320" y1="72" x2="320" y2="190" stroke="#64748b" strokeWidth="1.5" strokeDasharray="5 4" />
           <line x1="320" y1="72" x2="100" y2="72" stroke="#64748b" strokeWidth="1.5" strokeDasharray="5 4" />
           <line x1="100" y1="190" x2="316" y2="74" stroke="#0284c7" strokeWidth="2.8" markerEnd="url(#t-b10-bl)" />
           <circle cx="320" cy="72" r="4" fill="#0284c7" />
-          <text x="328" y="68" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold">M(x₀; y₀)</text>
-          <text x="320" y="209" textAnchor="middle" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">x₀</text>
-          <text x="90" y="77" textAnchor="end" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">y₀</text>
+          <SvgMath x={328} y={68} fill="#0284c7" fontFamily={MATH_SERIF} fontSize={15.5} fontStyle="italic" fontWeight="bold" expr="M(x_0; y_0)" />
+          <SvgMath x={320} y={209} textAnchor="middle" fill="#0f172a" fontFamily={MATH_SERIF} fontSize={15} fontStyle="italic" fontWeight="bold" expr="x_0" />
+          <SvgMath x={90} y={77} textAnchor="end" fill="#0f172a" fontFamily={MATH_SERIF} fontSize={15} fontStyle="italic" fontWeight="bold" expr="y_0" />
 
-          <rect x="218" y="138" width="176" height="32" rx="6" fill="#eff6ff" stroke="#93c5fd" />
-          <text x="306" y="159" textAnchor="middle" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">
-            OM⃗ = x₀i⃗ + y₀j⃗ = (x₀; y₀)
-          </text>
+          <rect x="212" y="138" width="190" height="32" rx="6" fill="#eff6ff" stroke="#93c5fd" />
+          <SvgMath x={307} y={159} textAnchor="middle" fill="#1d4ed8" fontFamily={MATH_SERIF} fontSize={14.5} fontWeight="bold" expr="\overrightarrow{OM} = x_0\vec{i} + y_0\vec{j} = (x_0; y_0)" />
         </svg>
       );
 
@@ -503,9 +494,7 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           <text x="68" y="149" textAnchor="end" fill="#475569" fontFamily={MATH_SERIF} fontSize="14" fontStyle="italic">y</text>
           <text x="68" y="62" textAnchor="end" fill="#475569" fontFamily={MATH_SERIF} fontSize="14" fontStyle="italic">y&apos;</text>
 
-          <text x="235" y="240" textAnchor="middle" fill="#0369a1" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">
-            MN⃗ = (x&apos; − x; y&apos; − y)  ⇒  MN = √[(x&apos; − x)² + (y&apos; − y)²]
-          </text>
+          <SvgMath x={235} y={240} textAnchor="middle" fill="#0369a1" fontFamily={MATH_SERIF} fontSize={14} fontWeight="bold" expr="\overrightarrow{MN} = (x' − x; y' − y)  ⇒  MN = √[(x' − x)^2 + (y' − y)^2]" />
         </svg>
       );
 
@@ -524,12 +513,12 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           <line x1="55" y1="148" x2="215" y2="148" stroke="#0284c7" strokeWidth="2.8" markerEnd="url(#t-b11-bl)" />
           <line x1="55" y1="148" x2="148" y2="42" stroke="#dc2626" strokeWidth="2.8" markerEnd="url(#t-b11-rd)" />
           <path d="M 103 148 A 48 48 0 0 0 86.7 111.9" fill="none" stroke="#ea580c" strokeWidth="2" />
-          <text x="115" y="128" fill="#ea580c" fontFamily={MATH_SERIF} fontSize="15" fontWeight="bold">(u⃗, v⃗)</text>
+          <SvgMath x={115} y={128} fill="#ea580c" fontFamily={MATH_SERIF} fontSize={15} fontWeight="bold" expr="(\vec{u}, \vec{v})" />
           <text x="42" y="158" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">A</text>
           <text x="223" y="154" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">B</text>
           <text x="155" y="38" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">C</text>
-          <text x="145" y="168" textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold">u⃗</text>
-          <text x="86" y="88" textAnchor="end" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold">v⃗</text>
+          <SvgMath x={145} y={168} textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize={15.5} fontStyle="italic" fontWeight="bold" expr="\vec{u}" />
+          <SvgMath x={86} y={88} textAnchor="end" fill="#dc2626" fontFamily={MATH_SERIF} fontSize={15.5} fontStyle="italic" fontWeight="bold" expr="\vec{v}" />
           <text x="135" y="192" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">
             Hình 4.39: Đưa về chung gốc A
           </text>
@@ -585,13 +574,11 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           <circle cx="103" cy="120" r="3.5" fill="#0f172a" />
           <text x="95" y="138" textAnchor="end" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14.5" fontStyle="italic" fontWeight="bold">M</text>
           <text x="357" y="138" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14.5" fontStyle="italic" fontWeight="bold">N</text>
-          <text x="178" y="48" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="17" fontStyle="italic" fontWeight="bold">F⃗</text>
-          <text x="235" y="138" textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15" fontWeight="bold">MN⃗</text>
+          <SvgMath x={178} y={48} fill="#dc2626" fontFamily={MATH_SERIF} fontSize={17} fontStyle="italic" fontWeight="bold" expr="\vec{F}" />
+          <SvgMath x={235} y={138} textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize={15} fontWeight="bold" expr="\overrightarrow{MN}" />
 
-          <rect x="262" y="24" width="196" height="36" rx="6" fill="#fef2f2" stroke="#fca5a5" />
-          <text x="360" y="47" textAnchor="middle" fill="#b91c1c" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">
-            A = F⃗ · MN⃗ = |F⃗|·|MN⃗|·cos α
-          </text>
+          <rect x="252" y="24" width="212" height="36" rx="6" fill="#fef2f2" stroke="#fca5a5" />
+          <SvgMath x={358} y={47} textAnchor="middle" fill="#b91c1c" fontFamily={MATH_SERIF} fontSize={14} fontWeight="bold" expr="A = \vec{F} · \overrightarrow{MN} = |\vec{F}|·|\overrightarrow{MN}|·cos α" />
           <text x="240" y="178" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">
             Hình 4.41: Liên hệ tích vô hướng với công cơ học trong Vật lí
           </text>
@@ -630,12 +617,10 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           {/* Labels */}
           <text x="125" y="118" textAnchor="middle" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15" fontWeight="bold">a − d</text>
           <text x="245" y="118" textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">a</text>
-          <text x="298" y="72" textAnchor="middle" fill="#059669" fontFamily={MATH_SERIF} fontSize="15" fontWeight="bold">ā</text>
+          <SvgMath x={298} y={72} textAnchor="middle" fill="#059669" fontFamily={MATH_SERIF} fontSize={15} fontWeight="bold" expr="\overline{a}" />
           <text x="365" y="118" textAnchor="middle" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="15" fontWeight="bold">a + d</text>
 
-          <text x="245" y="143" textAnchor="middle" fill="#0369a1" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">
-            ā = a ± d ⇔ Số đúng ā nằm trong đoạn [a − d; a + d] với sai số |a − ā| ≤ d
-          </text>
+          <SvgMath x={245} y={143} textAnchor="middle" fill="#0369a1" fontFamily={SANS_UI} fontSize={11.5} fontWeight="bold" expr="\overline{a} = a ± d ⇔ Số đúng \overline{a} nằm trong [a − d; a + d] với sai số |a − \overline{a}| ≤ d" />
         </svg>
       );
 
@@ -667,15 +652,13 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           <text x="372" y="25" textAnchor="middle" fill="#dc2626" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">Tứ phân vị trên</text>
 
           {/* Bottom labels */}
-          <text x="42" y="118" textAnchor="middle" fill="#475569" fontFamily={MATH_SERIF} fontSize="14" fontStyle="italic" fontWeight="bold">xₘᵢₙ</text>
-          <text x="152" y="118" textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">Q₁</text>
-          <text x="262" y="118" textAnchor="middle" fill="#ea580c" fontFamily={MATH_SERIF} fontSize="16" fontWeight="bold">Q₂ = Mₑ</text>
-          <text x="372" y="118" textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="16" fontStyle="italic" fontWeight="bold">Q₃</text>
-          <text x="482" y="118" textAnchor="middle" fill="#475569" fontFamily={MATH_SERIF} fontSize="14" fontStyle="italic" fontWeight="bold">xₘₐₓ</text>
+          <SvgMath x={42} y={118} textAnchor="middle" fill="#475569" fontFamily={MATH_SERIF} fontSize={14} fontStyle="italic" fontWeight="bold" expr="x_{min}" />
+          <SvgMath x={152} y={118} textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize={16} fontStyle="italic" fontWeight="bold" expr="Q_1" />
+          <SvgMath x={262} y={118} textAnchor="middle" fill="#ea580c" fontFamily={MATH_SERIF} fontSize={16} fontWeight="bold" expr="Q_2 = M_e" />
+          <SvgMath x={372} y={118} textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize={16} fontStyle="italic" fontWeight="bold" expr="Q_3" />
+          <SvgMath x={482} y={118} textAnchor="middle" fill="#475569" fontFamily={MATH_SERIF} fontSize={14} fontStyle="italic" fontWeight="bold" expr="x_{max}" />
 
-          <text x="262" y="143" textAnchor="middle" fill="#475569" fontFamily={SANS_UI} fontSize="11.5">
-            Q₁, Q₂, Q₃ chia mẫu số liệu đã sắp xếp không giảm thành 4 phần bằng nhau (mỗi phần 25%)
-          </text>
+          <SvgMath x={262} y={143} textAnchor="middle" fill="#475569" fontFamily={SANS_UI} fontSize={11.5} fontWeight="normal" expr="Q_1, Q_2, Q_3 chia mẫu số liệu đã sắp xếp không giảm thành 4 phần bằng nhau (mỗi phần 25%)" />
         </svg>
       );
 
@@ -697,8 +680,8 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           {/* Lower & Upper fences */}
           <line x1="102" y1="38" x2="102" y2="140" stroke="#dc2626" strokeWidth="1.8" strokeDasharray="5 3" />
           <line x1="438" y1="38" x2="438" y2="140" stroke="#dc2626" strokeWidth="1.8" strokeDasharray="5 3" />
-          <text x="102" y="28" textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="13.5" fontWeight="bold">Q₁ − 1,5ΔQ</text>
-          <text x="438" y="28" textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="13.5" fontWeight="bold">Q₃ + 1,5ΔQ</text>
+          <SvgMath x={102} y={28} textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize={13.5} fontWeight="bold" expr="Q_1 − 1,5Δ_Q" />
+          <SvgMath x={438} y={28} textAnchor="middle" fill="#dc2626" fontFamily={MATH_SERIF} fontSize={13.5} fontWeight="bold" expr="Q_3 + 1,5Δ_Q" />
 
           {/* Axis */}
           <line x1="22" y1="142" x2="522" y2="142" stroke="#0f172a" strokeWidth="1.6" markerEnd="url(#t-b14-ax)" />
@@ -716,7 +699,7 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
 
           {/* IQR arrow */}
           <line x1="212" y1="50" x2="328" y2="50" stroke="#0284c7" strokeWidth="1.5" markerStart="url(#t-b14-bi)" markerEnd="url(#t-b14-bi)" />
-          <text x="270" y="42" textAnchor="middle" fill="#0369a1" fontFamily={MATH_SERIF} fontSize="13.5" fontWeight="bold">ΔQ = Q₃ − Q₁</text>
+          <SvgMath x={270} y={42} textAnchor="middle" fill="#0369a1" fontFamily={MATH_SERIF} fontSize={13.5} fontWeight="bold" expr="Δ_Q = Q_3 − Q_1" />
 
           {/* Outlier dots */}
           <circle cx="58" cy="90" r="5" fill="#dc2626" />
@@ -725,13 +708,11 @@ export function renderTheoryDiagramTap1B(type: string): React.ReactNode | null {
           <text x="480" y="114" textAnchor="middle" fill="#b91c1c" fontFamily={SANS_UI} fontSize="10.5" fontWeight="bold">Ngoại lai</text>
 
           {/* Bottom labels */}
-          <text x="210" y="160" textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="14.5" fontStyle="italic" fontWeight="bold">Q₁</text>
-          <text x="276" y="160" textAnchor="middle" fill="#ea580c" fontFamily={MATH_SERIF} fontSize="14.5" fontStyle="italic" fontWeight="bold">Q₂</text>
-          <text x="330" y="160" textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="14.5" fontStyle="italic" fontWeight="bold">Q₃</text>
+          <SvgMath x={210} y={160} textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize={14.5} fontStyle="italic" fontWeight="bold" expr="Q_1" />
+          <SvgMath x={276} y={160} textAnchor="middle" fill="#ea580c" fontFamily={MATH_SERIF} fontSize={14.5} fontStyle="italic" fontWeight="bold" expr="Q_2" />
+          <SvgMath x={330} y={160} textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize={14.5} fontStyle="italic" fontWeight="bold" expr="Q_3" />
 
-          <text x="270" y="183" textAnchor="middle" fill="#475569" fontFamily={SANS_UI} fontSize="11.5">
-            Giá trị nằm ngoài [Q₁ − 1,5ΔQ ; Q₃ + 1,5ΔQ] là giá trị bất thường (ngoại lai)
-          </text>
+          <SvgMath x={270} y={183} textAnchor="middle" fill="#475569" fontFamily={SANS_UI} fontSize={11.5} fontWeight="normal" expr="Giá trị nằm ngoài [Q_1 − 1,5Δ_Q ; Q_3 + 1,5Δ_Q] là giá trị bất thường (ngoại lai)" />
         </svg>
       );
 

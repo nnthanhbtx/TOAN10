@@ -74,7 +74,7 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai15_graph_h62',
-        tikzCaption: 'Hình 6.2 (SGK Tập 2, trang 7): Đồ thị hàm số y = ½x² với các điểm (−2; 2), (0; 0), (2; 2)',
+        tikzCaption: 'Hình 6.2 (SGK Tập 2, trang 7): Đồ thị hàm số $y = \\frac{1}{2}x^2$ với các điểm $(-2; 2), (0; 0), (2; 2)$',
       },
       {
         id: 'bai-15-sec-3',
@@ -201,7 +201,7 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai16_parabola_h611',
-        tikzCaption: 'Hình 6.11 (SGK Tập 2, trang 14): Đồ thị parabol y = ax² + bx + c cho cả hai trường hợp a > 0 và a < 0',
+        tikzCaption: 'Hình 6.11 (SGK Tập 2, trang 14): Đồ thị parabol $y = ax^2 + bx + c$ cho cả hai trường hợp $a > 0$ và $a < 0$',
       },
     ],
     quickFormulas: [
@@ -255,7 +255,7 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
         ],
         formulas: [
           {
-            label: 'Khung kiến thức: Định lí về dấu của tam thức bậc hai f(x) = ax² + bx + c (a ≠ 0) (SGK trang 21)',
+            label: 'Khung kiến thức: Định lí về dấu của tam thức bậc hai $f(x) = ax^2 + bx + c\\;(a \\neq 0)$ (SGK trang 21)',
             formula:
               '• **Nếu $\\Delta < 0$** thì $f(x)$ **cùng dấu với hệ số $a$** với mọi $x \\in \\mathbb{R}$.\n• **Nếu $\\Delta = 0$** thì $f(x)$ **cùng dấu với hệ số $a$** với mọi $x \\ne -\\dfrac{b}{2a}$ và $f\\left(-\\dfrac{b}{2a}\\right) = 0$.\n• **Nếu $\\Delta > 0$** thì tam thức $f(x)$ có hai nghiệm phân biệt $x_1$ và $x_2$ ($x_1 < x_2$). Khi đó:\n  – $f(x)$ **cùng dấu với hệ số $a$** với mọi $x \\in (-\\infty; x_1) \\cup (x_2; +\\infty)$;\n  – $f(x)$ **trái dấu với hệ số $a$** với mọi $x \\in (x_1; x_2)$ *(Quy tắc: "Trong trái, ngoài cùng")*.',
           },
@@ -281,7 +281,7 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
         ],
         formulas: [
           {
-            label: 'Khung kiến thức: Điều kiện để f(x) = ax² + bx + c (a ≠ 0) không đổi dấu trên ℝ',
+            label: 'Khung kiến thức: Điều kiện để $f(x) = ax^2 + bx + c\\;(a \\neq 0)$ không đổi dấu trên $\\mathbb{R}$',
             formula:
               '$$f(x) > 0,\\; \\forall x \\in \\mathbb{R} \\iff \\begin{cases} a > 0 \\\\ \\Delta < 0 \\end{cases};\\qquad f(x) \\ge 0,\\; \\forall x \\in \\mathbb{R} \\iff \\begin{cases} a > 0 \\\\ \\Delta \\le 0 \\end{cases}$$\n$$f(x) < 0,\\; \\forall x \\in \\mathbb{R} \\iff \\begin{cases} a < 0 \\\\ \\Delta < 0 \\end{cases};\\qquad f(x) \\le 0,\\; \\forall x \\in \\mathbb{R} \\iff \\begin{cases} a < 0 \\\\ \\Delta \\le 0 \\end{cases}$$',
           },
@@ -303,7 +303,7 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
         description: 'Tam thức f(x) luôn cùng dấu với hệ số a trên toàn bộ ℝ.',
       },
       {
-        name: 'Khi Δ > 0 (hai nghiệm x₁ < x₂)',
+        name: 'Khi $\\Delta > 0$ (hai nghiệm $x_1 < x_2$)',
         expression: '\\text{Trong } (x_1; x_2): \\text{ trái dấu } a;\\quad \\text{Ngoài } (-\\infty; x_1) \\cup (x_2; +\\infty): \\text{ cùng dấu } a',
         description: 'Ghi nhớ: "Trong trái, ngoài cùng".',
       },
@@ -335,13 +335,13 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
     sections: [
       {
         id: 'bai-18-sec-1',
-        title: '1. Phương trình dạng √(ax² + bx + c) = √(dx² + ex + f)',
+        title: '1. Phương trình dạng $\\sqrt{ax^2 + bx + c} = \\sqrt{dx^2 + ex + f}$',
         theoryPoints: [
           'Khi bình phương hai vế của phương trình chứa căn thức $\\sqrt{ax^2 + bx + c} = \\sqrt{dx^2 + ex + f}$, ta thu được phương trình hệ quả $ax^2 + bx + c = dx^2 + ex + f$. Vì phép bình phương hai vế có thể làm xuất hiện nghiệm ngoại lai nên bước **thử lại nghiệm** (hoặc đối chiếu điều kiện dưới dấu căn không âm) là bắt buộc.',
         ],
         formulas: [
           {
-            label: 'Khung kiến thức: Cách giải phương trình √(ax² + bx + c) = √(dx² + ex + f) (SGK trang 25)',
+            label: 'Khung kiến thức: Cách giải phương trình $\\sqrt{ax^2 + bx + c} = \\sqrt{dx^2 + ex + f}$ (SGK trang 25)',
             formula:
               'Để giải phương trình $\\sqrt{ax^2 + bx + c} = \\sqrt{dx^2 + ex + f}$, ta thực hiện như sau:\n• **Bước 1:** Bình phương hai vế để được phương trình $ax^2 + bx + c = dx^2 + ex + f$ và giải phương trình nhận được;\n• **Bước 2:** Thử lại các giá trị $x$ tìm được ở trên có thoả mãn phương trình đã cho hay không và kết luận nghiệm.',
             note: 'Cách biến đổi tương đương: $\\sqrt{A} = \\sqrt{B} \\iff \\begin{cases} A \\ge 0 \\text{ (hoặc } B \\ge 0\\text{)} \\\\ A = B \\end{cases}$.',
@@ -358,13 +358,13 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
       },
       {
         id: 'bai-18-sec-2',
-        title: '2. Phương trình dạng √(ax² + bx + c) = dx + e',
+        title: '2. Phương trình dạng $\\sqrt{ax^2 + bx + c} = dx + e$',
         theoryPoints: [
           'Đối với phương trình $\\sqrt{ax^2 + bx + c} = dx + e$, vế trái là căn bậc hai số học nên luôn không âm. Do đó bất kì giá trị nào của $x$ làm cho vế phải $dx + e < 0$ đều không phải là nghiệm của phương trình.',
         ],
         formulas: [
           {
-            label: 'Khung kiến thức: Cách giải phương trình √(ax² + bx + c) = dx + e (SGK trang 26)',
+            label: 'Khung kiến thức: Cách giải phương trình $\\sqrt{ax^2 + bx + c} = dx + e$ (SGK trang 26)',
             formula:
               'Để giải phương trình $\\sqrt{ax^2 + bx + c} = dx + e$, ta thực hiện như sau:\n• **Bước 1:** Bình phương hai vế để được phương trình $ax^2 + bx + c = (dx + e)^2$ và giải phương trình nhận được;\n• **Bước 2:** Thử lại các giá trị $x$ tìm được ở trên có thoả mãn phương trình đã cho hay không và kết luận nghiệm.',
             note: 'Cách biến đổi tương đương: $\\sqrt{A} = B \\iff \\begin{cases} B \\ge 0 \\\\ A = B^2 \\end{cases}$.',
@@ -443,7 +443,7 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai19_line_normal_h71',
-        tikzCaption: 'Hình 7.1b (SGK Tập 2, trang 31): Đường thẳng Δ và vectơ pháp tuyến n⃗ có giá vuông góc với Δ',
+        tikzCaption: 'Hình 7.1b (SGK Tập 2, trang 31): Đường thẳng $\\Delta$ và vectơ pháp tuyến $\\vec{n}$ có giá vuông góc với $\\Delta$',
       },
       {
         id: 'bai-19-sec-2',
@@ -468,7 +468,7 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai19_line_dir_h72',
-        tikzCaption: 'Hình 7.2b (SGK Tập 2, trang 32): Đường thẳng Δ và vectơ chỉ phương u⃗ có giá song song hoặc trùng với Δ',
+        tikzCaption: 'Hình 7.2b (SGK Tập 2, trang 32): Đường thẳng $\\Delta$ và vectơ chỉ phương $\\vec{u}$ có giá song song hoặc trùng với $\\Delta$',
       },
     ],
     quickFormulas: [
@@ -480,12 +480,12 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
       {
         name: 'Phương trình tổng quát của đường thẳng',
         expression: 'a(x - x_0) + b(y - y_0) = 0 \\iff ax + by + c = 0',
-        description: 'Đi qua A(x₀; y₀) và có vectơ pháp tuyến n = (a; b).',
+        description: 'Đi qua $A(x_0; y_0)$ và có vectơ pháp tuyến $\\vec{n} = (a; b)$.',
       },
       {
         name: 'Phương trình tham số của đường thẳng',
         expression: '\\begin{cases} x = x_0 + at \\\\ y = y_0 + bt \\end{cases}\\; (t \\in \\mathbb{R})',
-        description: 'Đi qua A(x₀; y₀) và có vectơ chỉ phương u = (a; b).',
+        description: 'Đi qua $A(x_0; y_0)$ và có vectơ chỉ phương $\\vec{u} = (a; b)$.',
       },
     ],
   },
@@ -522,7 +522,7 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
         ],
         formulas: [
           {
-            label: 'Khung kiến thức: Vị trí tương đối giữa hai đường thẳng Δ₁ và Δ₂ (SGK trang 36)',
+            label: 'Khung kiến thức: Vị trí tương đối giữa hai đường thẳng $\\Delta_1$ và $\\Delta_2$ (SGK trang 36)',
             formula:
               'Xét hệ phương trình $(*): \\begin{cases} a_1x + b_1y + c_1 = 0 \\\\ a_2x + b_2y + c_2 = 0 \\end{cases}$\n• $\\Delta_1$ **cắt** $\\Delta_2$ tại $M(x_0; y_0)$ khi và chỉ khi hệ $(*)$ có **nghiệm duy nhất** $(x_0; y_0)$.\n• $\\Delta_1$ **song song** với $\\Delta_2$ khi và chỉ khi hệ $(*)$ **vô nghiệm**.\n• $\\Delta_1$ **trùng** $\\Delta_2$ khi và chỉ khi hệ $(*)$ có **vô số nghiệm**.',
           },
@@ -530,13 +530,13 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
         notes: [
           {
             type: 'chu_y',
-            title: 'Chú ý xét nhanh bằng tỉ số hệ số (khi a₂, b₂, c₂ ≠ 0)',
+            title: 'Chú ý xét nhanh bằng tỉ số hệ số (khi $a_2, b_2, c_2 \\neq 0$)',
             content:
               '• $\\Delta_1$ cắt $\\Delta_2 \\iff \\dfrac{a_1}{a_2} \\ne \\dfrac{b_1}{b_2}$ (tổng quát với mọi hệ số: $a_1b_2 - a_2b_1 \\ne 0$).\n• $\\Delta_1 \\parallel \\Delta_2 \\iff \\dfrac{a_1}{a_2} = \\dfrac{b_1}{b_2} \\ne \\dfrac{c_1}{c_2}$; $\\quad \\Delta_1 \\equiv \\Delta_2 \\iff \\dfrac{a_1}{a_2} = \\dfrac{b_1}{b_2} = \\dfrac{c_1}{c_2}$.\n• Nếu có hệ số bằng $0$, nên kiểm tra tính cùng phương của $\\vec{n}_1, \\vec{n}_2$ và thay $1$ điểm thuộc $\\Delta_1$ vào $\\Delta_2$ để tránh chia cho $0$.',
           },
         ],
         tikzType: 'theory_bai20_relative_pos',
-        tikzCaption: 'Ba vị trí tương đối giữa hai đường thẳng Δ₁ và Δ₂: cắt nhau, song song, trùng nhau (SGK trang 36)',
+        tikzCaption: 'Ba vị trí tương đối giữa hai đường thẳng $\\Delta_1$ và $\\Delta_2$: cắt nhau, song song, trùng nhau (SGK trang 36)',
       },
       {
         id: 'bai-20-sec-2',
@@ -547,7 +547,7 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
         ],
         formulas: [
           {
-            label: 'Khung kiến thức: Công thức tính góc φ giữa hai đường thẳng Δ₁, Δ₂ (SGK trang 38)',
+            label: 'Khung kiến thức: Công thức tính góc $\\varphi$ giữa hai đường thẳng $\\Delta_1, \\Delta_2$ (SGK trang 38)',
             formula:
               'Cho $\\Delta_1: a_1x + b_1y + c_1 = 0$ (VTPT $\\vec{n}_1(a_1; b_1)$) và $\\Delta_2: a_2x + b_2y + c_2 = 0$ (VTPT $\\vec{n}_2(a_2; b_2)$):\n$$\\cos\\varphi = |\\cos(\\vec{n}_1, \\vec{n}_2)| = \\frac{|\\vec{n}_1\\cdot\\vec{n}_2|}{|\\vec{n}_1|\\cdot|\\vec{n}_2|} = \\frac{|a_1a_2 + b_1b_2|}{\\sqrt{a_1^2 + b_1^2}\\cdot\\sqrt{a_2^2 + b_2^2}}$$\n• Điều kiện vuông góc: $\\Delta_1 \\perp \\Delta_2 \\iff \\vec{n}_1 \\perp \\vec{n}_2 \\iff a_1a_2 + b_1b_2 = 0$.',
           },
@@ -561,7 +561,7 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai20_angle_h77',
-        tikzCaption: 'Hình 7.7 (SGK Tập 2, trang 38): Góc φ giữa hai đường thẳng Δ₁, Δ₂ và hai vectơ pháp tuyến n⃗₁, n⃗₂',
+        tikzCaption: 'Hình 7.7 (SGK Tập 2, trang 38): Góc $\\varphi$ giữa hai đường thẳng $\\Delta_1, \\Delta_2$ và hai vectơ pháp tuyến $\\vec{n}_1, \\vec{n}_2$',
       },
       {
         id: 'bai-20-sec-3',
@@ -571,7 +571,7 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
         ],
         formulas: [
           {
-            label: 'Khung kiến thức: Công thức khoảng cách từ điểm M(x₀; y₀) đến đường thẳng Δ: ax + by + c = 0 (SGK trang 40)',
+            label: 'Khung kiến thức: Công thức khoảng cách từ điểm $M(x_0; y_0)$ đến đường thẳng $\\Delta: ax + by + c = 0$ (SGK trang 40)',
             formula:
               '$$d(M, \\Delta) = \\frac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$$',
           },
@@ -585,7 +585,7 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai20_distance_h79',
-        tikzCaption: 'Hình 7.9 (SGK Tập 2, trang 40): Khoảng cách d(M, Δ) = MH từ điểm M(x₀; y₀) đến đường thẳng Δ',
+        tikzCaption: 'Hình 7.9 (SGK Tập 2, trang 40): Khoảng cách $d(M, \\Delta) = MH$ từ điểm $M(x_0; y_0)$ đến đường thẳng $\\Delta$',
       },
     ],
     quickFormulas: [
@@ -600,7 +600,7 @@ export const THEORY_TAP_2_A: LessonTheoryData[] = [
         description: 'Tích vô hướng hai vectơ pháp tuyến (hoặc hai vectơ chỉ phương) bằng 0.',
       },
       {
-        name: 'Khoảng cách từ điểm M(x₀; y₀) đến Δ',
+        name: 'Khoảng cách từ điểm $M(x_0; y_0)$ đến $\\Delta$',
         expression: 'd(M, \\Delta) = \\frac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}',
         description: 'Phải đưa phương trình đường thẳng về dạng tổng quát ax + by + c = 0 trước khi tính.',
       },

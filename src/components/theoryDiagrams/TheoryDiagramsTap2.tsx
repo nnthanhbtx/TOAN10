@@ -1,6 +1,8 @@
 import React from 'react';
+import { SvgMath } from '../svgMath';
 
 const MATH_SERIF = '"Times New Roman", Times, "KaTeX_Main", Georgia, serif';
+const MATH_BB = '"KaTeX_AMS", "Cambria Math", "Times New Roman", serif';
 const SANS_UI = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 const SVG_CLS = 'w-full max-w-xl mx-auto h-auto select-none rounded-lg bg-white border border-slate-300 shadow-xs';
 
@@ -304,7 +306,7 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
 
           <text x="148" y="96" textAnchor="end" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="13.5" fontWeight="bold">(−2; 2)</text>
           <text x="313" y="96" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="13.5" fontWeight="bold">(2; 2)</text>
-          <text x="332" y="54" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="15" fontWeight="bold">y = ½x²</text>
+          <SvgMath x={332} y={54} fill="#dc2626" fontFamily={MATH_SERIF} fontSize={15} fontWeight="bold" expr="y = (1/2)x^2" />
 
           {/* Axis ticks */}
           <text x="154" y="199" textAnchor="middle" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14">−2</text>
@@ -316,9 +318,7 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
           <text x="220" y="111" textAnchor="end" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14">2</text>
           <text x="220" y="72" textAnchor="end" fill="#64748b" fontFamily={MATH_SERIF} fontSize="13">3</text>
 
-          <text x="230" y="242" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">
-            Hình 6.2 (SGK trang 7): Đồ thị hàm số y = ½x² đi qua các điểm (−2; 2), (0; 0), (2; 2)
-          </text>
+          <SvgMath x={230} y={242} textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize={12} fontWeight="bold" expr="Hình 6.2 (SGK trang 7): Đồ thị hàm số y = (1/2)x^2 đi qua (−2; 2), (0; 0), (2; 2)" />
         </svg>
       );
 
@@ -353,7 +353,7 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
 
           {/* Exact parabola y = x^2 */}
           <path d="M 141.5 40.1 Q 245 343.9 348.5 40.1" fill="none" stroke="#dc2626" strokeWidth="2.6" />
-          <text x="352" y="46" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="15" fontWeight="bold">y = x²</text>
+          <SvgMath x={352} y={46} fill="#dc2626" fontFamily={MATH_SERIF} fontSize={15} fontWeight="bold" expr="y = x^2" />
 
           {/* Trend arrows: Down on left, Up on right */}
           <line x1="118" y1="68" x2="164" y2="152" stroke="#ea580c" strokeWidth="2.6" markerEnd="url(#t-h66-dn)" />
@@ -366,14 +366,14 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
 
           {/* Points & x labels */}
           {[
-            { x: 162.2, y: 94.8, lbl: 'x₁', c: '#ea580c' },
-            { x: 199, y: 162, lbl: 'x₂', c: '#ea580c' },
-            { x: 291, y: 162, lbl: 'x₃', c: '#059669' },
-            { x: 327.8, y: 94.8, lbl: 'x₄', c: '#059669' },
+            { x: 162.2, y: 94.8, lbl: 'x_1', c: '#ea580c' },
+            { x: 199, y: 162, lbl: 'x_2', c: '#ea580c' },
+            { x: 291, y: 162, lbl: 'x_3', c: '#059669' },
+            { x: 327.8, y: 94.8, lbl: 'x_4', c: '#059669' },
           ].map((p) => (
             <g key={p.lbl}>
               <circle cx={p.x} cy={p.y} r="3.8" fill={p.c} />
-              <text x={p.x} y="209" textAnchor="middle" fill={p.c} fontFamily={MATH_SERIF} fontSize="14.5" fontStyle="italic" fontWeight="bold">{p.lbl}</text>
+              <SvgMath x={p.x} y={209} textAnchor="middle" fill={p.c} fontFamily={MATH_SERIF} fontSize={14.5} fontStyle="italic" fontWeight="bold" expr={p.lbl} />
             </g>
           ))}
 
@@ -423,8 +423,8 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
             {/* Labels matching SGK Hình 6.11a */}
             <text x="166" y="210" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="14.5" fontStyle="italic" fontWeight="bold">I</text>
             <text x="61" y="68" textAnchor="end" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="13.5" fontStyle="italic">c</text>
-            <text x="93" y="153" textAnchor="end" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="13" fontStyle="italic">x₁</text>
-            <text x="223" y="153" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="13" fontStyle="italic">x₂</text>
+            <SvgMath x={93} y={153} textAnchor="end" fill="#0f172a" fontFamily={MATH_SERIF} fontSize={13} fontStyle="italic" fontWeight="normal" expr="x_1" />
+            <SvgMath x={223} y={153} fill="#0f172a" fontFamily={MATH_SERIF} fontSize={13} fontStyle="italic" fontWeight="normal" expr="x_2" />
             <text x="162" y="128" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="12.5" fontWeight="bold">−b/2a</text>
             <text x="63" y="202" textAnchor="end" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="12.5" fontWeight="bold">−Δ/4a</text>
             <text x="140" y="246" textAnchor="middle" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">a) a &gt; 0</text>
@@ -460,16 +460,14 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
 
             <text x="166" y="54" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="14.5" fontStyle="italic" fontWeight="bold">I</text>
             <text x="61" y="200" textAnchor="end" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="13.5" fontStyle="italic">c</text>
-            <text x="89" y="121" textAnchor="end" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="13" fontStyle="italic">x₁</text>
-            <text x="226" y="121" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="13" fontStyle="italic">x₂</text>
+            <SvgMath x={89} y={121} textAnchor="end" fill="#0f172a" fontFamily={MATH_SERIF} fontSize={13} fontStyle="italic" fontWeight="normal" expr="x_1" />
+            <SvgMath x={226} y={121} fill="#0f172a" fontFamily={MATH_SERIF} fontSize={13} fontStyle="italic" fontWeight="normal" expr="x_2" />
             <text x="162" y="144" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="12.5" fontWeight="bold">−b/2a</text>
             <text x="63" y="64" textAnchor="end" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="12.5" fontWeight="bold">−Δ/4a</text>
             <text x="140" y="246" textAnchor="middle" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">b) a &lt; 0</text>
           </g>
 
-          <text x="280" y="266" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">
-            Hình 6.11 (SGK trang 14): Đồ thị parabol y = ax² + bx + c với a &gt; 0 và a &lt; 0
-          </text>
+          <SvgMath x={280} y={266} textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize={11.5} fontWeight="bold" expr="Hình 6.11 (SGK trang 14): Đồ thị parabol y = ax^2 + bx + c với a > 0 và a < 0" />
         </svg>
       );
 
@@ -482,9 +480,7 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
             </marker>
           </defs>
           {/* Header */}
-          <text x="280" y="22" textAnchor="middle" fill="#0f172a" fontFamily={SANS_UI} fontSize="12.5" fontWeight="bold">
-            Minh hoạ đồ thị &amp; dấu của tam thức f(x) = ax² + bx + c (trường hợp a &gt; 0 — Bảng HĐ4, SGK trang 20–21)
-          </text>
+          <SvgMath x={280} y={22} textAnchor="middle" fill="#0f172a" fontFamily={SANS_UI} fontSize={12.5} fontWeight="bold" expr="Minh hoạ đồ thị & dấu của tam thức f(x) = ax^2 + bx + c (trường hợp a > 0 — Bảng HĐ4, SGK trang 20–21)" />
 
           {/* Case 1: Δ < 0 */}
           <g transform="translate(12,34)">
@@ -499,7 +495,7 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
             <text x="48" y="114" textAnchor="middle" fill="#059669" fontFamily={SANS_UI} fontSize="14" fontWeight="bold">+</text>
             <text x="124" y="114" textAnchor="middle" fill="#059669" fontFamily={SANS_UI} fontSize="14" fontWeight="bold">+</text>
             <text x="86" y="162" textAnchor="middle" fill="#047857" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">f(x) cùng dấu a</text>
-            <text x="86" y="180" textAnchor="middle" fill="#475569" fontFamily={MATH_SERIF} fontSize="12.5">∀x ∈ ℝ</text>
+            <text x="86" y="180" textAnchor="middle" fill="#475569" fontFamily={MATH_BB} fontSize="12.5">∀x ∈ ℝ</text>
           </g>
 
           {/* Case 2: Δ = 0 */}
@@ -529,8 +525,8 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
             <path d="M 26 40 Q 86 256 146 40" fill="none" stroke="#dc2626" strokeWidth="2.4" />
             <circle cx="51.4" cy="112" r="3.6" fill="#0284c7" />
             <circle cx="120.6" cy="112" r="3.6" fill="#0284c7" />
-            <text x="45" y="129" textAnchor="end" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="13" fontStyle="italic" fontWeight="bold">x₁</text>
-            <text x="126" y="129" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="13" fontStyle="italic" fontWeight="bold">x₂</text>
+            <SvgMath x={45} y={129} textAnchor="end" fill="#0284c7" fontFamily={MATH_SERIF} fontSize={13} fontStyle="italic" fontWeight="bold" expr="x_1" />
+            <SvgMath x={126} y={129} fill="#0284c7" fontFamily={MATH_SERIF} fontSize={13} fontStyle="italic" fontWeight="bold" expr="x_2" />
             {/* Signs */}
             <text x="27" y="102" textAnchor="middle" fill="#059669" fontFamily={SANS_UI} fontSize="14" fontWeight="bold">+</text>
             <text x="86" y="136" textAnchor="middle" fill="#dc2626" fontFamily={SANS_UI} fontSize="18" fontWeight="bold">−</text>
@@ -579,11 +575,9 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
 
           {/* Normal vector n (sky blue) along dashed line pointing up-left */}
           <line x1="212" y1="112" x2="184" y2="56" stroke="#0284c7" strokeWidth="3" markerEnd="url(#t-h71-bl)" />
-          <text x="206" y="78" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="17" fontStyle="italic" fontWeight="bold">n⃗</text>
+          <SvgMath x={206} y={78} fill="#0284c7" fontFamily={MATH_SERIF} fontSize={17} fontStyle="italic" fontWeight="bold" expr="\vec{n}" />
 
-          <text x="215" y="234" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">
-            Hình 7.1b (SGK trang 31): Vectơ pháp tuyến n⃗ có giá vuông góc với đường thẳng Δ
-          </text>
+          <SvgMath x={215} y={234} textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize={12} fontWeight="bold" expr="Hình 7.1b (SGK trang 31): Vectơ pháp tuyến \vec{n} có giá vuông góc với đường thẳng Δ" />
         </svg>
       );
 
@@ -616,11 +610,9 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
 
           {/* Direction vector u (sky blue) along dashed line */}
           <line x1="215" y1="142" x2="310" y2="105.2" stroke="#0284c7" strokeWidth="3.2" markerEnd="url(#t-h72-bl)" />
-          <text x="275" y="142" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="17" fontStyle="italic" fontWeight="bold">u⃗</text>
+          <SvgMath x={275} y={142} fill="#0284c7" fontFamily={MATH_SERIF} fontSize={17} fontStyle="italic" fontWeight="bold" expr="\vec{u}" />
 
-          <text x="215" y="234" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">
-            Hình 7.2b (SGK trang 32): Vectơ chỉ phương u⃗ có giá song song hoặc trùng với Δ
-          </text>
+          <SvgMath x={215} y={234} textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize={12} fontWeight="bold" expr="Hình 7.2b (SGK trang 32): Vectơ chỉ phương \vec{u} có giá song song hoặc trùng với Δ" />
         </svg>
       );
 
@@ -633,9 +625,9 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
             <line x1="24" y1="108" x2="144" y2="28" stroke="#dc2626" strokeWidth="2.4" />
             <line x1="28" y1="30" x2="142" y2="108" stroke="#0284c7" strokeWidth="2.4" />
             <circle cx="84.5" cy="68.5" r="4.2" fill="#0f172a" />
-            <text x="84.5" y="54" textAnchor="middle" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="14.5" fontStyle="italic" fontWeight="bold">M(x₀; y₀)</text>
-            <text x="144" y="24" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="13.5" fontWeight="bold">Δ₁</text>
-            <text x="142" y="119" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="13.5" fontWeight="bold">Δ₂</text>
+            <SvgMath x={84.5} y={54} textAnchor="middle" fill="#0f172a" fontFamily={MATH_SERIF} fontSize={14.5} fontStyle="italic" fontWeight="bold" expr="M(x_0; y_0)" />
+            <SvgMath x={144} y={24} fill="#dc2626" fontFamily={MATH_SERIF} fontSize={13.5} fontWeight="bold" expr="Δ_1" />
+            <SvgMath x={142} y={119} fill="#0284c7" fontFamily={MATH_SERIF} fontSize={13.5} fontWeight="bold" expr="Δ_2" />
             <text x="84" y="135" textAnchor="middle" fill="#0f172a" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">1. Cắt nhau tại M</text>
             <text x="84" y="151" textAnchor="middle" fill="#475569" fontFamily={SANS_UI} fontSize="10.5">Hệ (*) có nghiệm duy nhất</text>
           </g>
@@ -645,9 +637,9 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
             <rect x="0" y="0" width="168" height="160" rx="8" fill="#f8fafc" stroke="#e2e8f0" />
             <line x1="22" y1="88" x2="146" y2="28" stroke="#dc2626" strokeWidth="2.4" />
             <line x1="22" y1="116" x2="146" y2="56" stroke="#0284c7" strokeWidth="2.4" />
-            <text x="146" y="24" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="13.5" fontWeight="bold">Δ₁</text>
-            <text x="146" y="54" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="13.5" fontWeight="bold">Δ₂</text>
-            <text x="84" y="135" textAnchor="middle" fill="#0f172a" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">2. Song song (Δ₁ ∥ Δ₂)</text>
+            <SvgMath x={146} y={24} fill="#dc2626" fontFamily={MATH_SERIF} fontSize={13.5} fontWeight="bold" expr="Δ_1" />
+            <SvgMath x={146} y={54} fill="#0284c7" fontFamily={MATH_SERIF} fontSize={13.5} fontWeight="bold" expr="Δ_2" />
+            <SvgMath x={84} y={135} textAnchor="middle" fill="#0f172a" fontFamily={SANS_UI} fontSize={12} fontWeight="bold" expr="2. Song song (Δ_1 ∥ Δ_2)" />
             <text x="84" y="151" textAnchor="middle" fill="#475569" fontFamily={SANS_UI} fontSize="10.5">Hệ (*) vô nghiệm</text>
           </g>
 
@@ -656,7 +648,7 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
             <rect x="0" y="0" width="168" height="160" rx="8" fill="#f8fafc" stroke="#e2e8f0" />
             <line x1="22" y1="102" x2="146" y2="42" stroke="#dc2626" strokeWidth="4.5" opacity="0.45" />
             <line x1="22" y1="102" x2="146" y2="42" stroke="#0284c7" strokeWidth="2" strokeDasharray="6 4" />
-            <text x="84" y="56" textAnchor="middle" fill="#7c3aed" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">Δ₁ ≡ Δ₂</text>
+            <SvgMath x={84} y={56} textAnchor="middle" fill="#7c3aed" fontFamily={MATH_SERIF} fontSize={14.5} fontWeight="bold" expr="Δ_1 ≡ Δ_2" />
             <text x="84" y="135" textAnchor="middle" fill="#0f172a" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">3. Trùng nhau</text>
             <text x="84" y="151" textAnchor="middle" fill="#475569" fontFamily={SANS_UI} fontSize="10.5">Hệ (*) có vô số nghiệm</text>
           </g>
@@ -679,8 +671,8 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
                 Acute angle φ between Δ1 and Δ2 = 38° */}
             <line x1="34" y1="171" x2="246" y2="85" stroke="#dc2626" strokeWidth="2.3" />
             <line x1="88" y1="218" x2="198" y2="28" stroke="#dc2626" strokeWidth="2.3" />
-            <text x="242" y="102" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">Δ₁</text>
-            <text x="202" y="38" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">Δ₂</text>
+            <SvgMath x={242} y={102} fill="#dc2626" fontFamily={MATH_SERIF} fontSize={14.5} fontWeight="bold" expr="Δ_1" />
+            <SvgMath x={202} y={38} fill="#dc2626" fontFamily={MATH_SERIF} fontSize={14.5} fontWeight="bold" expr="Δ_2" />
 
             {/* Acute angle arc φ at P(140, 128) */}
             <path d="M 173.4 114.5 A 36 36 0 0 0 158 96.8" fill="none" stroke="#0f172a" strokeWidth="1.6" />
@@ -688,19 +680,17 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
 
             {/* Normal n1 ⊥ Δ1: angle -112° (cos=-0.375, sin=-0.927), len 78 -> (110.8, 55.7) */}
             <line x1="140" y1="128" x2="110.8" y2="55.7" stroke="#0284c7" strokeWidth="2.6" markerEnd="url(#t-h77-bl)" />
-            <text x="115" y="48" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">n⃗₁</text>
+            <SvgMath x={115} y={48} fill="#0284c7" fontFamily={MATH_SERIF} fontSize={15} fontStyle="italic" fontWeight="bold" expr="\vec{n}_1" />
 
             {/* Normal n2 ⊥ Δ2: angle -150° (cos=-0.866, sin=-0.5), len 78 -> (72.5, 89) */}
             <line x1="140" y1="128" x2="72.5" y2="89" stroke="#0284c7" strokeWidth="2.6" markerEnd="url(#t-h77-bl)" />
-            <text x="58" y="88" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">n⃗₂</text>
+            <SvgMath x={58} y={88} fill="#0284c7" fontFamily={MATH_SERIF} fontSize={15} fontStyle="italic" fontWeight="bold" expr="\vec{n}_2" />
 
             {/* Angle arc between n1 & n2 (= φ) */}
             <path d="M 126.9 95.5 A 35 35 0 0 0 109.7 110.5" fill="none" stroke="#0284c7" strokeWidth="1.6" />
             <text x="108" y="96" textAnchor="end" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="14" fontStyle="italic" fontWeight="bold">φ</text>
 
-            <text x="135" y="218" textAnchor="middle" fill="#0f172a" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">
-              (n⃗₁, n⃗₂) = φ (nhọn)
-            </text>
+            <SvgMath x={135} y={214} textAnchor="middle" fill="#0f172a" fontFamily={SANS_UI} fontSize={11.5} fontWeight="bold" expr="(\vec{n}_1, \vec{n}_2) = φ (nhọn)" />
           </g>
 
           <line x1="270" y1="18" x2="270" y2="215" stroke="#cbd5e1" strokeWidth="1.2" strokeDasharray="4 4" />
@@ -709,8 +699,8 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
           <g transform="translate(274,0)">
             <line x1="28" y1="168" x2="244" y2="82" stroke="#dc2626" strokeWidth="2.3" />
             <line x1="82" y1="215" x2="192" y2="25" stroke="#dc2626" strokeWidth="2.3" />
-            <text x="238" y="100" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">Δ₁</text>
-            <text x="196" y="36" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="14.5" fontWeight="bold">Δ₂</text>
+            <SvgMath x={238} y={100} fill="#dc2626" fontFamily={MATH_SERIF} fontSize={14.5} fontWeight="bold" expr="Δ_1" />
+            <SvgMath x={196} y={36} fill="#dc2626" fontFamily={MATH_SERIF} fontSize={14.5} fontWeight="bold" expr="Δ_2" />
 
             {/* Acute angle arc φ */}
             <path d="M 167.4 111.5 A 36 36 0 0 0 152 93.8" fill="none" stroke="#0f172a" strokeWidth="1.6" />
@@ -718,22 +708,18 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
 
             {/* Normal n1 up-left (-112°), Normal n2 down-right (+30°: cos=0.866, sin=0.5) */}
             <line x1="134" y1="125" x2="104.8" y2="52.7" stroke="#0284c7" strokeWidth="2.6" markerEnd="url(#t-h77-bl)" />
-            <text x="108" y="46" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">n⃗₁</text>
+            <SvgMath x={108} y={46} fill="#0284c7" fontFamily={MATH_SERIF} fontSize={15} fontStyle="italic" fontWeight="bold" expr="\vec{n}_1" />
 
             <line x1="134" y1="125" x2="201.5" y2="164" stroke="#0284c7" strokeWidth="2.6" markerEnd="url(#t-h77-bl)" />
-            <text x="208" y="172" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">n⃗₂</text>
+            <SvgMath x={208} y={172} fill="#0284c7" fontFamily={MATH_SERIF} fontSize={15} fontStyle="italic" fontWeight="bold" expr="\vec{n}_2" />
 
             {/* Obtuse arc between n1 and n2 */}
             <path d="M 123.5 99 A 28 28 0 0 1 158.2 139" fill="none" stroke="#0284c7" strokeWidth="1.5" strokeDasharray="3 2" />
 
-            <text x="135" y="218" textAnchor="middle" fill="#0f172a" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">
-              (n⃗₁, n⃗₂) = 180° − φ (tù)
-            </text>
+            <SvgMath x={135} y={214} textAnchor="middle" fill="#0f172a" fontFamily={SANS_UI} fontSize={11.5} fontWeight="bold" expr="(\vec{n}_1, \vec{n}_2) = 180° − φ (tù)" />
           </g>
 
-          <text x="270" y="229" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">
-            Hình 7.7 (SGK trang 38): Cả hai trường hợp đều cho cos φ = |cos(n⃗₁, n⃗₂)|
-          </text>
+          <SvgMath x={270} y={229} textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize={11.5} fontWeight="bold" expr="Hình 7.7 (SGK trang 38): Cả hai trường hợp đều cho cos φ = |cos(\vec{n}_1, \vec{n}_2)|" />
         </svg>
       );
 
@@ -772,18 +758,16 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
 
           {/* Normal vector n(a; b) perpendicular to Δ at (295, 152.4) pointing up-right (+0.545, -0.838)*58 */}
           <line x1="295" y1="152.4" x2="326.6" y2="103.8" stroke="#0284c7" strokeWidth="2.8" markerEnd="url(#t-h79-bl)" />
-          <text x="334" y="106" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">n⃗(a; b)</text>
+          <SvgMath x={334} y={106} fill="#0284c7" fontFamily={MATH_SERIF} fontSize={15} fontStyle="italic" fontWeight="bold" expr="\vec{n}(a; b)" />
 
           {/* Dots M and H */}
           <circle cx="190" cy="189" r="4.2" fill="#0284c7" />
           <circle cx="238" cy="115.3" r="4" fill="#dc2626" />
-          <text x="182" y="185" textAnchor="end" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="14.5" fontStyle="italic" fontWeight="bold">M(x₀; y₀)</text>
+          <SvgMath x={182} y={185} textAnchor="end" fill="#0284c7" fontFamily={MATH_SERIF} fontSize={14.5} fontStyle="italic" fontWeight="bold" expr="M(x_0; y_0)" />
           <text x="247" y="109" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">H</text>
           <text x="200" y="146" textAnchor="end" fill="#0369a1" fontFamily={MATH_SERIF} fontSize="13.5" fontWeight="bold">d(M, Δ)</text>
 
-          <text x="230" y="235" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">
-            Hình 7.9 (SGK trang 40): Khoảng cách d(M, Δ) = MH = |ax₀ + by₀ + c| / √(a² + b²)
-          </text>
+          <SvgMath x={230} y={235} textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize={11.5} fontWeight="bold" expr="Hình 7.9 (SGK trang 40): Khoảng cách d(M, Δ) = MH = |ax_0 + by_0 + c| / √(a^2 + b^2)" />
         </svg>
       );
 
@@ -820,9 +804,7 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
           <text x="222" y="210" textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">a</text>
           <text x="94" y="113" textAnchor="end" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">b</text>
 
-          <text x="215" y="235" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">
-            Hình 7.13 (SGK trang 43): Đường tròn (C) tâm I(a; b), bán kính R — (x − a)² + (y − b)² = R²
-          </text>
+          <SvgMath x={215} y={235} textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize={11.5} fontWeight="bold" expr="Hình 7.13 (SGK trang 43): Đường tròn (C) tâm I(a; b), bán kính R — (x − a)^2 + (y − b)^2 = R^2" />
         </svg>
       );
 
@@ -850,11 +832,9 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
           <circle cx="185" cy="118" r="3.6" fill="#0284c7" />
           <circle cx="247.8" cy="78.8" r="4" fill="#0284c7" />
           <text x="176" y="135" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15.5" fontStyle="italic" fontWeight="bold">I(a; b)</text>
-          <text x="260" y="75" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">M(x₀; y₀)</text>
+          <SvgMath x={260} y={75} fill="#0284c7" fontFamily={MATH_SERIF} fontSize={15} fontStyle="italic" fontWeight="bold" expr="M(x_0; y_0)" />
 
-          <text x="210" y="224" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">
-            Hình 7.16 (SGK trang 46): Tiếp tuyến Δ tại M vuông góc bán kính IM (VTPT MI⃗)
-          </text>
+          <SvgMath x={210} y={224} textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize={11.5} fontWeight="bold" expr="Hình 7.16 (SGK trang 46): Tiếp tuyến Δ tại M vuông góc bán kính IM (VTPT \overrightarrow{MI})" />
         </svg>
       );
 
@@ -887,8 +867,8 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
           <circle cx="345.2" cy="122" r="4" fill="#0284c7" />
           <circle cx="309.2" cy="59.7" r="4.2" fill="#0284c7" />
 
-          <text x="114.8" y="142" textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">F₁</text>
-          <text x="345.2" y="142" textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">F₂</text>
+          <SvgMath x={114.8} y={142} textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize={15} fontStyle="italic" fontWeight="bold" expr="F_1" />
+          <SvgMath x={345.2} y={142} textAnchor="middle" fill="#0284c7" fontFamily={MATH_SERIF} fontSize={15} fontStyle="italic" fontWeight="bold" expr="F_2" />
           <text x="317" y="54" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">M(x; y)</text>
 
           {/* Vertices ±a, ±b */}
@@ -897,9 +877,7 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
           <text x="238" y="42" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="13.5" fontStyle="italic">b</text>
           <text x="238" y="210" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="13.5" fontStyle="italic">−b</text>
 
-          <text x="230" y="235" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">
-            Hình 7.21 (SGK trang 49): Elip (E) với MF₁ + MF₂ = 2a, F₁(−c; 0), F₂(c; 0), c² = a² − b²
-          </text>
+          <SvgMath x={230} y={235} textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize={11.5} fontWeight="bold" expr="Hình 7.21 (SGK trang 49): Elip (E) với MF_1 + MF_2 = 2a, F_1(−c; 0), F_2(c; 0), c^2 = a^2 − b^2" />
         </svg>
       );
 
@@ -937,15 +915,13 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
           <circle cx="182" cy="118" r="2.8" fill="#dc2626" />
           <circle cx="278" cy="118" r="2.8" fill="#dc2626" />
 
-          <text x="158" y="138" textAnchor="end" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">F₁</text>
-          <text x="304" y="138" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">F₂</text>
+          <SvgMath x={158} y={138} textAnchor="end" fill="#0284c7" fontFamily={MATH_SERIF} fontSize={15} fontStyle="italic" fontWeight="bold" expr="F_1" />
+          <SvgMath x={304} y={138} fill="#0284c7" fontFamily={MATH_SERIF} fontSize={15} fontStyle="italic" fontWeight="bold" expr="F_2" />
           <text x="314" y="68" fill="#0284c7" fontFamily={MATH_SERIF} fontSize="15" fontStyle="italic" fontWeight="bold">M(x; y)</text>
           <text x="187" y="136" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="12.5" fontStyle="italic">−a</text>
           <text x="272" y="136" textAnchor="end" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="12.5" fontStyle="italic">a</text>
 
-          <text x="230" y="235" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">
-            Hình 7.26 (SGK trang 51): Hypebol (H) hai nhánh với |MF₁ − MF₂| = 2a, c² = a² + b²
-          </text>
+          <SvgMath x={230} y={235} textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize={11.5} fontWeight="bold" expr="Hình 7.26 (SGK trang 51): Hypebol (H) hai nhánh với |MF_1 − MF_2| = 2a, c^2 = a^2 + b^2" />
         </svg>
       );
     }
@@ -976,7 +952,7 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
 
           {/* Exact horizontal parabola: ends (254.4, 23) & (254.4, 213), vertex (195, 118) -> ctrl (135.6, 118) */}
           <path d="M 254.4 23 Q 135.6 118 254.4 213" fill="none" stroke="#dc2626" strokeWidth="2.6" />
-          <text x="266" y="194" fill="#dc2626" fontFamily={MATH_SERIF} fontSize="15" fontWeight="bold">(P): y² = 2px</text>
+          <SvgMath x={266} y={194} fill="#dc2626" fontFamily={MATH_SERIF} fontSize={15} fontWeight="bold" expr="(P): y^2 = 2px" />
 
           {/* M(227.2, 48), F(233, 118), H(157, 118), foot on Δ (157, 48) */}
           <line x1="157" y1="48" x2="227.2" y2="48" stroke="#0284c7" strokeWidth="2" />
@@ -1104,8 +1080,8 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
           <text x="356" y="54" textAnchor="middle" fill="#0f766e" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">Ô tô</text>
           <text x="356" y="130" textAnchor="middle" fill="#dc2626" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">Tàu hoả</text>
 
-          <text x="180" y="160" textAnchor="middle" fill="#475569" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">Công đoạn 1: m₁ = 3 cách</text>
-          <text x="356" y="160" textAnchor="middle" fill="#475569" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">Công đoạn 2: m₂ = 2 cách</text>
+          <SvgMath x={180} y={160} textAnchor="middle" fill="#475569" fontFamily={SANS_UI} fontSize={11.5} fontWeight="bold" expr="Công đoạn 1: m_1 = 3 cách" />
+          <SvgMath x={356} y={160} textAnchor="middle" fill="#475569" fontFamily={SANS_UI} fontSize={11.5} fontWeight="bold" expr="Công đoạn 2: m_2 = 2 cách" />
 
           <text x="270" y="182" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="12" fontWeight="bold">
             Hình 8.5 (SGK trang 62): Quy tắc nhân — Số cách đi từ Hà Nội đến Đà Nẵng là 3 × 2 = 6 cách
@@ -1125,9 +1101,7 @@ export function renderTheoryDiagramTap2(type: string): React.ReactNode | null {
           <text x="114" y="62" textAnchor="middle" fill="#ffffff" fontFamily={MATH_SERIF} fontSize="22" fontStyle="italic" fontWeight="bold">E</text>
           <text x="258" y="101" textAnchor="middle" fill="#ffffff" fontFamily={MATH_SERIF} fontSize="24" fontStyle="italic" fontWeight="bold">E</text>
           <text x="215" y="184" textAnchor="middle" fill="#0f172a" fontFamily={MATH_SERIF} fontSize="18" fontWeight="bold">Ω</text>
-          <text x="215" y="202" textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize="11.5" fontWeight="bold">
-            Hình minh hoạ (SGK trang 79): Biến cố đối Ē = C_Ω E là phần bù của E trong Ω
-          </text>
+          <SvgMath x={215} y={202} textAnchor="middle" fill="#ea580c" fontFamily={SANS_UI} fontSize={11.5} fontWeight="bold" expr="Hình minh hoạ (SGK trang 79): Biến cố đối \overline{E} = C_Ω E là phần bù của E trong Ω" />
         </svg>
       );
 

@@ -677,21 +677,21 @@ export const CHAPTER_4_LESSONS_B: LessonCatalogItem[] = [
                 originalIndex: 2,
                 content:
                   'Tính tọa độ vectơ $\\overrightarrow{C_1C_4} = (170 - 20; 180 - 0) = (150; 180)$.',
-                roleDescription: 'Tính tọa độ vectơ C₁C₄',
+                roleDescription: 'Tính tọa độ vectơ $\\overrightarrow{C_1C_4}$',
               },
               {
                 id: 'b10_d2_s3',
                 originalIndex: 3,
                 content:
                   'Vì $4$ cột điện thẳng hàng và cách đều nhau nên $\\overrightarrow{C_1C_2} = \\frac{1}{3}\\overrightarrow{C_1C_4} = (50; 60)$ và $\\overrightarrow{C_1C_3} = \\frac{2}{3}\\overrightarrow{C_1C_4} = (100; 120)$, suy ra $C_2(70; 60)$ và $C_3(120; 120)$.',
-                roleDescription: 'Tìm tọa độ của hai cột điện C₂ và C₃',
+                roleDescription: 'Tìm tọa độ của hai cột điện $C_2$ và $C_3$',
               },
               {
                 id: 'b10_d2_s4',
                 originalIndex: 4,
                 content:
                   'Kết luận: Cột $C_2$ cách bờ $AB$ $60\\text{ m}$, cách bờ $AD$ $70\\text{ m}$; cột $C_3$ cách bờ $AB$ $120\\text{ m}$ và cách bờ $AD$ $120\\text{ m}$.',
-                roleDescription: 'Đọc khoảng cách từ tọa độ của C₂ và C₃',
+                roleDescription: 'Đọc khoảng cách từ tọa độ của $C_2$ và $C_3$',
               },
             ],
             pedagogicalTip:
@@ -1003,11 +1003,11 @@ export const CHAPTER_4_LESSONS_B: LessonCatalogItem[] = [
             number: 4,
             topic: 'Bài 11: Tìm góc giữa hai vectơ từ hệ thức tích vô hướng',
             prompt:
-              'Cho hai vectơ đơn vị $\\overrightarrow{e_1}, \\overrightarrow{e_2}$ (có $|\\overrightarrow{e_1}| = |\\overrightarrow{e_2}| = 1$) thỏa mãn $|\\overrightarrow{e_1} + \\overrightarrow{e_2}| = 1$. Số đo góc giữa hai vectơ $\\overrightarrow{e_1}$ và $\\overrightarrow{e_2}$ bằng bao nhiêu độ?',
+              'Cho hai vectơ đơn vị $\\vec{e}_1, \\vec{e}_2$ (có $|\\vec{e}_1| = |\\vec{e}_2| = 1$) thỏa mãn $|\\vec{e}_1 + \\vec{e}_2| = 1$. Số đo góc giữa hai vectơ $\\vec{e}_1$ và $\\vec{e}_2$ bằng bao nhiêu độ?',
             acceptableAnswers: ['120'],
             explanation:
-              'Bình phương hai vế: $|\\overrightarrow{e_1} + \\overrightarrow{e_2}|^2 = 1 \\Leftrightarrow 1 + 1 + 2\\cos(\\overrightarrow{e_1}, \\overrightarrow{e_2}) = 1 \\Leftrightarrow \\cos(\\overrightarrow{e_1}, \\overrightarrow{e_2}) = -\\frac{1}{2} \\Leftrightarrow (\\overrightarrow{e_1}, \\overrightarrow{e_2}) = 120^\\circ$.',
-            pedagogicalTip: 'Bình phương vô hướng để tìm $\\cos(\\overrightarrow{e_1}, \\overrightarrow{e_2})$.',
+              'Bình phương hai vế: $|\\vec{e}_1 + \\vec{e}_2|^2 = 1 \\Leftrightarrow 1 + 1 + 2\\cos(\\vec{e}_1, \\vec{e}_2) = 1 \\Leftrightarrow \\cos(\\vec{e}_1, \\vec{e}_2) = -\\frac{1}{2} \\Leftrightarrow (\\vec{e}_1, \\vec{e}_2) = 120^\\circ$.',
+            pedagogicalTip: 'Bình phương vô hướng để tìm $\\cos(\\vec{e}_1, \\vec{e}_2)$.',
             points: 0.5,
           },
         ],

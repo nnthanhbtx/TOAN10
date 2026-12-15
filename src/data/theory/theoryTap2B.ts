@@ -60,7 +60,7 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
         ],
         formulas: [
           {
-            label: 'Khung kiến thức: Phương trình tiếp tuyến của đường tròn tại tiếp điểm M(x₀; y₀) (SGK trang 46)',
+            label: 'Khung kiến thức: Phương trình tiếp tuyến của đường tròn tại tiếp điểm $M(x_0; y_0)$ (SGK trang 46)',
             formula:
               'Cho điểm $M(x_0; y_0)$ thuộc đường tròn $(C): (x - a)^2 + (y - b)^2 = R^2$ (tâm $I(a; b)$, bán kính $R$). Khi đó, tiếp tuyến $\\Delta$ của $(C)$ tại $M(x_0; y_0)$ có vectơ pháp tuyến $\\overrightarrow{MI} = (a - x_0; b - y_0)$ và phương trình:\n$$(a - x_0)(x - x_0) + (b - y_0)(y - y_0) = 0$$',
             note: 'Có thể viết tương đương dưới dạng tách đôi toạ độ: $(x_0 - a)(x - a) + (y_0 - b)(y - b) = R^2$.',
@@ -75,7 +75,7 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai21_tangent_h716',
-        tikzCaption: 'Hình 7.16 (SGK Tập 2, trang 46): Tiếp tuyến Δ của đường tròn (C) tại M(x₀; y₀) vuông góc bán kính IM',
+        tikzCaption: 'Hình 7.16 (SGK Tập 2, trang 46): Tiếp tuyến $\\Delta$ của đường tròn $(C)$ tại $M(x_0; y_0)$ vuông góc bán kính $IM$',
       },
     ],
     quickFormulas: [
@@ -90,7 +90,7 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
         description: 'Hệ số của $x^2$ và $y^2$ phải bằng nhau ($= 1$) và không chứa số hạng $xy$.',
       },
       {
-        name: 'Phương trình tiếp tuyến tại M(x₀; y₀) ∈ (C)',
+        name: 'Phương trình tiếp tuyến tại $M(x_0; y_0) \\in (C)$',
         expression: '(a - x_0)(x - x_0) + (b - y_0)(y - y_0) = 0',
         description: 'Tiếp tuyến đi qua $M(x_0; y_0)$ và nhận $\\overrightarrow{MI} = (a - x_0; b - y_0)$ làm VTPT.',
       },
@@ -143,7 +143,7 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai22_ellipse_h721',
-        tikzCaption: 'Hình 7.21 (SGK Tập 2, trang 49): Elip (E): x²/a² + y²/b² = 1 với hai tiêu điểm F₁(−c; 0), F₂(c; 0)',
+        tikzCaption: 'Hình 7.21 (SGK Tập 2, trang 49): Elip $(E): \\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1$ với hai tiêu điểm $F_1(-c; 0), F_2(c; 0)$',
       },
       {
         id: 'bai-22-sec-2',
@@ -168,7 +168,7 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai22_hyperbola_h726',
-        tikzCaption: 'Hình 7.26 (SGK Tập 2, trang 51): Hypebol (H): x²/a² − y²/b² = 1 hai nhánh với tiêu điểm F₁, F₂',
+        tikzCaption: 'Hình 7.26 (SGK Tập 2, trang 51): Hypebol $(H): \\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1$ hai nhánh với tiêu điểm $F_1, F_2$',
       },
       {
         id: 'bai-22-sec-3',
@@ -192,22 +192,22 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai22_parabola_h727',
-        tikzCaption: 'Hình 7.27 (SGK Tập 2, trang 52): Parabol (P): y² = 2px với tiêu điểm F(p/2; 0) và đường chuẩn Δ: x = −p/2',
+        tikzCaption: 'Hình 7.27 (SGK Tập 2, trang 52): Parabol $(P): y^2 = 2px$ với tiêu điểm $F\\left(\\frac{p}{2}; 0\\right)$ và đường chuẩn $\\Delta: x = -\\frac{p}{2}$',
       },
     ],
     quickFormulas: [
       {
-        name: 'Elip (E): x²/a² + y²/b² = 1 (a > b > 0)',
+        name: 'Elip $(E): \\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1\\;(a > b > 0)$',
         expression: 'c = \\sqrt{a^2 - b^2},\\quad F_1(-c; 0),\\; F_2(c; 0),\\quad MF_1 + MF_2 = 2a',
         description: 'Trục lớn 2a, trục nhỏ 2b, tiêu cự 2c.',
       },
       {
-        name: 'Hypebol (H): x²/a² − y²/b² = 1 (a, b > 0)',
+        name: 'Hypebol $(H): \\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1\\;(a, b > 0)$',
         expression: 'c = \\sqrt{a^2 + b^2},\\quad F_1(-c; 0),\\; F_2(c; 0),\\quad |MF_1 - MF_2| = 2a',
-        description: 'Trong hypebol: c² = a² + b² (c > a).',
+        description: 'Trong hypebol: $c^2 = a^2 + b^2\\;(c > a)$.',
       },
       {
-        name: 'Parabol (P): y² = 2px (p > 0)',
+        name: 'Parabol $(P): y^2 = 2px\\;(p > 0)$',
         expression: 'F\\left(\\frac{p}{2}; 0\\right),\\quad \\Delta: x = -\\frac{p}{2},\\quad MF = x_M + \\frac{p}{2}',
         description: 'p là tham số tiêu (khoảng cách từ tiêu điểm F đến đường chuẩn Δ).',
       },
@@ -454,20 +454,20 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
     sections: [
       {
         id: 'bai-25-sec-1',
-        title: '1. Công thức khai triển nhị thức Newton (a + b)⁴ và (a + b)⁵',
+        title: '1. Công thức khai triển nhị thức Newton $(a + b)^4$ và $(a + b)^5$',
         theoryPoints: [
           'Ở lớp 8, ta đã biết các hằng đẳng thức: $(a + b)^2 = a^2 + 2ab + b^2 = C_2^0a^2 + C_2^1ab + C_2^2b^2$ và $(a + b)^3 = a^3 + 3a^2b + 3ab^2 + b^3 = C_3^0a^3 + C_3^1a^2b + C_3^2ab^2 + C_3^3b^3$.',
           'Bằng sơ đồ hình cây và tổ hợp, khi khai triển $(a + b)^n$, số đơn thức đồng dạng với $a^{n-k}b^k$ (chọn $k$ nhân tử $b$ từ $n$ nhân tử) chính là $C_n^k$.',
         ],
         formulas: [
           {
-            label: 'Khung kiến thức: Khai triển nhị thức Newton (a + b)⁴ (SGK trang 73)',
+            label: 'Khung kiến thức: Khai triển nhị thức Newton $(a + b)^4$ (SGK trang 73)',
             formula:
               '$$(a + b)^4 = C_4^0 a^4 + C_4^1 a^3b + C_4^2 a^2b^2 + C_4^3 ab^3 + C_4^4 b^4$$\n$$= a^4 + 4a^3b + 6a^2b^2 + 4ab^3 + b^4$$',
             note: 'Trong khai triển nhị thức Newton $(a + b)^4$, có $5$ số hạng và các đơn thức đều có bậc là $4$.',
           },
           {
-            label: 'Khung kiến thức: Khai triển nhị thức Newton (a + b)⁵ (SGK trang 74)',
+            label: 'Khung kiến thức: Khai triển nhị thức Newton $(a + b)^5$ (SGK trang 74)',
             formula:
               '$$(a + b)^5 = C_5^0 a^5 + C_5^1 a^4b + C_5^2 a^3b^2 + C_5^3 a^2b^3 + C_5^4 ab^4 + C_5^5 b^5$$\n$$= a^5 + 5a^4b + 10a^3b^2 + 10a^2b^3 + 5ab^4 + b^5$$',
             note: 'Số hạng tổng quát thứ $k + 1$ trong khai triển $(a + b)^n$ là $T_{k+1} = C_n^k a^{n-k}b^k$ ($0 \\le k \\le n$).',
@@ -476,7 +476,7 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
         notes: [
           {
             type: 'chu_y',
-            title: 'Chú ý dấu khi khai triển hiệu (a − b)ⁿ (SGK trang 73–74)',
+            title: 'Chú ý dấu khi khai triển hiệu $(a - b)^n$ (SGK trang 73–74)',
             content:
               '• Viết $(a - b)^n = [a + (-b)]^n$ và giữ nguyên dấu trừ trong ngoặc $(-b)^k$: các số hạng sẽ **đan dấu** ($+ , - , + , - , \\dots$).\n• Phân biệt rõ **"hệ số"** (chỉ là phần số, không kèm biến $x$) và **"số hạng"** (gồm cả phần hệ số lẫn phần biến $x^m$).',
           },
@@ -508,12 +508,12 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
     ],
     quickFormulas: [
       {
-        name: 'Khai triển (a + b)⁴',
+        name: 'Khai triển $(a + b)^4$',
         expression: '(a + b)^4 = a^4 + 4a^3b + 6a^2b^2 + 4ab^3 + b^4',
         description: 'Bộ 5 hệ số đối xứng: 1 – 4 – 6 – 4 – 1.',
       },
       {
-        name: 'Khai triển (a + b)⁵',
+        name: 'Khai triển $(a + b)^5$',
         expression: '(a + b)^5 = a^5 + 5a^4b + 10a^3b^2 + 10a^2b^3 + 5ab^4 + b^5',
         description: 'Bộ 6 hệ số đối xứng: 1 – 5 – 10 – 10 – 5 – 1.',
       },
@@ -572,7 +572,7 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai26_venn_p79',
-        tikzCaption: 'Hình minh hoạ (SGK Tập 2, trang 79): Biểu đồ Ven không gian mẫu Ω, biến cố E và biến cố đối Ē',
+        tikzCaption: 'Hình minh hoạ (SGK Tập 2, trang 79): Biểu đồ Ven không gian mẫu $\\Omega$, biến cố $E$ và biến cố đối $\\overline{E}$',
       },
       {
         id: 'bai-26-sec-2',
@@ -632,9 +632,9 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
         description: 'Mọi biến cố E ⊂ Ω đều có xác suất thuộc đoạn [0; 1].',
       },
       {
-        name: 'Biến cố đối Ē',
+        name: 'Biến cố đối $\\overline{E}$',
         expression: '\\overline{E} = C_\\Omega E = \\Omega \\setminus E,\\qquad n(\\overline{E}) = n(\\Omega) - n(E)',
-        description: 'Biến cố Ē xảy ra khi và chỉ khi biến cố E không xảy ra.',
+        description: 'Biến cố $\\overline{E}$ xảy ra khi và chỉ khi biến cố $E$ không xảy ra.',
       },
     ],
   },
@@ -732,7 +732,7 @@ export const THEORY_TAP_2_B: LessonTheoryData[] = [
       {
         name: 'Công thức xác suất của biến cố đối',
         expression: 'P(\\overline{E}) = 1 - P(E) \\iff P(E) = 1 - P(\\overline{E})',
-        description: 'Tổng xác suất của biến cố E và biến cố đối Ē luôn bằng 1.',
+        description: 'Tổng xác suất của biến cố $E$ và biến cố đối $\\overline{E}$ luôn bằng $1$.',
       },
       {
         name: 'Phương pháp tính gián tiếp qua biến cố đối',

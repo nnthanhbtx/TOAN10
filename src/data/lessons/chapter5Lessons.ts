@@ -8,7 +8,7 @@ export const CHAPTER_5_LESSONS: LessonCatalogItem[] = [
     topicTitle: 'Số gần đúng và sai số',
     chapter: 'Chương V – Các số đặc trưng của mẫu số liệu không ghép nhóm',
     keySummary:
-      'Số đúng và số gần đúng, sai số tuyệt đối Δ_a = |ā - a|, độ chính xác d, sai số tương đối δ_a ≤ d/|a|, quy tròn số gần đúng theo độ chính xác d và ứng dụng kiểm định đo lường (bám sát SBT Toán 10 KNTT trang 72–75).',
+      'Số đúng và số gần đúng, sai số tuyệt đối $\\Delta_a = |\\overline{a} - a|$, độ chính xác $d$, sai số tương đối $\\delta_a \\le \\frac{d}{|a|}$, quy tròn số gần đúng theo độ chính xác $d$ và ứng dụng kiểm định đo lường (bám sát SBT Toán 10 KNTT trang 72–75).',
     practiceExams: [
       {
         id: 'de-on-bai-12-1',
@@ -44,7 +44,7 @@ export const CHAPTER_5_LESSONS: LessonCatalogItem[] = [
             id: 'b12_d1_p1_q2',
             part: 'part1',
             number: 2,
-            topic: 'Bài 12: Ý nghĩa của kí hiệu ā = a ± d',
+            topic: 'Bài 12: Ý nghĩa của kí hiệu $\\overline{a} = a \\pm d$',
             prompt:
               'Khi viết số đúng dưới dạng $\\bar{a} = a \\pm d$ (với $d > 0$), khẳng định nào sau đây là **đúng**?',
             options: [
@@ -711,13 +711,13 @@ export const CHAPTER_5_LESSONS: LessonCatalogItem[] = [
     topicTitle: 'Các số đặc trưng đo xu thế trung tâm',
     chapter: 'Chương V – Các số đặc trưng của mẫu số liệu không ghép nhóm',
     keySummary:
-      'Số trung bình cộng x̄, trung vị M_e, tứ phân vị Q₁, Q₂, Q₃, mốt M_o của mẫu số liệu không ghép nhóm và ý nghĩa lựa chọn số đặc trưng khi có giá trị bất thường (bám sát SBT Toán 10 KNTT trang 75–78).',
+      'Số trung bình cộng $\\bar{x}$, trung vị $M_e$, tứ phân vị $Q_1, Q_2, Q_3$, mốt $M_o$ của mẫu số liệu không ghép nhóm và ý nghĩa lựa chọn số đặc trưng khi có giá trị bất thường (bám sát SBT Toán 10 KNTT trang 75–78).',
     practiceExams: [
       {
         id: 'de-on-bai-13-1',
         lessonId: 'bai-13',
         title: 'Đề ôn Bài 13 - Đề số 01',
-        subtitle: 'Số trung bình, trung vị, tứ phân vị Q₁, Q₂, Q₃ & mốt (SBT KNTT trang 75–78)',
+        subtitle: 'Số trung bình, trung vị, tứ phân vị $Q_1, Q_2, Q_3$ & mốt (SBT KNTT trang 75–78)',
         grade: 10,
         durationMinutes: 45,
         totalPoints: 10,
@@ -861,7 +861,7 @@ export const CHAPTER_5_LESSONS: LessonCatalogItem[] = [
             id: 'b13_d1_p1_q8',
             part: 'part1',
             number: 8,
-            topic: 'Bài 13: Ý nghĩa của tứ phân vị thứ nhất Q₁ (Bài 5.11 SBT trang 78)',
+            topic: 'Bài 13: Ý nghĩa của tứ phân vị thứ nhất $Q_1$ (Bài 5.11 SBT trang 78)',
             prompt:
               'Một công ty muốn hỗ trợ cho $25\\%$ số công nhân có mức thu nhập thấp nhất trong công ty (Bài 5.11 SBT trang 78). Đại lượng thống kê nào của mẫu số liệu thu nhập giúp công ty xác định ngưỡng thu nhập để nhận hỗ trợ?',
             options: [
@@ -975,7 +975,7 @@ export const CHAPTER_5_LESSONS: LessonCatalogItem[] = [
             id: 'b13_d1_p3_q2',
             part: 'part3',
             number: 2,
-            topic: 'Bài 13: Tính tứ phân vị thứ ba Q₃',
+            topic: 'Bài 13: Tính tứ phân vị thứ ba $Q_3$',
             prompt:
               'Cho mẫu số liệu đã sắp xếp không giảm gồm $7$ giá trị: $4;\\ 7;\\ 9;\\ 11;\\ 14;\\ 18;\\ 20$. Tìm tứ phân vị thứ ba $Q_3$ của mẫu số liệu.',
             acceptableAnswers: ['18'],
@@ -1016,7 +1016,7 @@ export const CHAPTER_5_LESSONS: LessonCatalogItem[] = [
             id: 'b13_d1_p4_q1',
             part: 'part4',
             number: 1,
-            topic: 'Bài 13: Quy trình tìm bộ ba tứ phân vị Q₁, Q₂, Q₃ (Ví dụ 2 SBT trang 76)',
+            topic: 'Bài 13: Quy trình tìm bộ ba tứ phân vị $Q_1, Q_2, Q_3$ (Ví dụ 2 SBT trang 76)',
             problemStatement:
               'Cho mẫu số liệu thống kê số sách đọc được trong năm của $9$ học sinh: $5;\\ 12;\\ 8;\\ 4;\\ 15;\\ 7;\\ 10;\\ 6;\\ 14$. Hãy tìm bộ ba tứ phân vị $Q_1, Q_2, Q_3$ của mẫu số liệu trên.',
             conclusionTarget:
@@ -1034,21 +1034,21 @@ export const CHAPTER_5_LESSONS: LessonCatalogItem[] = [
                 originalIndex: 2,
                 content:
                   'Vì cỡ mẫu $n = 9$ là số lẻ nên tứ phân vị thứ hai (trung vị) là giá trị đứng thứ $5$: $Q_2 = 8$.',
-                roleDescription: 'Xác định trung vị Q₂ = 8',
+                roleDescription: 'Xác định trung vị $Q_2 = 8$',
               },
               {
                 id: 'b13_d1_s3',
                 originalIndex: 3,
                 content:
                   'Xét nửa số liệu bên trái $Q_2$ (không bao gồm $Q_2$) gồm $4$ giá trị $4;\\ 5;\\ 6;\\ 7$, ta tìm được trung vị của nửa này là $Q_1 = \\frac{5 + 6}{2} = 5{,}5$.',
-                roleDescription: 'Tìm tứ phân vị thứ nhất Q₁ ở nửa dưới',
+                roleDescription: 'Tìm tứ phân vị thứ nhất $Q_1$ ở nửa dưới',
               },
               {
                 id: 'b13_d1_s4',
                 originalIndex: 4,
                 content:
                   'Xét nửa số liệu bên phải $Q_2$ (không bao gồm $Q_2$) gồm $4$ giá trị $10;\\ 12;\\ 14;\\ 15$, ta tìm được trung vị của nửa này là $Q_3 = \\frac{12 + 14}{2} = 13$.',
-                roleDescription: 'Tìm tứ phân vị thứ ba Q₃ ở nửa trên',
+                roleDescription: 'Tìm tứ phân vị thứ ba $Q_3$ ở nửa trên',
               },
             ],
             pedagogicalTip:
@@ -1321,7 +1321,7 @@ export const CHAPTER_5_LESSONS: LessonCatalogItem[] = [
             id: 'b13_d2_p3_q2',
             part: 'part3',
             number: 2,
-            topic: 'Bài 13: Tính tổng Q₁ + Q₃',
+            topic: 'Bài 13: Tính tổng $Q_1 + Q_3$',
             prompt:
               'Cho mẫu số liệu gồm $8$ số tự nhiên: $3;\\ 7;\\ 5;\\ 11;\\ 9;\\ 15;\\ 13;\\ 17$. Tính tổng $Q_1 + Q_3$ của mẫu số liệu này.',
             acceptableAnswers: ['20'],
@@ -1373,7 +1373,7 @@ export const CHAPTER_5_LESSONS: LessonCatalogItem[] = [
                 originalIndex: 1,
                 content:
                   'Để xác định $25\\%$ số công nhân có mức thu nhập thấp nhất, ta cần tìm tứ phân vị thứ nhất $Q_1$ của mẫu số liệu.',
-                roleDescription: 'Xác định đại lượng thống kê cần tính là Q₁',
+                roleDescription: 'Xác định đại lượng thống kê cần tính là $Q_1$',
               },
               {
                 id: 'b13_d2_s2',
@@ -1394,7 +1394,7 @@ export const CHAPTER_5_LESSONS: LessonCatalogItem[] = [
                 originalIndex: 4,
                 content:
                   'Trung vị của nửa dưới là giá trị đứng thứ $3$: $Q_1 = 6{,}5$ (triệu đồng). Vậy những công nhân có thu nhập dưới $6{,}5$ triệu đồng (hoặc từ $6{,}5$ triệu đồng trở xuống) thuộc nhóm nhận hỗ trợ.',
-                roleDescription: 'Tính Q₁ và kết luận ngưỡng thu nhập',
+                roleDescription: 'Tính $Q_1$ và kết luận ngưỡng thu nhập',
               },
             ],
             pedagogicalTip:
@@ -1414,7 +1414,7 @@ export const CHAPTER_5_LESSONS: LessonCatalogItem[] = [
     topicTitle: 'Các số đặc trưng đo độ phân tán',
     chapter: 'Chương V – Các số đặc trưng của mẫu số liệu không ghép nhóm',
     keySummary:
-      'Khoảng biến thiên R, khoảng tứ phân vị Δ_Q = Q₃ - Q₁, phương sai s², độ lệch chuẩn s, nhận biết giá trị bất thường (ngoại lai) và ứng dụng chỉ số Z-score (bám sát SBT Toán 10 KNTT trang 79–85).',
+      'Khoảng biến thiên $R$, khoảng tứ phân vị $\\Delta_Q = Q_3 - Q_1$, phương sai $s^2$, độ lệch chuẩn $s$, nhận biết giá trị bất thường (ngoại lai) và ứng dụng chỉ số Z-score (bám sát SBT Toán 10 KNTT trang 79–85).',
     practiceExams: [
       {
         id: 'de-on-bai-14-1',
@@ -1730,7 +1730,7 @@ export const CHAPTER_5_LESSONS: LessonCatalogItem[] = [
                 originalIndex: 1,
                 content:
                   'Tính điểm trung bình cộng của cung thủ A qua $n = 10$ lần bắn: $\\bar{x}_A = \\frac{2\\cdot 8 + 5\\cdot 9 + 3\\cdot 10}{10} = \\frac{91}{10} = 9{,}1$.',
-                roleDescription: 'Tính số trung bình cộng x̄_A = 9,1',
+                roleDescription: 'Tính số trung bình cộng $\\bar{x}_A = 9{,}1$',
               },
               {
                 id: 'b14_d1_s2',
@@ -1744,7 +1744,7 @@ export const CHAPTER_5_LESSONS: LessonCatalogItem[] = [
                 originalIndex: 3,
                 content:
                   'Chia tổng bình phương các độ lệch cho cỡ mẫu $n = 10$ để được phương sai: $s_A^2 = \\frac{4{,}9}{10} = 0{,}49$.',
-                roleDescription: 'Tính phương sai s_A² = 0,49',
+                roleDescription: 'Tính phương sai $s_A^2 = 0{,}49$',
               },
               {
                 id: 'b14_d1_s4',
@@ -2076,21 +2076,21 @@ export const CHAPTER_5_LESSONS: LessonCatalogItem[] = [
                 originalIndex: 1,
                 content:
                   'Sắp xếp mẫu số liệu gồm $n = 9$ giá trị theo thứ tự không giảm: $3;\\ 24;\\ 25;\\ 26;\\ 27;\\ 28;\\ 29;\\ 30;\\ 48$. Khi đó trung vị là $Q_2 = 27$.',
-                roleDescription: 'Sắp xếp mẫu số liệu và tìm trung vị Q₂',
+                roleDescription: 'Sắp xếp mẫu số liệu và tìm trung vị $Q_2$',
               },
               {
                 id: 'b14_d2_s2',
                 originalIndex: 2,
                 content:
                   'Tìm tứ phân vị thứ nhất từ nửa dưới ($3;\\ 24;\\ 25;\\ 26$): $Q_1 = \\frac{24 + 25}{2} = 24{,}5$; tìm tứ phân vị thứ ba từ nửa trên ($28;\\ 29;\\ 30;\\ 48$): $Q_3 = \\frac{29 + 30}{2} = 29{,}5$.',
-                roleDescription: 'Tính Q₁ = 24,5 và Q₃ = 29,5',
+                roleDescription: 'Tính $Q_1 = 24{,}5$ và $Q_3 = 29{,}5$',
               },
               {
                 id: 'b14_d2_s3',
                 originalIndex: 3,
                 content:
                   'Tính khoảng tứ phân vị $\\Delta_Q = Q_3 - Q_1 = 29{,}5 - 24{,}5 = 5$, suy ra hai ngưỡng kiểm tra là $Q_1 - 1{,}5\\Delta_Q = 17$ và $Q_3 + 1{,}5\\Delta_Q = 37$.',
-                roleDescription: 'Tính Δ_Q và hai ngưỡng Q₁ - 1,5Δ_Q; Q₃ + 1,5Δ_Q',
+                roleDescription: 'Tính $\\Delta_Q$ và hai ngưỡng $Q_1 - 1{,}5\\Delta_Q;\\; Q_3 + 1{,}5\\Delta_Q$',
               },
               {
                 id: 'b14_d2_s4',

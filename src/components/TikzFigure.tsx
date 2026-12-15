@@ -3,6 +3,8 @@ import { Copy, Check, Eye, Code2, ZoomIn, ZoomOut, X } from 'lucide-react';
 import { playClickSound } from '../utils/audio';
 import { getTheoryTikzCode, renderTheoryDiagramSvg } from './theoryDiagrams';
 import { getCk1TikzCode, renderCk1DiagramSvg } from './ck1Diagrams';
+import { SvgMath, normalizeTikzLabelForSvgMath } from './svgMath';
+import { InlineKatexText } from '../utils/inlineKatex';
 
 export type TikzDiagramType =
   | 'number_line_intersection'
@@ -197,123 +199,7 @@ function renderCustomTikzToSvg(rawCode: string): React.ReactNode {
   const toSvgX = (x: number) => offsetX + (x - minX) * unitPx;
   const toSvgY = (y: number) => svgH - offsetY - (y - minY) * unitPx;
 
-  const subMap: Record<string, string> = {
-    '0': '₀',
-    '1': '₁',
-    '2': '₂',
-    '3': '₃',
-    '4': '₄',
-    '5': '₅',
-    '6': '₆',
-    '7': '₇',
-    '8': '₈',
-    '9': '₉',
-    a: 'ₐ',
-    e: 'ₑ',
-    i: 'ᵢ',
-    m: 'ₘ',
-    n: 'ₙ',
-    o: 'ₒ',
-    p: 'ₚ',
-    r: 'ᵣ',
-    s: 'ₛ',
-    t: 'ₜ',
-    u: 'ᵤ',
-    v: 'ᵥ',
-    x: 'ₓ',
-    '+': '₊',
-    '-': '₋',
-  };
-
-  const supMap: Record<string, string> = {
-    '0': '⁰',
-    '1': '¹',
-    '2': '²',
-    '3': '³',
-    '4': '⁴',
-    '5': '⁵',
-    '6': '⁶',
-    '7': '⁷',
-    '8': '⁸',
-    '9': '⁹',
-    '+': '⁺',
-    '-': '⁻',
-    n: 'ⁿ',
-  };
-
-  const cleanLatexLabel = (raw: string): string => {
-    let s = raw
-      .replace(/^\$+|\$+$/g, '')
-      .replace(/\$/g, '')
-      .replace(/\\text\{([^{}]*)\}/g, '$1')
-      .replace(/\\mathrm\{([^{}]*)\}/g, '$1')
-      .replace(/\\mathbf\{([^{}]*)\}/g, '$1')
-      .replace(/\\mathbb\{R\}/g, 'ℝ')
-      .replace(/\\mathbb\{Z\}/g, 'ℤ')
-      .replace(/\\mathbb\{N\}/g, 'ℕ')
-      .replace(/\\mathbb\{Q\}/g, 'ℚ')
-      .replace(/\\Omega/g, 'Ω')
-      .replace(/\\Delta/g, 'Δ')
-      .replace(/\\alpha/g, 'α')
-      .replace(/\\beta/g, 'β')
-      .replace(/\\gamma/g, 'γ')
-      .replace(/\\varphi|\\phi/g, 'φ')
-      .replace(/\\theta/g, 'θ')
-      .replace(/\\pi/g, 'π')
-      .replace(/\\cap/g, '∩')
-      .replace(/\\cup/g, '∪')
-      .replace(/\\setminus/g, '∖')
-      .replace(/\\subset/g, '⊂')
-      .replace(/\\in/g, '∈')
-      .replace(/\\infty/g, '∞')
-      .replace(/\\le|\\leq/g, '≤')
-      .replace(/\\ge|\\geq/g, '≥')
-      .replace(/\\neq|\\ne/g, '≠')
-      .replace(/\\approx/g, '≈')
-      .replace(/\\cdot/g, '·')
-      .replace(/\\times/g, '×')
-      .replace(/\\pm/g, '±')
-      .replace(/\\perp/g, '⊥')
-      .replace(/\\sin/g, 'sin ')
-      .replace(/\\cos/g, 'cos ')
-      .replace(/\\tan/g, 'tan ')
-      .replace(/\\cot/g, 'cot ')
-      .replace(/\\overline\{([^{}]+)\}/g, '$1\u0304')
-      .replace(/\\overrightarrow\{([^{}]+)\}/g, '$1\u20d7')
-      .replace(/\\vec\{([^{}]+)\}/g, '$1\u20d7')
-      .replace(/\\widehat\{([^{}]+)\}/g, '∠$1')
-      .replace(/\^\{\\circ\}|\^\\circ/g, '°')
-      .replace(/\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2');
-
-    // Chuyển đổi chỉ số trên và chỉ số dưới trước khi xử lý \sqrt
-    s = s.replace(/\^\{([^{}]+)\}/g, (_, g1: string) =>
-      g1
-        .split('')
-        .map((ch) => supMap[ch] || ch)
-        .join('')
-    );
-    s = s.replace(/\^([0-9n])/g, (_, ch: string) => supMap[ch] || ch);
-    s = s.replace(/_\{([^{}]+)\}/g, (_, g1: string) =>
-      g1
-        .split('')
-        .map((ch) => subMap[ch] || ch)
-        .join('')
-    );
-    s = s.replace(/_([0-9a-zA-Z])/g, (_, ch: string) => subMap[ch] || `_${ch}`);
-
-    // Xử lý căn bậc hai \sqrt{...}
-    s = s.replace(/\\sqrt\{([^{}]+)\}/g, (_, inner: string) =>
-      inner.length <= 2 ? `√${inner}` : `√(${inner})`
-    );
-
-    return s
-      .replace(/\\\s+/g, ' ')
-      .replace(/\\[,;:!]|\\quad|\\qquad/g, ' ')
-      .replace(/\\[a-zA-Z]+/g, '')
-      .replace(/[{}]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-  };
+  const cleanLatexLabel = (raw: string): string => normalizeTikzLabelForSvgMath(raw);
 
   const getNodePlacement = (opts: string, defaultDy = 4) => {
     const hasLeft = /left/.test(opts);
@@ -607,18 +493,17 @@ function renderCustomTikzToSvg(rawCode: string): React.ReactNode {
             const my = (toSvgY(pStart.y) + toSvgY(pEnd.y)) / 2;
             const { dx, dy, textAnchor } = getNodePlacement(opts, -6);
             elements.push(
-              <text
+              <SvgMath
                 key={`mid-${idx}-${mIdx}`}
                 x={mx + dx}
                 y={my + dy}
+                expr={label}
                 fill={/red|rose/.test(opts) ? '#dc2626' : '#0f172a'}
                 fontFamily={MATH_SERIF}
-                fontSize="13"
+                fontSize={13}
                 fontWeight="600"
                 textAnchor={textAnchor}
-              >
-                {label}
-              </text>
+              />
             );
           }
         });
@@ -638,19 +523,18 @@ function renderCustomTikzToSvg(rawCode: string): React.ReactNode {
       if (pt && label) {
         const { dx, dy, textAnchor } = getNodePlacement(opts, 4);
         elements.push(
-          <text
+          <SvgMath
             key={`node-at-${idx}-${nIdx}`}
             x={toSvgX(pt.x) + dx}
             y={toSvgY(pt.y) + dy}
+            expr={label}
             fill={/red|rose/.test(opts) ? '#dc2626' : /amber/.test(opts) ? '#b45309' : '#0f172a'}
             fontFamily={MATH_SERIF}
-            fontSize="13.5"
+            fontSize={13.5}
             fontStyle={/^[A-Za-z]$/.test(label) ? 'italic' : 'normal'}
             fontWeight="600"
             textAnchor={textAnchor}
-          >
-            {label}
-          </text>
+          />
         );
       }
     });
@@ -669,19 +553,18 @@ function renderCustomTikzToSvg(rawCode: string): React.ReactNode {
       if (pt && label) {
         const { dx, dy, textAnchor } = getNodePlacement(opts, 4);
         elements.push(
-          <text
+          <SvgMath
             key={`trail-${idx}-${tIdx}`}
             x={toSvgX(pt.x) + dx}
             y={toSvgY(pt.y) + dy}
+            expr={label}
             fill={/red|rose/.test(opts) ? '#dc2626' : '#0f172a'}
             fontFamily={MATH_SERIF}
-            fontSize="13.5"
+            fontSize={13.5}
             fontStyle={/^[A-Za-z]$/.test(label) ? 'italic' : 'normal'}
             fontWeight="600"
             textAnchor={textAnchor}
-          >
-            {label}
-          </text>
+          />
         );
       }
     });
@@ -4351,7 +4234,12 @@ export const TikzFigure: React.FC<TikzFigureProps> = React.memo(({
             <Eye className="w-3 h-3" />
             <span>Hình vẽ chuẩn TikZ</span>
           </span>
-          {caption && <span className="text-sky-300 font-semibold">{caption}</span>}
+          {caption && (
+            <InlineKatexText
+              content={caption}
+              className="text-sky-300 font-semibold leading-snug"
+            />
+          )}
         </div>
 
         <div className="flex items-center gap-1.5 ml-auto flex-wrap">

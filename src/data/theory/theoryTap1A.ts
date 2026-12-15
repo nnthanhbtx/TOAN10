@@ -387,9 +387,9 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
         description: 'Bất phương trình bậc nhất hai ẩn luôn có vô số nghiệm.',
       },
       {
-        name: 'Quy tắc thử điểm M₀(x₀; y₀) ∉ d',
+        name: 'Quy tắc thử điểm $M_0(x_0; y_0) \\notin d$',
         expression: '\\text{Thay } (x_0; y_0) \\text{ vào } ax + by \\text{ rồi so sánh với } c',
-        description: 'Nếu thỏa mãn BPT thì nửa mặt phẳng bờ d chứa M₀ là miền nghiệm.',
+        description: 'Nếu thỏa mãn BPT thì nửa mặt phẳng bờ $d$ chứa $M_0$ là miền nghiệm.',
       },
     ],
   },
@@ -632,7 +632,7 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai5_unit_semicircle',
-        tikzCaption: 'Hình 3.1 (SGK Tập 1, trang 33): Nửa đường tròn đơn vị xác định sin α = y₀ và cos α = x₀',
+        tikzCaption: 'Hình 3.1 (SGK Tập 1, trang 33): Nửa đường tròn đơn vị xác định $\\sin\\alpha = y_0$ và $\\cos\\alpha = x_0$',
       },
       {
         id: 'bai-5-sec-2',
@@ -652,7 +652,7 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
         notes: [
           {
             type: 'nhan_xet',
-            title: 'Nhận xét quan trọng khi dùng hệ thức sin²α + cos²α = 1',
+            title: 'Nhận xét quan trọng khi dùng hệ thức $\\sin^2\\alpha + \\cos^2\\alpha = 1$',
             content:
               '• Khi biết $\\sin\\alpha = m$ ($0 < m < 1$), có **hai** góc $\\alpha$ bù nhau thoả mãn, do đó $\\cos\\alpha = \\pm\\sqrt{1 - m^2}$ (cần dựa vào giả thiết $\\alpha$ nhọn hay tù để chọn đúng dấu).\n• Trong tam giác $ABC$ bất kì: $A + B + C = 180^\\circ \\Rightarrow \\sin(A + B) = \\sin C$ và $\\cos(A + B) = -\\cos C$.',
           },
@@ -665,7 +665,7 @@ export const THEORY_TAP_1_A: LessonTheoryData[] = [
       {
         name: 'Định nghĩa trên nửa đường tròn đơn vị',
         expression: 'M(x_0; y_0):\\; \\sin\\alpha = y_0,\\; \\cos\\alpha = x_0,\\; \\tan\\alpha = \\frac{y_0}{x_0},\\; \\cot\\alpha = \\frac{x_0}{y_0}',
-        description: 'Với 0° ≤ α ≤ 180°, tung độ y₀ ≥ 0 nên sin α ≥ 0.',
+        description: 'Với $0^\\circ \\le \\alpha \\le 180^\\circ$, tung độ $y_0 \\ge 0$ nên $\\sin\\alpha \\ge 0$.',
       },
       {
         name: 'Hai góc bù nhau (α và 180° − α)',

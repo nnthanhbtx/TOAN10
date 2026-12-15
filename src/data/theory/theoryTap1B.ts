@@ -235,7 +235,7 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai9_scalar_mult',
-        tikzCaption: 'Hình 4.21 (SGK Tập 1, trang 55): Tích k·a⃗ cùng hướng khi k > 0 và ngược hướng khi k < 0',
+        tikzCaption: 'Hình 4.21 (SGK Tập 1, trang 55): Tích $k\\vec{a}$ cùng hướng khi $k > 0$ và ngược hướng khi $k < 0$',
       },
       {
         id: 'bai-9-sec-2',
@@ -325,7 +325,7 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai10_coord_plane',
-        tikzCaption: 'Mặt phẳng toạ độ Oxy với cặp vectơ đơn vị i⃗, j⃗ và toạ độ OM⃗ = (x₀; y₀) (Hình 4.30–4.31 SGK)',
+        tikzCaption: 'Mặt phẳng toạ độ $Oxy$ với cặp vectơ đơn vị $\\vec{i}, \\vec{j}$ và toạ độ $\\overrightarrow{OM} = (x_0; y_0)$ (Hình 4.30–4.31 SGK)',
       },
       {
         id: 'bai-10-sec-2',
@@ -354,7 +354,7 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai10_vector_mn',
-        tikzCaption: 'Biểu thức toạ độ vectơ MN⃗ = (x\' − x; y\' − y) và công thức khoảng cách MN trên Oxy',
+        tikzCaption: 'Biểu thức toạ độ vectơ $\\overrightarrow{MN} = (x\' - x; y\' - y)$ và công thức khoảng cách $MN$ trên $Oxy$',
       },
     ],
     quickFormulas: [
@@ -422,7 +422,7 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai11_vector_angle',
-        tikzCaption: 'Hình 4.39 (SGK Tập 1, trang 66): Góc giữa hai vectơ (u⃗, v⃗) và các trường hợp đặc biệt 0°, 90°, 180°',
+        tikzCaption: 'Hình 4.39 (SGK Tập 1, trang 66): Góc giữa hai vectơ $(\\vec{u}, \\vec{v})$ và các trường hợp đặc biệt $0^\\circ, 90^\\circ, 180^\\circ$',
       },
       {
         id: 'bai-11-sec-2',
@@ -448,7 +448,7 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai11_dot_work',
-        tikzCaption: 'Hình 4.41 (SGK Tập 1, trang 67): Công của lực F⃗ khi vật dịch chuyển theo MN⃗',
+        tikzCaption: 'Hình 4.41 (SGK Tập 1, trang 67): Công của lực $\\vec{F}$ khi vật dịch chuyển theo $\\overrightarrow{MN}$',
       },
       {
         id: 'bai-11-sec-3',
@@ -564,7 +564,7 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai12_approx_interval',
-        tikzCaption: 'Biểu diễn số đúng ā nằm trong đoạn [a − d; a + d] trên trục số (SGK Tập 1, trang 75)',
+        tikzCaption: 'Biểu diễn số đúng $\\overline{a}$ nằm trong đoạn $[a - d; a + d]$ trên trục số (SGK Tập 1, trang 75)',
       },
       {
         id: 'bai-12-sec-3',
@@ -665,7 +665,7 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
         ],
         formulas: [
           {
-            label: 'Khung kiến thức: Các bước tìm Tứ phân vị Q₁, Q₂, Q₃ (SGK trang 80)',
+            label: 'Khung kiến thức: Các bước tìm Tứ phân vị $Q_1, Q_2, Q_3$ (SGK trang 80)',
             formula:
               'Để tìm các tứ phân vị của mẫu số liệu có $n$ giá trị, ta làm như sau:\n• Sắp xếp mẫu số liệu theo thứ tự không giảm.\n• Tìm trung vị của mẫu. Giá trị này là $Q_2$.\n• Tìm trung vị của nửa số liệu bên trái $Q_2$ (không bao gồm $Q_2$ nếu $n$ lẻ). Giá trị này là $Q_1$.\n• Tìm trung vị của nửa số liệu bên phải $Q_2$ (không bao gồm $Q_2$ nếu $n$ lẻ). Giá trị này là $Q_3$.',
           },
@@ -679,7 +679,7 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai13_quartiles_bar',
-        tikzCaption: 'Sơ đồ tứ phân vị Q₁, Q₂ (= Mₑ), Q₃ chia mẫu số liệu thành 4 phần 25% bằng nhau (SGK trang 80)',
+        tikzCaption: 'Sơ đồ tứ phân vị $Q_1, Q_2\\;(= M_e), Q_3$ chia mẫu số liệu thành 4 phần $25\\%$ bằng nhau (SGK trang 80)',
       },
       {
         id: 'bai-13-sec-3',
@@ -712,7 +712,7 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
         description: 'Đại diện cho vị trí trung tâm khi mẫu không có giá trị bất thường.',
       },
       {
-        name: 'Trung vị Me và Tứ phân vị Q₁, Q₂, Q₃',
+        name: 'Trung vị $M_e$ và Tứ phân vị $Q_1, Q_2, Q_3$',
         expression: 'Q_2 = M_e;\\quad Q_1 = M_e(\\text{nửa trái});\\quad Q_3 = M_e(\\text{nửa phải})',
         description: 'Sắp xếp mẫu không giảm trước khi tìm trung vị và tứ phân vị.',
       },
@@ -779,7 +779,7 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
         ],
         formulas: [
           {
-            label: 'Khung kiến thức: Phương sai s² và Độ lệch chuẩn s (SGK trang 86)',
+            label: 'Khung kiến thức: Phương sai $s^2$ và Độ lệch chuẩn $s$ (SGK trang 86)',
             formula:
               '$$s^2 = \\frac{(x_1 - \\bar{x})^2 + (x_2 - \\bar{x})^2 + \\dots + (x_n - \\bar{x})^2}{n} = \\frac{1}{n}\\sum_{i=1}^{n} x_i^2 - \\bar{x}^2$$\n$$s = \\sqrt{s^2}$$',
           },
@@ -815,7 +815,7 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
           },
         ],
         tikzType: 'theory_bai14_boxplot_outliers',
-        tikzCaption: 'Biểu đồ hộp và hai ngưỡng phát hiện giá trị bất thường Q₁ − 1,5ΔQ và Q₃ + 1,5ΔQ (SGK trang 87)',
+        tikzCaption: 'Biểu đồ hộp và hai ngưỡng phát hiện giá trị bất thường $Q_1 - 1,5\\Delta_Q$ và $Q_3 + 1,5\\Delta_Q$ (SGK trang 87)',
       },
     ],
     quickFormulas: [
@@ -832,7 +832,7 @@ export const THEORY_TAP_1_B: LessonTheoryData[] = [
       {
         name: 'Giá trị bất thường (ngoại lai)',
         expression: 'x < Q_1 - 1{,}5\\Delta_Q \\quad \\text{hoặc} \\quad x > Q_3 + 1{,}5\\Delta_Q',
-        description: 'Mọi giá trị nằm ngoài đoạn [Q₁ − 1,5ΔQ; Q₃ + 1,5ΔQ] là giá trị bất thường.',
+        description: 'Mọi giá trị nằm ngoài đoạn $[Q_1 - 1,5\\Delta_Q;\\; Q_3 + 1,5\\Delta_Q]$ là giá trị bất thường.',
       },
     ],
   },

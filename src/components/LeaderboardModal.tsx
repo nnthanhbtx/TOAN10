@@ -8,6 +8,7 @@ import {
   buildStudentShareLink,
 } from '../utils/googleSheetWebhook';
 import { copyTextSafe } from '../utils/safeBrowser';
+import { InlineKatexText } from '../utils/inlineKatex';
 import {
   Trophy,
   X,
@@ -1052,14 +1053,14 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
 
                 <div className="p-3.5 rounded-2xl bg-[#0b1739] border border-cyan-500/40 space-y-1">
                   <div className="flex items-center justify-between text-xs text-cyan-200 font-semibold">
-                    <span>Điểm TB (x̄)</span>
+                    <InlineKatexText content="Điểm TB ($\bar{x}$)" />
                     <TrendingUp className="w-4 h-4 text-cyan-400" />
                   </div>
                   <div className="text-xl sm:text-2xl font-black font-mono text-cyan-300 tabular-nums">
                     {statsSummary.avgScore.toFixed(2)}
                   </div>
                   <div className="text-[11px] text-cyan-200/80">
-                    Trung vị Me: {statsSummary.medianScore.toFixed(2)}đ
+                    <InlineKatexText content={`Trung vị $M_e$: ${statsSummary.medianScore.toFixed(2)}đ`} />
                   </div>
                 </div>
 

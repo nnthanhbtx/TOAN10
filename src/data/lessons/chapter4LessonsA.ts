@@ -1076,17 +1076,17 @@ export const CHAPTER_4_LESSONS_A: LessonCatalogItem[] = [
             number: 1,
             topic: 'Bài 8: Điều kiện cân bằng của ba lực đồng quy (Ví dụ 3 SBT trang 49)',
             prompt:
-              'Cho chất điểm $A$ chịu tác dụng của ba lực đồng quy $\\overrightarrow{F_1}, \\overrightarrow{F_2}, \\overrightarrow{F_3}$ và ở trạng thái cân bằng. Hệ thức nào sau đây là **đúng**?',
+              'Cho chất điểm $A$ chịu tác dụng của ba lực đồng quy $\\vec{F}_1, \\vec{F}_2, \\vec{F}_3$ và ở trạng thái cân bằng. Hệ thức nào sau đây là **đúng**?',
             options: [
-              { key: 'A', content: '$\\overrightarrow{F_1} + \\overrightarrow{F_2} + \\overrightarrow{F_3} = \\overrightarrow{0}$' },
-              { key: 'B', content: '$|\\overrightarrow{F_1}| + |\\overrightarrow{F_2}| = |\\overrightarrow{F_3}|$' },
-              { key: 'C', content: '$\\overrightarrow{F_1} + \\overrightarrow{F_2} = \\overrightarrow{F_3}$' },
-              { key: 'D', content: '$\\overrightarrow{F_1} - \\overrightarrow{F_2} = \\overrightarrow{F_3}$' },
+              { key: 'A', content: '$\\vec{F}_1 + \\vec{F}_2 + \\vec{F}_3 = \\overrightarrow{0}$' },
+              { key: 'B', content: '$|\\vec{F}_1| + |\\vec{F}_2| = |\\vec{F}_3|$' },
+              { key: 'C', content: '$\\vec{F}_1 + \\vec{F}_2 = \\vec{F}_3$' },
+              { key: 'D', content: '$\\vec{F}_1 - \\vec{F}_2 = \\vec{F}_3$' },
             ],
             correctAnswer: 'A',
             explanation:
-              'Theo Ví dụ 3 SBT trang 49: Chất điểm $A$ ở trạng thái cân bằng khi và chỉ khi hợp lực của các lực tác dụng lên nó bằng $\\overrightarrow{0}$, tức là $\\overrightarrow{F_1} + \\overrightarrow{F_2} + \\overrightarrow{F_3} = \\overrightarrow{0}$.',
-            pedagogicalTip: 'Khi cân bằng: $\\overrightarrow{F_1} + \\overrightarrow{F_2} = -\\overrightarrow{F_3} \\Rightarrow |\\overrightarrow{F_3}| = |\\overrightarrow{F_1} + \\overrightarrow{F_2}|$.',
+              'Theo Ví dụ 3 SBT trang 49: Chất điểm $A$ ở trạng thái cân bằng khi và chỉ khi hợp lực của các lực tác dụng lên nó bằng $\\overrightarrow{0}$, tức là $\\vec{F}_1 + \\vec{F}_2 + \\vec{F}_3 = \\overrightarrow{0}$.',
+            pedagogicalTip: 'Khi cân bằng: $\\vec{F}_1 + \\vec{F}_2 = -\\vec{F}_3 \\Rightarrow |\\vec{F}_3| = |\\vec{F}_1 + \\vec{F}_2|$.',
             points: 0.5,
           },
           {
@@ -1095,7 +1095,7 @@ export const CHAPTER_4_LESSONS_A: LessonCatalogItem[] = [
             number: 2,
             topic: 'Bài 8: Cường độ lực cân bằng khi góc 120 độ (Ví dụ 3 SBT trang 49)',
             prompt:
-              'Cho ba lực $\\overrightarrow{F_1}, \\overrightarrow{F_2}, \\overrightarrow{F_3}$ cùng tác động vào một vật tại điểm $M$ và vật đứng yên. Biết hai lực $\\overrightarrow{F_1}, \\overrightarrow{F_2}$ đều có cường độ là $100\\text{ N}$ và tạo với nhau một góc $120^\\circ$ (Ví dụ 3 SBT trang 49). Cường độ của lực $\\overrightarrow{F_3}$ bằng:',
+              'Cho ba lực $\\vec{F}_1, \\vec{F}_2, \\vec{F}_3$ cùng tác động vào một vật tại điểm $M$ và vật đứng yên. Biết hai lực $\\vec{F}_1, \\vec{F}_2$ đều có cường độ là $100\\text{ N}$ và tạo với nhau một góc $120^\\circ$ (Ví dụ 3 SBT trang 49). Cường độ của lực $\\vec{F}_3$ bằng:',
             options: [
               { key: 'A', content: '$100\\text{ N}$' },
               { key: 'B', content: '$100\\sqrt{3}\\text{ N}$' },
@@ -1104,7 +1104,7 @@ export const CHAPTER_4_LESSONS_A: LessonCatalogItem[] = [
             ],
             correctAnswer: 'A',
             explanation:
-              'Theo Ví dụ 3 SBT trang 49: Dựng hình thoi có hai cạnh $MA = MB = 100$ và $\\widehat{AMB} = 120^\\circ$, đường chéo $MC$ chia góc $120^\\circ$ thành hai góc $60^\\circ$ nên $\\triangle MAC$ đều $\\Rightarrow |\\overrightarrow{F_3}| = MC = 100\\text{ N}$.',
+              'Theo Ví dụ 3 SBT trang 49: Dựng hình thoi có hai cạnh $MA = MB = 100$ và $\\widehat{AMB} = 120^\\circ$, đường chéo $MC$ chia góc $120^\\circ$ thành hai góc $60^\\circ$ nên $\\triangle MAC$ đều $\\Rightarrow |\\vec{F}_3| = MC = 100\\text{ N}$.',
             pedagogicalTip: 'Hai lực bằng nhau hợp với nhau góc $120^\\circ$ có hợp lực bằng chính cường độ của mỗi lực.',
             points: 0.5,
           },
@@ -1114,7 +1114,7 @@ export const CHAPTER_4_LESSONS_A: LessonCatalogItem[] = [
             number: 3,
             topic: 'Bài 8: Cường độ lực cân bằng khi hai lực vuông góc (Bài 4.11 SBT trang 50)',
             prompt:
-              'Cho ba lực $\\overrightarrow{F_1} = \\overrightarrow{MA}, \\overrightarrow{F_2} = \\overrightarrow{MB}, \\overrightarrow{F_3} = \\overrightarrow{MC}$ cùng tác động vào một vật tại điểm $M$ và vật đứng yên. Cho biết cường độ của $\\overrightarrow{F_1}, \\overrightarrow{F_2}$ lần lượt là $30\\text{ N}$ và $40\\text{ N}$, và góc $\\widehat{AMB} = 90^\\circ$ (Bài 4.11 SBT trang 50). Cường độ của lực $\\overrightarrow{F_3}$ là:',
+              'Cho ba lực $\\vec{F}_1 = \\overrightarrow{MA}, \\vec{F}_2 = \\overrightarrow{MB}, \\vec{F}_3 = \\overrightarrow{MC}$ cùng tác động vào một vật tại điểm $M$ và vật đứng yên. Cho biết cường độ của $\\vec{F}_1, \\vec{F}_2$ lần lượt là $30\\text{ N}$ và $40\\text{ N}$, và góc $\\widehat{AMB} = 90^\\circ$ (Bài 4.11 SBT trang 50). Cường độ của lực $\\vec{F}_3$ là:',
             options: [
               { key: 'A', content: '$50\\text{ N}$' },
               { key: 'B', content: '$70\\text{ N}$' },
@@ -1123,8 +1123,8 @@ export const CHAPTER_4_LESSONS_A: LessonCatalogItem[] = [
             ],
             correctAnswer: 'A',
             explanation:
-              'Theo lời giải Bài 4.11 SBT trang 106: Hình chữ nhật có hai cạnh $30$ và $40$ có đường chéo bằng $\\sqrt{30^2 + 40^2} = 50$. Vậy $|\\overrightarrow{F_3}| = |\\overrightarrow{F_1} + \\overrightarrow{F_2}| = 50\\text{ N}$.',
-            pedagogicalTip: 'Khi $\\overrightarrow{F_1} \\perp \\overrightarrow{F_2}$ thì $|\\overrightarrow{F_3}| = \\sqrt{F_1^2 + F_2^2}$.',
+              'Theo lời giải Bài 4.11 SBT trang 106: Hình chữ nhật có hai cạnh $30$ và $40$ có đường chéo bằng $\\sqrt{30^2 + 40^2} = 50$. Vậy $|\\vec{F}_3| = |\\vec{F}_1 + \\vec{F}_2| = 50\\text{ N}$.',
+            pedagogicalTip: 'Khi $\\vec{F}_1 \\perp \\vec{F}_2$ thì $|\\vec{F}_3| = \\sqrt{F_1^2 + F_2^2}$.',
             points: 0.5,
           },
           {
@@ -1133,7 +1133,7 @@ export const CHAPTER_4_LESSONS_A: LessonCatalogItem[] = [
             number: 4,
             topic: 'Bài 8: Cường độ lực cân bằng khi góc 60 độ (Bài 4.12 SBT trang 51)',
             prompt:
-              'Ba lực $\\overrightarrow{F_1}, \\overrightarrow{F_2}, \\overrightarrow{F_3}$ cùng tác động vào một vật tại điểm $M$ và vật đứng yên. Biết hai lực $\\overrightarrow{F_1}, \\overrightarrow{F_2}$ đều có cường độ là $2\\sqrt{3}\\text{ N}$ và góc giữa chúng bằng $60^\\circ$ (Bài 4.12 SBT trang 51). Cường độ của lực $\\overrightarrow{F_3}$ bằng:',
+              'Ba lực $\\vec{F}_1, \\vec{F}_2, \\vec{F}_3$ cùng tác động vào một vật tại điểm $M$ và vật đứng yên. Biết hai lực $\\vec{F}_1, \\vec{F}_2$ đều có cường độ là $2\\sqrt{3}\\text{ N}$ và góc giữa chúng bằng $60^\\circ$ (Bài 4.12 SBT trang 51). Cường độ của lực $\\vec{F}_3$ bằng:',
             options: [
               { key: 'A', content: '$6\\text{ N}$' },
               { key: 'B', content: '$2\\sqrt{3}\\text{ N}$' },
@@ -1230,14 +1230,14 @@ export const CHAPTER_4_LESSONS_A: LessonCatalogItem[] = [
             number: 1,
             topic: 'Bài 8: Bài toán cân bằng của ba lực (Bài 4.11, 4.12 SBT trang 50–51)',
             prompt:
-              'Một vật tại điểm $M$ chịu tác dụng của ba lực đồng quy $\\overrightarrow{F_1} = \\overrightarrow{MA}, \\overrightarrow{F_2} = \\overrightarrow{MB}, \\overrightarrow{F_3} = \\overrightarrow{MC}$ và nằm cân bằng. Biết $|\\overrightarrow{F_1}| = 60\\text{ N}, |\\overrightarrow{F_2}| = 60\\text{ N}$ và $\\widehat{AMB} = 60^\\circ$. Xét tính đúng sai của các khẳng định sau:',
+              'Một vật tại điểm $M$ chịu tác dụng của ba lực đồng quy $\\vec{F}_1 = \\overrightarrow{MA}, \\vec{F}_2 = \\overrightarrow{MB}, \\vec{F}_3 = \\overrightarrow{MC}$ và nằm cân bằng. Biết $|\\vec{F}_1| = 60\\text{ N}, |\\vec{F}_2| = 60\\text{ N}$ và $\\widehat{AMB} = 60^\\circ$. Xét tính đúng sai của các khẳng định sau:',
             statements: [
               {
                 id: 'a',
                 label: 'a',
-                statement: 'Vectơ hợp lực của $\\overrightarrow{F_1}$ và $\\overrightarrow{F_2}$ là vectơ đối của $\\overrightarrow{F_3}$.',
+                statement: 'Vectơ hợp lực của $\\vec{F}_1$ và $\\vec{F}_2$ là vectơ đối của $\\vec{F}_3$.',
                 isCorrect: true,
-                explanation: 'Từ $\\overrightarrow{F_1} + \\overrightarrow{F_2} + \\overrightarrow{F_3} = \\overrightarrow{0} \\Rightarrow \\overrightarrow{F_1} + \\overrightarrow{F_2} = -\\overrightarrow{F_3}$.',
+                explanation: 'Từ $\\vec{F}_1 + \\vec{F}_2 + \\vec{F}_3 = \\overrightarrow{0} \\Rightarrow \\vec{F}_1 + \\vec{F}_2 = -\\vec{F}_3$.',
               },
               {
                 id: 'b',
@@ -1249,14 +1249,14 @@ export const CHAPTER_4_LESSONS_A: LessonCatalogItem[] = [
               {
                 id: 'c',
                 label: 'c',
-                statement: 'Cường độ của lực $\\overrightarrow{F_3}$ bằng $60\\sqrt{3}\\text{ N}$.',
+                statement: 'Cường độ của lực $\\vec{F}_3$ bằng $60\\sqrt{3}\\text{ N}$.',
                 isCorrect: true,
-                explanation: 'Đường chéo lớn $MD$ của hình thoi cạnh $60$ có góc $60^\\circ$ bằng $60\\sqrt{3}\\text{ N}$, nên $|\\overrightarrow{F_3}| = MD = 60\\sqrt{3}\\text{ N}$.',
+                explanation: 'Đường chéo lớn $MD$ của hình thoi cạnh $60$ có góc $60^\\circ$ bằng $60\\sqrt{3}\\text{ N}$, nên $|\\vec{F}_3| = MD = 60\\sqrt{3}\\text{ N}$.',
               },
               {
                 id: 'd',
                 label: 'd',
-                statement: 'Góc hợp bởi lực $\\overrightarrow{F_3}$ và lực $\\overrightarrow{F_1}$ bằng $120^\\circ$.',
+                statement: 'Góc hợp bởi lực $\\vec{F}_3$ và lực $\\vec{F}_1$ bằng $120^\\circ$.',
                 isCorrect: false,
                 explanation: 'Tia $MD$ là phân giác của $\\widehat{AMB} = 60^\\circ$ nên $\\widehat{AMD} = 30^\\circ$. Tia $MC$ là tia đối của tia $MD$ nên $\\widehat{AMC} = 180^\\circ - 30^\\circ = 150^\\circ$.',
               },
@@ -1310,10 +1310,10 @@ export const CHAPTER_4_LESSONS_A: LessonCatalogItem[] = [
             number: 1,
             topic: 'Bài 8: Tính hợp lực của hai lực vuông góc (Bài 4.11 SBT trang 50)',
             prompt:
-              'Hai lực $\\overrightarrow{F_1}$ và $\\overrightarrow{F_2}$ có điểm đặt tại $O$, vuông góc với nhau và có độ lớn lần lượt là $60\\text{ N}$ và $80\\text{ N}$. Cường độ hợp lực $\\overrightarrow{F} = \\overrightarrow{F_1} + \\overrightarrow{F_2}$ bằng bao nhiêu Newton?',
+              'Hai lực $\\vec{F}_1$ và $\\vec{F}_2$ có điểm đặt tại $O$, vuông góc với nhau và có độ lớn lần lượt là $60\\text{ N}$ và $80\\text{ N}$. Cường độ hợp lực $\\overrightarrow{F} = \\vec{F}_1 + \\vec{F}_2$ bằng bao nhiêu Newton?',
             acceptableAnswers: ['100'],
             explanation:
-              'Vì $\\overrightarrow{F_1} \\perp \\overrightarrow{F_2}$ nên $|\\overrightarrow{F}| = \\sqrt{60^2 + 80^2} = 100\\text{ N}$.',
+              'Vì $\\vec{F}_1 \\perp \\vec{F}_2$ nên $|\\overrightarrow{F}| = \\sqrt{60^2 + 80^2} = 100\\text{ N}$.',
             pedagogicalTip: 'Áp dụng định lí Pythagore trong hình chữ nhật hợp lực.',
             points: 0.5,
           },
@@ -1364,22 +1364,22 @@ export const CHAPTER_4_LESSONS_A: LessonCatalogItem[] = [
             number: 1,
             topic: 'Bài 8: Giải bài toán cân bằng của ba lực đồng quy (Bài 4.12 SBT trang 51)',
             problemStatement:
-              'Cho ba lực $\\overrightarrow{F_1} = \\overrightarrow{MA}, \\overrightarrow{F_2} = \\overrightarrow{MB}, \\overrightarrow{F_3} = \\overrightarrow{MC}$ cùng tác động vào một vật tại điểm $M$ và vật đứng yên. Cho biết cường độ của $\\overrightarrow{F_1}, \\overrightarrow{F_2}$ đều bằng $2\\sqrt{3}\\text{ N}$ và góc $\\widehat{AMB} = 60^\\circ$.',
+              'Cho ba lực $\\vec{F}_1 = \\overrightarrow{MA}, \\vec{F}_2 = \\overrightarrow{MB}, \\vec{F}_3 = \\overrightarrow{MC}$ cùng tác động vào một vật tại điểm $M$ và vật đứng yên. Cho biết cường độ của $\\vec{F}_1, \\vec{F}_2$ đều bằng $2\\sqrt{3}\\text{ N}$ và góc $\\widehat{AMB} = 60^\\circ$.',
             conclusionTarget:
-              'Hãy sắp xếp các bước giải sau để tính cường độ của lực $\\overrightarrow{F_3}$.',
+              'Hãy sắp xếp các bước giải sau để tính cường độ của lực $\\vec{F}_3$.',
             steps: [
               {
                 id: 'b8_d2_s1',
                 originalIndex: 1,
                 content:
-                  'Vì vật tại $M$ đứng yên nên hợp lực bằng $\\overrightarrow{0}$: $\\overrightarrow{F_1} + \\overrightarrow{F_2} + \\overrightarrow{F_3} = \\overrightarrow{0} \\Leftrightarrow \\overrightarrow{F_3} = -(\\overrightarrow{F_1} + \\overrightarrow{F_2})$.',
+                  'Vì vật tại $M$ đứng yên nên hợp lực bằng $\\overrightarrow{0}$: $\\vec{F}_1 + \\vec{F}_2 + \\vec{F}_3 = \\overrightarrow{0} \\Leftrightarrow \\vec{F}_3 = -(\\vec{F}_1 + \\vec{F}_2)$.',
                 roleDescription: 'Viết phương trình cân bằng lực tại M',
               },
               {
                 id: 'b8_d2_s2',
                 originalIndex: 2,
                 content:
-                  'Dựng hình bình hành $MADB$, theo quy tắc hình bình hành ta có $\\overrightarrow{MA} + \\overrightarrow{MB} = \\overrightarrow{MD}$, suy ra $|\\overrightarrow{F_3}| = |\\overrightarrow{MD}| = MD$.',
+                  'Dựng hình bình hành $MADB$, theo quy tắc hình bình hành ta có $\\overrightarrow{MA} + \\overrightarrow{MB} = \\overrightarrow{MD}$, suy ra $|\\vec{F}_3| = |\\overrightarrow{MD}| = MD$.',
                 roleDescription: 'Dựng hình bình hành hợp lực MADB',
               },
               {
@@ -1393,12 +1393,12 @@ export const CHAPTER_4_LESSONS_A: LessonCatalogItem[] = [
                 id: 'b8_d2_s4',
                 originalIndex: 4,
                 content:
-                  'Đường chéo $MD$ gấp đôi đường cao của tam giác đều $MAB$: $MD = 2 \\cdot \\frac{2\\sqrt{3}\\cdot \\sqrt{3}}{2} = 6$. Vậy cường độ của lực $\\overrightarrow{F_3}$ bằng $6\\text{ N}$.',
+                  'Đường chéo $MD$ gấp đôi đường cao của tam giác đều $MAB$: $MD = 2 \\cdot \\frac{2\\sqrt{3}\\cdot \\sqrt{3}}{2} = 6$. Vậy cường độ của lực $\\vec{F}_3$ bằng $6\\text{ N}$.',
                 roleDescription: 'Tính độ dài đường chéo MD và kết luận',
               },
             ],
             pedagogicalTip:
-              'Luôn dựng hình bình hành hợp lực của $\\overrightarrow{F_1}$ và $\\overrightarrow{F_2}$ để tính độ dài đường chéo.',
+              'Luôn dựng hình bình hành hợp lực của $\\vec{F}_1$ và $\\vec{F}_2$ để tính độ dài đường chéo.',
             teacherAnalysis:
               'Lời giải bám sát tuyệt đối Bài 4.12 trang 107 Sách bài tập Toán 10 Kết nối tri thức.',
             points: 2.0,
@@ -1566,7 +1566,7 @@ export const CHAPTER_4_LESSONS_A: LessonCatalogItem[] = [
             number: 8,
             topic: 'Bài 9: Điều kiện hai vectơ cùng phương',
             prompt:
-              'Cho hai vectơ không cùng phương $\\overrightarrow{e_1}, \\overrightarrow{e_2}$. Hai vectơ $\\overrightarrow{u} = 2\\overrightarrow{e_1} - 3\\overrightarrow{e_2}$ và $\\overrightarrow{v} = -4\\overrightarrow{e_1} + m\\overrightarrow{e_2}$ cùng phương khi và chỉ khi:',
+              'Cho hai vectơ không cùng phương $\\vec{e}_1, \\vec{e}_2$. Hai vectơ $\\overrightarrow{u} = 2\\vec{e}_1 - 3\\vec{e}_2$ và $\\overrightarrow{v} = -4\\vec{e}_1 + m\\vec{e}_2$ cùng phương khi và chỉ khi:',
             options: [
               { key: 'A', content: '$m = 6$' },
               { key: 'B', content: '$m = -6$' },
@@ -1576,7 +1576,7 @@ export const CHAPTER_4_LESSONS_A: LessonCatalogItem[] = [
             correctAnswer: 'A',
             explanation:
               'Hai vectơ $\\overrightarrow{u}, \\overrightarrow{v}$ cùng phương $\\Leftrightarrow \\frac{-4}{2} = \\frac{m}{-3} \\Leftrightarrow m = 6$ (khi đó $\\overrightarrow{v} = -2\\overrightarrow{u}$).',
-            pedagogicalTip: 'Hai vectơ biểu diễn qua cặp cơ sở không cùng phương $(\\overrightarrow{e_1}, \\overrightarrow{e_2})$ cùng phương khi các hệ số tỉ lệ với nhau.',
+            pedagogicalTip: 'Hai vectơ biểu diễn qua cặp cơ sở không cùng phương $(\\vec{e}_1, \\vec{e}_2)$ cùng phương khi các hệ số tỉ lệ với nhau.',
             points: 0.5,
           },
         ],
@@ -1706,10 +1706,10 @@ export const CHAPTER_4_LESSONS_A: LessonCatalogItem[] = [
             number: 4,
             topic: 'Bài 9: Lực đẩy Ác-si-mét tác dụng lên khúc gỗ (Bài 4.20 SBT trang 54)',
             prompt:
-              'Một khúc gỗ hình trụ nổi trên mặt nước khi cân bằng có một nửa thể tích chìm trong nước. Dưới tác dụng của trọng lực $\\overrightarrow{P}$ và lực đẩy Ác-si-mét $\\overrightarrow{F_A}$, ta có $\\overrightarrow{P} + \\overrightarrow{F_A} = \\overrightarrow{0}$ (Bài 4.20 SBT trang 54). Tính tỉ số $\\frac{d}{d\'}$ giữa trọng lượng riêng $d$ của nước và trọng lượng riêng $d\'$ của gỗ.',
+              'Một khúc gỗ hình trụ nổi trên mặt nước khi cân bằng có một nửa thể tích chìm trong nước. Dưới tác dụng của trọng lực $\\overrightarrow{P}$ và lực đẩy Ác-si-mét $\\vec{F}_A$, ta có $\\overrightarrow{P} + \\vec{F}_A = \\overrightarrow{0}$ (Bài 4.20 SBT trang 54). Tính tỉ số $\\frac{d}{d\'}$ giữa trọng lượng riêng $d$ của nước và trọng lượng riêng $d\'$ của gỗ.',
             acceptableAnswers: ['2'],
             explanation:
-              'Theo lời giải Bài 4.20 SBT trang 110: Khi cân bằng $|\\overrightarrow{P}| = |\\overrightarrow{F_A}| \\Leftrightarrow d\' \\cdot V = d \\cdot \\frac{V}{2} \\Leftrightarrow \\frac{d}{d\'} = 2$.',
+              'Theo lời giải Bài 4.20 SBT trang 110: Khi cân bằng $|\\overrightarrow{P}| = |\\vec{F}_A| \\Leftrightarrow d\' \\cdot V = d \\cdot \\frac{V}{2} \\Leftrightarrow \\frac{d}{d\'} = 2$.',
             pedagogicalTip: 'Lực đẩy Ác-si-mét có độ lớn bằng trọng lượng phần nước bị vật chiếm chỗ ($d \\cdot \\frac{V}{2}$).',
             points: 0.5,
           },

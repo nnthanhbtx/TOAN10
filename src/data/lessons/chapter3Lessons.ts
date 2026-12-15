@@ -8,7 +8,7 @@ export const CHAPTER_3_LESSONS: LessonCatalogItem[] = [
     topicTitle: 'Giá trị lượng giác của một góc từ 0° đến 180°',
     chapter: 'Chương III – Hệ thức lượng trong tam giác',
     keySummary:
-      'Định nghĩa giá trị lượng giác trên nửa đường tròn đơn vị M(x₀; y₀), liên hệ giữa hai góc phụ nhau và hai góc bù nhau, các hệ thức lượng giác cơ bản và ứng dụng thực tiễn (bám sát SBT Toán 10 KNTT trang 29–33).',
+      'Định nghĩa giá trị lượng giác trên nửa đường tròn đơn vị $M(x_0; y_0)$, liên hệ giữa hai góc phụ nhau và hai góc bù nhau, các hệ thức lượng giác cơ bản và ứng dụng thực tiễn (bám sát SBT Toán 10 KNTT trang 29–33).',
     practiceExams: [
       {
         id: 'de-on-bai-5-1',
@@ -342,7 +342,7 @@ export const CHAPTER_3_LESSONS: LessonCatalogItem[] = [
                 originalIndex: 3,
                 content:
                   'Áp dụng hệ thức lượng giác cơ bản $1 - \\cos^2\\alpha = \\sin^2\\alpha$, biểu thức trở thành $\\frac{\\sin^2\\alpha}{\\sin\\alpha(1 + \\cos\\alpha)}$.',
-                roleDescription: 'Thay 1 - cos²α = sin²α',
+                roleDescription: 'Thay $1 - \\cos^2\\alpha = \\sin^2\\alpha$',
               },
               {
                 id: 'b5_d1_s4',

@@ -179,7 +179,7 @@ export const SUPPLEMENTS_CH1_TO_3: Record<string, ExamSupplement> = {
             originalIndex: 4,
             content:
               'Đổi lượng từ $\\forall$ thành $\\exists$ và phủ định dấu $>$, ta được mệnh đề phủ định $\\overline{P}: "\\exists x \\in \\mathbb{R},\\ x^2 - 4x + 5 \\le 0"$.',
-            roleDescription: 'Phát biểu mệnh đề phủ định P̄',
+            roleDescription: 'Phát biểu mệnh đề phủ định $\\overline{P}$',
           },
         ],
         pedagogicalTip: 'Phủ định của dấu $>$ là dấu $\\le$, và phủ định của $\\forall$ là $\\exists$.',
@@ -451,7 +451,7 @@ export const SUPPLEMENTS_CH1_TO_3: Record<string, ExamSupplement> = {
             originalIndex: 1,
             content:
               'Giải phương trình $x^2 - 3x - 4 = 0$ trên tập số thực ta được hai nghiệm $x = -1$ hoặc $x = 4$.',
-            roleDescription: 'Tìm nghiệm của phương trình x² - 3x - 4 = 0',
+            roleDescription: 'Tìm nghiệm của phương trình $x^2 - 3x - 4 = 0$',
           },
           {
             id: 'b1_d2_q3_s2',
@@ -472,7 +472,7 @@ export const SUPPLEMENTS_CH1_TO_3: Record<string, ExamSupplement> = {
             originalIndex: 4,
             content:
               'Mệnh đề phủ định của $R$ là $\\overline{R}: "\\forall x \\in \\mathbb{Z},\\ x^2 - 3x - 4 \\ne 0"$ (và $\\overline{R}$ là mệnh đề sai).',
-            roleDescription: 'Viết mệnh đề phủ định R̄',
+            roleDescription: 'Viết mệnh đề phủ định $\\overline{R}$',
           },
         ],
         pedagogicalTip: 'Chú ý kiểm tra nghiệm tìm được có thuộc tập hợp đi kèm lượng từ ($\\mathbb{N}, \\mathbb{Z}, \\mathbb{Q}, \\mathbb{R}$) hay không.',
@@ -2125,7 +2125,7 @@ export const SUPPLEMENTS_CH1_TO_3: Record<string, ExamSupplement> = {
             originalIndex: 1,
             content:
               'Áp dụng hệ thức $\\sin^2\\alpha + \\cos^2\\alpha = 1$, ta có $\\sin^2\\alpha = 1 - \\left(-\\frac{1}{3}\\right)^2 = 1 - \\frac{1}{9} = \\frac{8}{9}$.',
-            roleDescription: 'Tính sin²α từ hệ thức cơ bản',
+            roleDescription: 'Tính $\\sin^2\\alpha$ từ hệ thức cơ bản',
           },
           {
             id: 'b5_d1_q2_s2',
@@ -2337,14 +2337,14 @@ export const SUPPLEMENTS_CH1_TO_3: Record<string, ExamSupplement> = {
             originalIndex: 1,
             content:
               'Biến đổi $\\sin^4\\alpha + \\cos^4\\alpha = (\\sin^2\\alpha + \\cos^2\\alpha)^2 - 2\\sin^2\\alpha\\cos^2\\alpha = 1 - 2\\sin^2\\alpha\\cos^2\\alpha$.',
-            roleDescription: 'Đưa sin⁴α + cos⁴α về tích sin²α cos²α',
+            roleDescription: 'Đưa $\\sin^4\\alpha + \\cos^4\\alpha$ về tích $\\sin^2\\alpha\\cos^2\\alpha$',
           },
           {
             id: 'b5_d2_q2_s2',
             originalIndex: 2,
             content:
               'Biến đổi $\\sin^6\\alpha + \\cos^6\\alpha = (\\sin^2\\alpha + \\cos^2\\alpha)^3 - 3\\sin^2\\alpha\\cos^2\\alpha(\\sin^2\\alpha + \\cos^2\\alpha) = 1 - 3\\sin^2\\alpha\\cos^2\\alpha$.',
-            roleDescription: 'Đưa sin⁶α + cos⁶α về tích sin²α cos²α',
+            roleDescription: 'Đưa $\\sin^6\\alpha + \\cos^6\\alpha$ về tích $\\sin^2\\alpha\\cos^2\\alpha$',
           },
           {
             id: 'b5_d2_q2_s3',
@@ -2607,14 +2607,14 @@ export const SUPPLEMENTS_CH1_TO_3: Record<string, ExamSupplement> = {
             originalIndex: 3,
             content:
               'Thay công thức đường trung tuyến $m_a^2 = \\frac{b^2 + c^2}{2} - \\frac{a^2}{4}$ và $m_b^2 = \\frac{a^2 + c^2}{2} - \\frac{b^2}{4}$ vào đẳng thức $4(m_a^2 + m_b^2) = 9c^2$.',
-            roleDescription: 'Thay công thức m_a² và m_b² theo a, b, c',
+            roleDescription: 'Thay công thức $m_a^2$ và $m_b^2$ theo $a, b, c$',
           },
           {
             id: 'b6_d1_q3_s4',
             originalIndex: 4,
             content:
               'Thu gọn biểu thức: $4\\left(\\frac{a^2 + b^2}{4} + c^2\\right) = 9c^2 \\Leftrightarrow a^2 + b^2 + 4c^2 = 9c^2 \\Leftrightarrow a^2 + b^2 = 5c^2$ (điều phải chứng minh).',
-            roleDescription: 'Thu gọn đại số và kết luận a² + b² = 5c²',
+            roleDescription: 'Thu gọn đại số và kết luận $a^2 + b^2 = 5c^2$',
           },
         ],
         pedagogicalTip: 'Tổng $m_a^2 + m_b^2 = \\frac{a^2 + b^2}{4} + c^2$ giúp rút gọn rất gọn gàng.',
@@ -2812,7 +2812,7 @@ export const SUPPLEMENTS_CH1_TO_3: Record<string, ExamSupplement> = {
             originalIndex: 2,
             content:
               'Áp dụng định lí Côsin trong tam giác $ABC$: $BC^2 = AB^2 + AC^2 - 2\\cdot AB\\cdot AC\\cos 20^\\circ = 90^2 + 50^2 - 2\\cdot 90\\cdot 50\\cos 20^\\circ \\approx 2142{,}77$.',
-            roleDescription: 'Dùng định lí Côsin tính BC²',
+            roleDescription: 'Dùng định lí Côsin tính $BC^2$',
           },
           {
             id: 'b6_d2_q3_s3',
