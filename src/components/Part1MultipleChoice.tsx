@@ -103,10 +103,10 @@ export const Part1MultipleChoice: React.FC<Part1MultipleChoiceProps> = React.mem
                   {currentAnswer ? (
                     <div
                       className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
-                        isCorrect
-                          ? 'border-emerald-400/80 bg-emerald-500/20 text-emerald-300'
-                          : showSolution
-                          ? 'border-rose-400/80 bg-rose-500/20 text-rose-300'
+                        showSolution
+                          ? isCorrect
+                            ? 'border-emerald-400/80 bg-emerald-500/20 text-emerald-300'
+                            : 'border-rose-400/80 bg-rose-500/20 text-rose-300'
                           : 'border-amber-400/80 bg-amber-500/20 text-amber-200'
                       }`}
                     >

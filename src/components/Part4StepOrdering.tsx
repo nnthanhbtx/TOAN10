@@ -76,9 +76,9 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
   };
 
   // Move step up or down
-  const moveStep = (qId: string, index: number, direction: 'up' | 'down') => {
-    if (isQuestionLockedFn(qId)) return;
-    const currentOrder = answers[qId] || [];
+  const moveStep = (q: StepOrderingQuestion, index: number, direction: 'up' | 'down') => {
+    if (isQuestionLockedFn(q.id)) return;
+    const currentOrder = answers[q.id] || q.steps.map((s) => s.id);
     if (currentOrder.length === 0) return;
 
     const newOrder = [...currentOrder];
@@ -91,10 +91,10 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
     newOrder[index] = newOrder[targetIndex];
     newOrder[targetIndex] = temp;
 
-    const accepted = onOrderChange(qId, newOrder);
+    const accepted = onOrderChange(q.id, newOrder);
     if (accepted === false) return;
     playClickSound();
-    setSelectedSwapStep((prev) => ({ ...prev, [qId]: null }));
+    setSelectedSwapStep((prev) => ({ ...prev, [q.id]: null }));
   };
 
   // Chạm vào 2 bước để đổi vị trí cực nhanh bằng 1 ngón tay trên iPhone / Android
@@ -385,7 +385,7 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
                         >
                           <button
                             type="button"
-                            onClick={() => moveStep(q.id, index, 'up')}
+                            onClick={() => moveStep(q, index, 'up')}
                             disabled={index === 0}
                             className={`w-11 h-11 flex items-center justify-center rounded-xl border touch-manipulation select-none transition-transform duration-75 ${
                               index === 0
@@ -398,7 +398,7 @@ export const Part4StepOrdering: React.FC<Part4StepOrderingProps> = React.memo(({
                           </button>
                           <button
                             type="button"
-                            onClick={() => moveStep(q.id, index, 'down')}
+                            onClick={() => moveStep(q, index, 'down')}
                             disabled={index === orderedIds.length - 1}
                             className={`w-11 h-11 flex items-center justify-center rounded-xl border touch-manipulation select-none transition-transform duration-75 ${
                               index === orderedIds.length - 1

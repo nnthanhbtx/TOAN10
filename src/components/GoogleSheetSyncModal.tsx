@@ -144,13 +144,15 @@ export const GoogleSheetSyncModal: React.FC<GoogleSheetSyncModalProps> = ({
       'Tổng điểm',
       'Thời gian làm bài',
       'Xếp loại',
+      'Số lần vi phạm',
+      'Chi tiết vi phạm',
     ];
     const rows = entries.map((item, idx) => [
       idx + 1,
       new Date(item.submittedAt || Date.now()).toLocaleString('vi-VN', { hour12: false }),
       `"${(item.studentName || '').replace(/"/g, '""')}"`,
       `"${(item.className || '').replace(/"/g, '""')}"`,
-      `"Đề ${item.examTitle}"`,
+      `"${(/^đề\b/i.test((item.examTitle || '').trim()) ? item.examTitle : `Đề ${item.examTitle}`).replace(/"/g, '""')}"`,
       item.part1Score,
       item.part2Score,
       item.part3Score,
@@ -158,6 +160,8 @@ export const GoogleSheetSyncModal: React.FC<GoogleSheetSyncModalProps> = ({
       item.totalScore,
       `"${formatDurationVi(item.durationSeconds)}"`,
       `"${item.rank}"`,
+      Number(item.violationCount || 0),
+      `"${(item.violationDetails || 'Không vi phạm').replace(/"/g, '""')}"`,
     ]);
 
     const csvContent =
@@ -253,9 +257,9 @@ export const GoogleSheetSyncModal: React.FC<GoogleSheetSyncModalProps> = ({
                 </h3>
                 <ol className="space-y-2 text-xs sm:text-sm text-sky-100 leading-relaxed list-decimal list-inside">
                   <li>
-                    Mở file <strong>Google Sheet</strong> của thầy/cô $\rightarrow$ chọn menu{' '}
+                    Mở file <strong>Google Sheet</strong> của thầy/cô → chọn menu{' '}
                     <strong className="text-amber-300">Tiện ích mở rộng (Extensions)</strong>{' '}
-                    $\rightarrow$ <strong className="text-amber-300">Apps Script</strong>.
+                    → <strong className="text-amber-300">Apps Script</strong>.
                   </li>
                   <li>
                     Tại ô soạn thảo tệp <strong className="text-cyan-300">Mã.gs</strong>,{' '}
@@ -269,9 +273,9 @@ export const GoogleSheetSyncModal: React.FC<GoogleSheetSyncModalProps> = ({
                   <li>
                     Nhấn nút màu xanh{' '}
                     <strong className="text-sky-300">Triển khai (Deploy)</strong> ở góc trên bên
-                    phải $\rightarrow$ chọn{' '}
+                    phải → chọn{' '}
                     <strong className="text-amber-300">Tùy chọn triển khai mới</strong>{' '}
-                    $\rightarrow$ bấm biểu tượng bánh răng chọn{' '}
+                    → bấm biểu tượng bánh răng chọn{' '}
                     <strong className="text-amber-300">Ứng dụng web (Web app)</strong>:
                     <ul className="pl-6 mt-1 space-y-1 list-disc text-sky-200">
                       <li>
@@ -280,8 +284,8 @@ export const GoogleSheetSyncModal: React.FC<GoogleSheetSyncModalProps> = ({
                       <li>
                         Mục <em>Ai có quyền truy cập</em>: bắt buộc chọn{' '}
                         <strong className="text-emerald-300">Bất kỳ ai (Anyone)</strong>{' '}
-                        $\rightarrow$ bấm <strong>Triển khai</strong> (nếu Google hỏi cấp quyền: bấm{' '}
-                        <em>Ủy quyền truy cập $\rightarrow$ chọn tài khoản $\rightarrow$ Nâng cao (Advanced) $\rightarrow$ Đi tới Dự án... $\rightarrow$ Cho phép</em>).
+                        → bấm <strong>Triển khai</strong> (nếu Google hỏi cấp quyền: bấm{' '}
+                        <em>Ủy quyền truy cập → chọn tài khoản → Nâng cao (Advanced) → Đi tới Dự án... → Cho phép</em>).
                       </li>
                     </ul>
                   </li>

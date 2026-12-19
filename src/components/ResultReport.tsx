@@ -275,10 +275,10 @@ export const ResultReport: React.FC<ResultReportProps> = ({
           <div className="text-xs font-bold text-cyan-300">Phần I: Trắc nghiệm nhiều lựa chọn</div>
           <div className="text-2xl font-black font-mono text-white tabular-nums">
             {scoreDetail.part1Score}
-            <span className="text-sm text-sky-400 font-normal"> / 3.0đ</span>
+            <span className="text-sm text-sky-400 font-normal"> / {scoreDetail.part1Max}đ</span>
           </div>
           <div className="text-xs text-sky-300">
-            Đúng {scoreDetail.part1CorrectCount}/12 câu (0,25 điểm/câu)
+            Đúng {scoreDetail.part1CorrectCount}/{Math.round(scoreDetail.part1Max / 0.25)} câu (0,25 điểm/câu)
           </div>
         </div>
 
@@ -304,7 +304,7 @@ export const ResultReport: React.FC<ResultReportProps> = ({
             <span className="text-sm text-sky-400 font-normal"> / {scoreDetail.part3Max}đ</span>
           </div>
           <div className="text-xs text-sky-300">
-            Đúng {scoreDetail.part3CorrectCount}/4 câu (0,5 điểm/câu)
+            Đúng {scoreDetail.part3CorrectCount}/{Math.round(scoreDetail.part3Max / 0.5)} câu (0,5 điểm/câu)
           </div>
         </div>
 

@@ -431,14 +431,31 @@ export default function App() {
     timerElapsedSecondsRef.current = elapsed;
   }, []);
 
+  const shuffleStepIds = (steps: { id: string; originalIndex: number }[]): string[] => {
+    const sortedIds = steps
+      .slice()
+      .sort((a, b) => a.originalIndex - b.originalIndex)
+      .map((s) => s.id);
+    if (sortedIds.length <= 1) return sortedIds;
+    const shuffled = [...sortedIds];
+    for (let attempt = 0; attempt < 6; attempt++) {
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      if (shuffled.some((id, idx) => id !== sortedIds[idx])) {
+        return shuffled;
+      }
+    }
+    return [...sortedIds.slice(1), sortedIds[0]];
+  };
+
   // Initialize student answers
   const initializeAnswers = (exam: ExamSet): StudentAnswers => {
     const p4Answers: Record<string, string[]> = {};
     if (exam.part4) {
       exam.part4.forEach((q) => {
-        const ids = q.steps.map((s) => s.id);
-        const shuffled = [...ids].sort(() => Math.random() - 0.5);
-        p4Answers[q.id] = shuffled;
+        p4Answers[q.id] = shuffleStepIds(q.steps);
       });
     }
 
@@ -470,6 +487,34 @@ export default function App() {
     return initializeAnswers(currentExam);
   });
   const [scoreDetail, setScoreDetail] = useState<PartScoreDetail | null>(null);
+
+  // Đảm bảo mỗi khi currentExam thay đổi (ví dụ mở link ?exam=... hoặc tải đề tự tạo từ server),
+  // mọi câu Phần II và Phần IV của đề đều có trạng thái khởi tạo & xáo trộn đầy đủ.
+  useEffect(() => {
+    setAnswers((prev) => {
+      let changed = false;
+      const nextPart2 = { ...prev.part2 };
+      currentExam.part2.forEach((q) => {
+        if (!nextPart2[q.id]) {
+          nextPart2[q.id] = { a: null, b: null, c: null, d: null };
+          changed = true;
+        }
+      });
+      const nextPart4 = { ...prev.part4 };
+      (currentExam.part4 || []).forEach((q) => {
+        if (!Array.isArray(nextPart4[q.id]) || nextPart4[q.id].length !== q.steps.length) {
+          nextPart4[q.id] = shuffleStepIds(q.steps);
+          changed = true;
+        }
+      });
+      if (!changed) return prev;
+      return {
+        ...prev,
+        part2: nextPart2,
+        part4: nextPart4,
+      };
+    });
+  }, [currentExam]);
 
   // Save custom exams to localStorage for full offline persistence
   useEffect(() => {

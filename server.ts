@@ -211,10 +211,16 @@ async function startServer() {
     try {
       const savedCfg = readSheetConfig();
       const targetUrl = String(req.body?.webAppUrl || savedCfg.webAppUrl || '').trim();
-      const action = String(req.body?.action || 'test_connection');
+      const reqMethod = String(req.body?.method || 'POST').toUpperCase();
+      const bodyPayload =
+        req.body?.payload && typeof req.body.payload === 'object' ? req.body.payload : req.body;
+      const action = String(
+        bodyPayload?.action || (reqMethod === 'GET' ? 'fetch_entries' : 'test_connection')
+      );
 
       if (!targetUrl || !targetUrl.startsWith('https://script.google.com/')) {
         res.status(400).json({
+          ok: false,
           status: 'error',
           message:
             'URL Web App không hợp lệ. Để tự động ghi điểm học sinh vào Google Sheet, đường dẫn phải bắt đầu bằng https://script.google.com/macros/s/.../exec',
@@ -222,7 +228,7 @@ async function startServer() {
         return;
       }
 
-      if (action === 'fetch_entries') {
+      if (reqMethod === 'GET' || action === 'fetch_entries') {
         const getRes = await fetch(targetUrl, {
           method: 'GET',
           redirect: 'follow',
@@ -230,19 +236,31 @@ async function startServer() {
         const text = await getRes.text();
         try {
           const parsed = JSON.parse(text);
-          res.json(parsed);
+          const ok = parsed?.status === 'success' || Array.isArray(parsed) || Array.isArray(parsed?.entries);
+          res.json({
+            ok,
+            status: ok ? 'success' : 'error',
+            data: parsed,
+            entries: Array.isArray(parsed?.entries) ? parsed.entries : Array.isArray(parsed) ? parsed : [],
+            message: parsed?.message || (ok ? 'Đã tải dữ liệu từ Google Sheet thành công!' : 'Google Apps Script trả về lỗi.'),
+          });
         } catch {
-          res.json({ status: 'raw', text });
+          res.json({
+            ok: false,
+            status: 'raw',
+            data: text,
+            message: 'Phản hồi từ Google Apps Script không phải định dạng JSON hợp lệ. Hãy kiểm tra quyền truy cập "Bất kỳ ai" (Anyone).',
+          });
         }
         return;
       }
 
-      const payload: Record<string, any> = { action };
-      if (req.body?.entry) {
-        payload.entry = formatEntryForSheet(req.body.entry);
+      const forwardPayload: Record<string, any> = { action };
+      if (bodyPayload?.entry) {
+        forwardPayload.entry = formatEntryForSheet(bodyPayload.entry);
       }
-      if (Array.isArray(req.body?.entries)) {
-        payload.entries = req.body.entries.map(formatEntryForSheet);
+      if (Array.isArray(bodyPayload?.entries)) {
+        forwardPayload.entries = bodyPayload.entries.map(formatEntryForSheet);
       }
 
       const postRes = await fetch(targetUrl, {
@@ -251,21 +269,31 @@ async function startServer() {
         headers: {
           'Content-Type': 'text/plain;charset=utf-8',
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(forwardPayload),
       });
 
       const text = await postRes.text();
       try {
         const parsed = JSON.parse(text);
-        res.json(parsed);
+        const ok = parsed?.status === 'success';
+        res.json({
+          ok,
+          status: ok ? 'success' : 'error',
+          data: parsed,
+          message:
+            parsed?.message ||
+            (ok ? 'Đã gửi dữ liệu tới Google Sheet thành công!' : 'Google Apps Script trả về lỗi.'),
+        });
       } catch {
         if (postRes.ok) {
           res.json({
+            ok: true,
             status: 'success',
             message: 'Đã gửi dữ liệu tới Google Sheet thành công!',
           });
         } else {
           res.status(502).json({
+            ok: false,
             status: 'error',
             message:
               'Không nhận được phản hồi JSON từ Google Apps Script. Hãy kiểm tra quyền truy cập Web App là "Bất kỳ ai" (Anyone).',
@@ -274,6 +302,7 @@ async function startServer() {
       }
     } catch (err: any) {
       res.status(500).json({
+        ok: false,
         status: 'error',
         message: err?.message || 'Lỗi kết nối từ máy chủ tới Google Sheet.',
       });
@@ -427,7 +456,7 @@ async function startServer() {
       });
 
       const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-helium',
         contents: {
           parts: [
             {
@@ -477,7 +506,7 @@ async function startServer() {
   } else {
     const distPath = path.join(__dirname, 'dist');
     app.use(express.static(distPath));
-    app.get('*all', (_req, res) => {
+    app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
