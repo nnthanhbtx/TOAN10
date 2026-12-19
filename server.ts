@@ -1,4 +1,5 @@
 import express from 'express';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -15,6 +16,148 @@ const DATA_DIR = path.join(__dirname, 'server_data');
 const RESULTS_DB_FILE = path.join(DATA_DIR, 'server_exam_results.json');
 const CUSTOM_EXAMS_DB_FILE = path.join(DATA_DIR, 'server_custom_exams.json');
 const SHEET_CONFIG_FILE = path.join(DATA_DIR, 'server_sheet_config.json');
+const TEACHER_AUTH_FILE = path.join(DATA_DIR, 'server_teacher_auth.json');
+
+const TEACHER_TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
+const EPHEMERAL_SESSION_KEY = crypto.randomBytes(32);
+
+interface StoredTeacherAuth {
+  salt: string;
+  hash: string;
+  createdAt: string;
+}
+
+function readStoredTeacherAuth(): StoredTeacherAuth | null {
+  try {
+    if (!fs.existsSync(TEACHER_AUTH_FILE)) return null;
+    const raw = fs.readFileSync(TEACHER_AUTH_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (typeof parsed?.salt === 'string' && typeof parsed?.hash === 'string') {
+      return parsed as StoredTeacherAuth;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function getTeacherSigningKey(): Buffer {
+  const explicitSecret = (process.env.TEACHER_SESSION_SECRET || '').trim();
+  if (explicitSecret) {
+    return crypto.createHash('sha256').update(explicitSecret).digest();
+  }
+  const envPass = (process.env.TEACHER_PASSWORD || '').trim();
+  if (envPass) {
+    return crypto
+      .createHmac('sha256', 'toan10-teacher-session-signing-v1')
+      .update(envPass)
+      .digest();
+  }
+  return EPHEMERAL_SESSION_KEY;
+}
+
+function isTeacherAuthConfigured(): boolean {
+  return Boolean((process.env.TEACHER_PASSWORD || '').trim()) || Boolean(readStoredTeacherAuth());
+}
+
+function verifyTeacherPasswordInput(input: string): { ok: boolean; needsSetup: boolean } {
+  const envPass = (process.env.TEACHER_PASSWORD || '').trim();
+  if (envPass) {
+    const hInput = crypto.createHash('sha256').update(input, 'utf8').digest();
+    const hEnv = crypto.createHash('sha256').update(envPass, 'utf8').digest();
+    return { ok: crypto.timingSafeEqual(hInput, hEnv), needsSetup: false };
+  }
+
+  const stored = readStoredTeacherAuth();
+  if (!stored) {
+    return { ok: false, needsSetup: true };
+  }
+
+  try {
+    const derived = crypto.scryptSync(input, stored.salt, 64);
+    const expected = Buffer.from(stored.hash, 'hex');
+    if (derived.length !== expected.length) {
+      return { ok: false, needsSetup: false };
+    }
+    return { ok: crypto.timingSafeEqual(derived, expected), needsSetup: false };
+  } catch {
+    return { ok: false, needsSetup: false };
+  }
+}
+
+function signTeacherSessionToken(): { token: string; expiresAt: number } {
+  const now = Date.now();
+  const expiresAt = now + TEACHER_TOKEN_TTL_MS;
+  const payload = Buffer.from(
+    JSON.stringify({ role: 'teacher', iat: now, exp: expiresAt }),
+    'utf8'
+  ).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', getTeacherSigningKey())
+    .update(payload)
+    .digest('base64url');
+  return { token: `${payload}.${sig}`, expiresAt };
+}
+
+function verifyTeacherSessionToken(token: string): boolean {
+  if (!token) return false;
+  const parts = token.split('.');
+  if (parts.length !== 2) return false;
+  const [payloadB64, sigB64] = parts;
+  if (!payloadB64 || !sigB64) return false;
+
+  try {
+    const expectedSig = crypto
+      .createHmac('sha256', getTeacherSigningKey())
+      .update(payloadB64)
+      .digest('base64url');
+    const sigBuf = Buffer.from(sigB64, 'utf8');
+    const expBuf = Buffer.from(expectedSig, 'utf8');
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      return false;
+    }
+    const decoded = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    return (
+      decoded &&
+      decoded.role === 'teacher' &&
+      typeof decoded.exp === 'number' &&
+      decoded.exp > Date.now()
+    );
+  } catch {
+    return false;
+  }
+}
+
+function extractBearerFromRequest(req: express.Request): string {
+  const header = String(req.headers.authorization || '');
+  if (!header.startsWith('Bearer ')) return '';
+  return header.slice(7).trim();
+}
+
+function requireTeacherAuth(
+  req: express.Request,
+  res: express.Response,
+  next: express.NextFunction
+): void {
+  const token = extractBearerFromRequest(req);
+  if (!verifyTeacherSessionToken(token)) {
+    res.status(401).json({
+      status: 'error',
+      message: 'Chỉ tài khoản Giáo viên đã đăng nhập mới được phép thực hiện thao tác này.',
+    });
+    return;
+  }
+  next();
+}
+
+function isAllowedGoogleAppsScriptUrl(rawUrl: string): boolean {
+  try {
+    const u = new URL(rawUrl.trim());
+    return u.protocol === 'https:' && u.hostname === 'script.google.com';
+  } catch {
+    return false;
+  }
+}
 
 function ensureDataDir(): void {
   if (!fs.existsSync(DATA_DIR)) {
@@ -100,7 +243,7 @@ async function forwardEntriesToGoogleSheet(
   entries: any[]
 ): Promise<{ ok: boolean; message: string }> {
   const cleanUrl = (webAppUrl || '').trim();
-  if (!cleanUrl || !cleanUrl.startsWith('https://script.google.com/')) {
+  if (!cleanUrl || !isAllowedGoogleAppsScriptUrl(cleanUrl)) {
     return {
       ok: false,
       message: 'Chưa cấu hình URL Web App Google Apps Script (https://script.google.com/macros/s/.../exec).',
@@ -189,19 +332,124 @@ async function startServer() {
 
   app.use(express.json({ limit: '35mb' }));
 
+  // 0a. API xác thực tài khoản Giáo viên (kiểm tra phía máy chủ, không lưu mật khẩu ở client)
+  app.get('/api/teacher-auth', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const token = extractBearerFromRequest(req);
+    const configured = isTeacherAuthConfigured();
+    res.json({
+      ok: true,
+      configured,
+      needsSetup: !configured,
+      authenticated: configured ? verifyTeacherSessionToken(token) : false,
+      platform: 'node',
+    });
+  });
+
+  app.post('/api/teacher-auth', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const action = String(req.body?.action || 'login');
+
+    if (action === 'logout') {
+      res.json({ ok: true });
+      return;
+    }
+
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (!password || password.length > 128) {
+      res.status(400).json({ ok: false, message: 'Vui lòng nhập mật khẩu giáo viên hợp lệ.' });
+      return;
+    }
+
+    if (action === 'setup') {
+      if (isTeacherAuthConfigured()) {
+        res.status(409).json({
+          ok: false,
+          message: 'Mật khẩu giáo viên đã được thiết lập trước đó. Vui lòng đăng nhập.',
+        });
+        return;
+      }
+      if (password.trim().length < 8) {
+        res.status(400).json({
+          ok: false,
+          message: 'Mật khẩu giáo viên cần có tối thiểu 8 ký tự.',
+        });
+        return;
+      }
+      try {
+        ensureDataDir();
+        const salt = crypto.randomBytes(16).toString('hex');
+        const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+        const record: StoredTeacherAuth = {
+          salt,
+          hash,
+          createdAt: new Date().toISOString(),
+        };
+        fs.writeFileSync(TEACHER_AUTH_FILE, JSON.stringify(record, null, 2), {
+          encoding: 'utf8',
+          flag: 'wx',
+        });
+        const { token, expiresAt } = signTeacherSessionToken();
+        res.json({ ok: true, token, expiresAt, role: 'teacher' });
+      } catch (err: any) {
+        if (err?.code === 'EEXIST') {
+          res.status(409).json({
+            ok: false,
+            message: 'Mật khẩu giáo viên đã được thiết lập trước đó. Vui lòng đăng nhập.',
+          });
+          return;
+        }
+        res.status(500).json({
+          ok: false,
+          message: 'Không thể lưu thiết lập mật khẩu giáo viên.',
+        });
+      }
+      return;
+    }
+
+    const check = verifyTeacherPasswordInput(password);
+    if (check.needsSetup) {
+      res.status(503).json({
+        ok: false,
+        needsSetup: true,
+        platform: 'node',
+        message: 'Chưa thiết lập mật khẩu giáo viên trên máy chủ. Hãy tạo mật khẩu lần đầu.',
+      });
+      return;
+    }
+
+    if (!check.ok) {
+      res.status(401).json({
+        ok: false,
+        message: 'Mật khẩu giáo viên không chính xác. Vui lòng thử lại.',
+      });
+      return;
+    }
+
+    const { token, expiresAt } = signTeacherSessionToken();
+    res.json({ ok: true, token, expiresAt, role: 'teacher' });
+  });
+
   // 0. API lưu cấu hình URL Google Sheet trên máy chủ để mọi thiết bị học sinh đều tự động gửi điểm về đúng Google Sheet của giáo viên
   app.get('/api/sheet-config', (_req, res) => {
     const cfg = readSheetConfig();
     res.json({ status: 'success', ...cfg });
   });
 
-  app.post('/api/sheet-config', (req, res) => {
+  app.post('/api/sheet-config', requireTeacherAuth, (req, res) => {
     const current = readSheetConfig();
-    const nextUrl =
+    const rawNextUrl =
       typeof req.body?.webAppUrl === 'string' ? req.body.webAppUrl.trim() : current.webAppUrl;
+    if (rawNextUrl && !isAllowedGoogleAppsScriptUrl(rawNextUrl)) {
+      res.status(400).json({
+        status: 'error',
+        message: 'URL Web App Google Sheet không hợp lệ.',
+      });
+      return;
+    }
     const nextAutoSync =
       req.body?.autoSync !== undefined ? Boolean(req.body.autoSync) : current.autoSync;
-    const saved = { webAppUrl: nextUrl, autoSync: nextAutoSync };
+    const saved = { webAppUrl: rawNextUrl, autoSync: nextAutoSync };
     writeSheetConfig(saved);
     res.json({ status: 'success', ...saved });
   });
@@ -218,7 +466,7 @@ async function startServer() {
         bodyPayload?.action || (reqMethod === 'GET' ? 'fetch_entries' : 'test_connection')
       );
 
-      if (!targetUrl || !targetUrl.startsWith('https://script.google.com/')) {
+      if (!targetUrl || !isAllowedGoogleAppsScriptUrl(targetUrl)) {
         res.status(400).json({
           ok: false,
           status: 'error',
@@ -364,7 +612,7 @@ async function startServer() {
 
       if (
         targetSheetUrl &&
-        targetSheetUrl.startsWith('https://script.google.com/') &&
+        isAllowedGoogleAppsScriptUrl(targetSheetUrl) &&
         sheetCfg.autoSync !== false &&
         (newlyAdded.length > 0 || incoming.length > 0)
       ) {
@@ -388,7 +636,7 @@ async function startServer() {
     }
   });
 
-  app.delete('/api/exam-results/:id', (req, res) => {
+  app.delete('/api/exam-results/:id', requireTeacherAuth, (req, res) => {
     const targetId = String(req.params.id || '');
     const current = readJsonArrayFile(RESULTS_DB_FILE);
     const filtered = current.filter((item) => String(item?.id) !== targetId);
@@ -396,7 +644,7 @@ async function startServer() {
     res.json({ status: 'success', total: filtered.length });
   });
 
-  app.delete('/api/exam-results', (_req, res) => {
+  app.delete('/api/exam-results', requireTeacherAuth, (_req, res) => {
     writeJsonArrayFile(RESULTS_DB_FILE, []);
     res.json({ status: 'success', total: 0 });
   });
@@ -407,7 +655,7 @@ async function startServer() {
     res.json({ status: 'success', exams });
   });
 
-  app.post('/api/custom-exams', (req, res) => {
+  app.post('/api/custom-exams', requireTeacherAuth, (req, res) => {
     try {
       const current = readJsonArrayFile(CUSTOM_EXAMS_DB_FILE);
       const map = new Map<string, any>();
@@ -432,7 +680,7 @@ async function startServer() {
     }
   });
 
-  app.post('/api/parse-pdf', async (req, res) => {
+  app.post('/api/parse-pdf', requireTeacherAuth, async (req, res) => {
     try {
       const { base64Pdf } = req.body;
       if (!base64Pdf || typeof base64Pdf !== 'string') {

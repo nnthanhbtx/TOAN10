@@ -1,4 +1,5 @@
 import { LeaderboardEntry } from '../types/exam';
+import { getTeacherAuthHeaders } from './teacherAuth';
 
 export const GOOGLE_SHEET_URL_STORAGE_KEY = 'math10_google_sheet_webapp_url_v1';
 export const GOOGLE_SHEET_AUTO_SYNC_STORAGE_KEY = 'math10_google_sheet_auto_sync_v1';
@@ -387,7 +388,10 @@ export function saveGoogleSheetUrl(url: string): void {
   try {
     void fetch('/api/sheet-config', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...getTeacherAuthHeaders(),
+      },
       body: JSON.stringify({ webAppUrl: clean }),
     })
       .then((res) => {
@@ -420,7 +424,10 @@ export function saveAutoSyncSheet(enabled: boolean): void {
   try {
     void fetch('/api/sheet-config', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...getTeacherAuthHeaders(),
+      },
       body: JSON.stringify({ autoSync: enabled }),
     })
       .then((res) => {
@@ -1226,7 +1233,10 @@ export async function fetchResultsFromServer(): Promise<LeaderboardEntry[]> {
 export async function deleteResultOnServer(id: string): Promise<void> {
   if (serverApiState === 'unavailable') return;
   try {
-    const res = await fetch(`/api/exam-results/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    const res = await fetch(`/api/exam-results/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { ...getTeacherAuthHeaders() },
+    });
     if (res.status === 404 || res.status === 405) {
       serverApiState = 'unavailable';
     }
@@ -1238,7 +1248,10 @@ export async function deleteResultOnServer(id: string): Promise<void> {
 export async function clearAllResultsOnServer(): Promise<void> {
   if (serverApiState === 'unavailable') return;
   try {
-    const res = await fetch('/api/exam-results', { method: 'DELETE' });
+    const res = await fetch('/api/exam-results', {
+      method: 'DELETE',
+      headers: { ...getTeacherAuthHeaders() },
+    });
     if (res.status === 404 || res.status === 405) {
       serverApiState = 'unavailable';
     }
@@ -1252,7 +1265,10 @@ export async function pushCustomExamToServer(exam: unknown): Promise<void> {
   try {
     const res = await fetch('/api/custom-exams', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...getTeacherAuthHeaders(),
+      },
       body: JSON.stringify({ exam }),
     });
     if (res.status === 404 || res.status === 405) {

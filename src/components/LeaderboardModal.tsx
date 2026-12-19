@@ -86,6 +86,7 @@ interface LeaderboardModalProps {
   onMergeEntriesFromSheet?: (sheetEntries: LeaderboardEntry[]) => void;
   lastSyncedAt?: string;
   onSyncLiveNow?: () => Promise<void> | void;
+  readOnly?: boolean;
 }
 
 const computeQuartile = (sorted: number[], p: number): number => {
@@ -119,8 +120,11 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
   onMergeEntriesFromSheet,
   lastSyncedAt = '',
   onSyncLiveNow,
+  readOnly = false,
 }) => {
-  const [activeTab, setActiveTab] = useState<'stats' | 'leaderboard'>('stats');
+  const [activeTab, setActiveTab] = useState<'stats' | 'leaderboard'>(
+    readOnly ? 'leaderboard' : 'stats'
+  );
   const [examFilter, setExamFilter] = useState<string>('all');
   const [classFilter, setClassFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -178,7 +182,16 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
     if (defaultStudentClass) setNewClass(defaultStudentClass);
   }, [defaultStudentName, defaultStudentClass]);
 
-  // Đồng bộ trực tiếp mỗi 5 giây khi giáo viên đang mở cửa sổ Thống Kê Kết Quả
+  useEffect(() => {
+    if (readOnly) {
+      setActiveTab('leaderboard');
+      setShowAddForm(false);
+      setExpandedEntryId(null);
+      setConfirmReset(false);
+    }
+  }, [readOnly, isOpen]);
+
+  // Đồng bộ trực tiếp mỗi 5 giây khi giáo viên đang mở cửa sổ Thống Kê Kết Quả (học sinh chỉ tải 1 lần khi mở xem)
   useEffect(() => {
     if (!isOpen) return;
 
@@ -203,9 +216,10 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
     };
 
     void refreshLive();
+    if (readOnly) return;
     const intervalId = window.setInterval(refreshLive, 5000);
     return () => window.clearInterval(intervalId);
-  }, [isOpen, webAppUrl, onMergeEntriesFromSheet, onSyncLiveNow]);
+  }, [isOpen, readOnly, webAppUrl, onMergeEntriesFromSheet, onSyncLiveNow]);
 
   const distinctClasses = useMemo(() => {
     const set = new Set<string>();
@@ -716,23 +730,29 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-base sm:text-xl font-extrabold text-white tracking-tight truncate">
-                  Thống Kê Kết Quả Làm Bài & Bảng Xếp Hạng
+                  {readOnly
+                    ? 'Bảng Xếp Hạng Vinh Danh (Chỉ Xem)'
+                    : 'Thống Kê Kết Quả Làm Bài & Bảng Xếp Hạng'}
                 </h2>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-                  <Radio className="w-3 h-3 animate-pulse text-emerald-400" />
-                  <span>
-                    Trực tiếp mỗi 5s{lastSyncedAt ? ` · ${lastSyncedAt}` : ''}
+                {!readOnly && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                    <Radio className="w-3 h-3 animate-pulse text-emerald-400" />
+                    <span>
+                      Trực tiếp mỗi 5s{lastSyncedAt ? ` · ${lastSyncedAt}` : ''}
+                    </span>
                   </span>
-                </span>
+                )}
               </div>
               <p className="text-xs text-sky-300 mt-0.5 truncate">
-                Tự động thu bài học sinh tức thì từ link Vercel & Google Sheet — Thống kê phổ điểm, tứ phân vị, theo lớp và từng đề
+                {readOnly
+                  ? 'Giao diện Học sinh chỉ xem bảng xếp hạng — không thể chỉnh sửa hoặc xoá dữ liệu'
+                  : 'Tự động thu bài học sinh tức thì từ link Vercel & Google Sheet — Thống kê phổ điểm, tứ phân vị, theo lớp và từng đề'}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            {onOpenGoogleSheetSync && (
+            {!readOnly && onOpenGoogleSheetSync && (
               <button
                 type="button"
                 onClick={onOpenGoogleSheetSync}
@@ -744,14 +764,16 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => setShowAddForm((prev) => !prev)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Nhập điểm thủ công</span>
-            </button>
+            {!readOnly && (
+              <button
+                type="button"
+                onClick={() => setShowAddForm((prev) => !prev)}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Nhập điểm thủ công</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -764,39 +786,41 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
           </div>
         </div>
 
-        {/* 2 Tab Chuyển Nhanh: 1. Thống Kê Kết Quả (Google Drive) | 2. Bảng Xếp Hạng Vinh Danh */}
-        <div className="grid grid-cols-2 gap-2 px-4 sm:px-6 py-2.5 bg-[#060e22] border-b border-sky-900/80 shrink-0">
-          <button
-            type="button"
-            onClick={() => setActiveTab('stats')}
-            className={`min-h-[40px] py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold border transition-all flex items-center justify-center gap-2 ${
-              activeTab === 'stats'
-                ? 'bg-gradient-to-r from-emerald-400 to-cyan-400 text-[#040817] border-emerald-300 shadow-md'
-                : 'bg-[#0b1739] text-emerald-300 border-sky-800 hover:border-emerald-400/50'
-            }`}
-          >
-            <BarChart3 className="w-4 h-4 shrink-0" />
-            <span>1. Thống Kê Kết Quả (Google Drive)</span>
-          </button>
+        {/* 2 Tab Chuyển Nhanh (Chỉ hiển thị ở chế độ Giáo viên) */}
+        {!readOnly && (
+          <div className="grid grid-cols-2 gap-2 px-4 sm:px-6 py-2.5 bg-[#060e22] border-b border-sky-900/80 shrink-0">
+            <button
+              type="button"
+              onClick={() => setActiveTab('stats')}
+              className={`min-h-[40px] py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold border transition-all flex items-center justify-center gap-2 ${
+                activeTab === 'stats'
+                  ? 'bg-gradient-to-r from-emerald-400 to-cyan-400 text-[#040817] border-emerald-300 shadow-md'
+                  : 'bg-[#0b1739] text-emerald-300 border-sky-800 hover:border-emerald-400/50'
+              }`}
+            >
+              <BarChart3 className="w-4 h-4 shrink-0" />
+              <span>1. Thống Kê Kết Quả (Google Drive)</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('leaderboard')}
-            className={`min-h-[40px] py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold border transition-all flex items-center justify-center gap-2 ${
-              activeTab === 'leaderboard'
-                ? 'bg-gradient-to-r from-amber-400 to-orange-400 text-[#040817] border-amber-300 shadow-md'
-                : 'bg-[#0b1739] text-amber-300 border-sky-800 hover:border-amber-400/50'
-            }`}
-          >
-            <Trophy className="w-4 h-4 shrink-0" />
-            <span>2. Bảng Xếp Hạng ({filteredEntries.length})</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('leaderboard')}
+              className={`min-h-[40px] py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold border transition-all flex items-center justify-center gap-2 ${
+                activeTab === 'leaderboard'
+                  ? 'bg-gradient-to-r from-amber-400 to-orange-400 text-[#040817] border-amber-300 shadow-md'
+                  : 'bg-[#0b1739] text-amber-300 border-sky-800 hover:border-amber-400/50'
+              }`}
+            >
+              <Trophy className="w-4 h-4 shrink-0" />
+              <span>2. Bảng Xếp Hạng ({filteredEntries.length})</span>
+            </button>
+          </div>
+        )}
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto ios-scroll p-3.5 sm:p-6 space-y-5">
           {/* Manual Add Entry Form */}
-          {showAddForm && (
+          {!readOnly && showAddForm && (
             <form
               onSubmit={handleCreateEntry}
               className="p-4 sm:p-5 rounded-2xl bg-[#0b1739] border border-cyan-500/40 space-y-4 shadow-lg"
@@ -1754,7 +1778,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                   <option value="newest">Mới nộp gần nhất</option>
                   <option value="score_asc">Điểm thấp → cao</option>
                   <option value="duration_asc">Thời gian nhanh nhất</option>
-                  <option value="violations_desc">Vi phạm nhiều nhất</option>
+                  {!readOnly && <option value="violations_desc">Vi phạm nhiều nhất</option>}
                 </select>
               </div>
             </div>
@@ -1771,30 +1795,33 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                     </th>
                     <th className="py-3.5 px-4 text-center">Tổng Điểm</th>
                     <th className="py-3.5 px-3 text-center">Thời Gian</th>
-                    <th className="py-3.5 px-3 text-center">Giám Sát Thi</th>
+                    {!readOnly && <th className="py-3.5 px-3 text-center">Giám Sát Thi</th>}
                     <th className="py-3.5 px-3 text-center hidden sm:table-cell">Xếp Loại</th>
-                    <th className="py-3.5 px-3 text-center w-16">Thao tác</th>
+                    {!readOnly && <th className="py-3.5 px-3 text-center w-16">Thao tác</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-sky-900/60 text-xs sm:text-sm">
                   {displayedEntries.length === 0 ? (
                     <tr>
-                      <td colSpan={10} className="py-10 px-4 text-center text-sky-300">
-                        Chưa có dữ liệu kết quả làm bài. Hãy gửi link Vercel phía trên cho học sinh làm bài hoặc bấm <strong>"Cập nhật tức thì"</strong> để tải dữ liệu từ Google Sheet.
+                      <td colSpan={readOnly ? 8 : 10} className="py-10 px-4 text-center text-sky-300">
+                        {readOnly
+                          ? 'Chưa có kết quả nào trên Bảng Xếp Hạng.'
+                          : 'Chưa có dữ liệu kết quả làm bài. Hãy gửi link Vercel phía trên cho học sinh làm bài hoặc bấm "Cập nhật tức thì" để tải dữ liệu từ Google Sheet.'}
                       </td>
                     </tr>
                   ) : (
                     displayedEntries.map((entry, index) => {
                       const rankNum = index + 1;
                       const vCount = entry.violationCount || 0;
-                      const isExpanded = expandedEntryId === entry.id;
+                      const isExpanded = !readOnly && expandedEntryId === entry.id;
                       return (
                         <React.Fragment key={entry.id}>
                           <tr
-                            onClick={() =>
-                              setExpandedEntryId((prev) => (prev === entry.id ? null : entry.id))
-                            }
-                            className={`cursor-pointer transition-colors hover:bg-sky-900/30 ${
+                            onClick={() => {
+                              if (readOnly) return;
+                              setExpandedEntryId((prev) => (prev === entry.id ? null : entry.id));
+                            }}
+                            className={`${readOnly ? '' : 'cursor-pointer '}transition-colors hover:bg-sky-900/30 ${
                               entry.isCurrentUser ? 'bg-cyan-500/10' : ''
                             } ${isExpanded ? 'bg-sky-900/40' : ''}`}
                           >
@@ -1868,22 +1895,24 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                               {formatDuration(entry.durationSeconds)}
                             </td>
 
-                            <td className="py-3 px-3 text-center">
-                              {vCount > 0 ? (
-                                <span
-                                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40"
-                                  title={entry.violationDetails || `Vi phạm ${vCount} lần`}
-                                >
-                                  <ShieldAlert className="w-3 h-3 text-rose-400" />
-                                  <span>Vi phạm ({vCount})</span>
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                  <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                                  <span>0 lỗi</span>
-                                </span>
-                              )}
-                            </td>
+                            {!readOnly && (
+                              <td className="py-3 px-3 text-center">
+                                {vCount > 0 ? (
+                                  <span
+                                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                                    title={entry.violationDetails || `Vi phạm ${vCount} lần`}
+                                  >
+                                    <ShieldAlert className="w-3 h-3 text-rose-400" />
+                                    <span>Vi phạm ({vCount})</span>
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                    <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                                    <span>0 lỗi</span>
+                                  </span>
+                                )}
+                              </td>
+                            )}
 
                             <td className="py-3 px-3 text-center hidden sm:table-cell">
                               <span
@@ -1895,38 +1924,40 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                               </span>
                             </td>
 
-                            <td className="py-3 px-3 text-center">
-                              <div className="flex items-center justify-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setExpandedEntryId((prev) =>
-                                      prev === entry.id ? null : entry.id
-                                    );
-                                  }}
-                                  className="p-1.5 rounded-lg text-cyan-300 hover:bg-cyan-500/15 transition-colors"
-                                  title="Xem chi tiết bài làm"
-                                >
-                                  {isExpanded ? (
-                                    <ChevronUp className="w-4 h-4" />
-                                  ) : (
-                                    <ChevronDown className="w-4 h-4" />
-                                  )}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    onDeleteEntry(entry.id);
-                                  }}
-                                  className="p-1.5 rounded-lg text-sky-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
-                                  title="Xóa kết quả này"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              </div>
-                            </td>
+                            {!readOnly && (
+                              <td className="py-3 px-3 text-center">
+                                <div className="flex items-center justify-center gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setExpandedEntryId((prev) =>
+                                        prev === entry.id ? null : entry.id
+                                      );
+                                    }}
+                                    className="p-1.5 rounded-lg text-cyan-300 hover:bg-cyan-500/15 transition-colors"
+                                    title="Xem chi tiết bài làm"
+                                  >
+                                    {isExpanded ? (
+                                      <ChevronUp className="w-4 h-4" />
+                                    ) : (
+                                      <ChevronDown className="w-4 h-4" />
+                                    )}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onDeleteEntry(entry.id);
+                                    }}
+                                    className="p-1.5 rounded-lg text-sky-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                                    title="Xóa kết quả này"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </td>
+                            )}
                           </tr>
 
                           {isExpanded && (
@@ -1989,11 +2020,14 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
         {/* Modal Footer */}
         <div className="px-5 py-3.5 bg-[#09132e] border-t border-sky-800/70 flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="text-xs text-sky-300">
-            Dữ liệu kết quả làm bài được đồng bộ từ Google Drive / Google Sheet và lưu trữ ngoại tuyến trên thiết bị.
+            {readOnly
+              ? 'Chế độ Học sinh: Chỉ xem Bảng Xếp Hạng — dữ liệu được bảo vệ bởi tài khoản Giáo viên.'
+              : 'Dữ liệu kết quả làm bài được đồng bộ từ Google Drive / Google Sheet và lưu trữ ngoại tuyến trên thiết bị.'}
           </div>
 
           <div className="flex items-center gap-2 ml-auto">
-            {entries.length > 0 &&
+            {!readOnly &&
+              entries.length > 0 &&
               (!confirmReset ? (
                 <button
                   type="button"

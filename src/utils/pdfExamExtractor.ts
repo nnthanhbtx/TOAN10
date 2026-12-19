@@ -1,5 +1,6 @@
 import * as pdfjsLib from 'pdfjs-dist';
 import { normalizeMathExpressionsToLatex } from './mathLatexNormalizer';
+import { getTeacherAuthHeaders } from './teacherAuth';
 
 // Cấu hình worker cho pdfjs-dist trong Vite
 try {
@@ -151,6 +152,7 @@ export async function extractMathExamFromPdf(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...getTeacherAuthHeaders(),
       },
       body: JSON.stringify({ base64Pdf }),
     });

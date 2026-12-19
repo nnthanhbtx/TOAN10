@@ -11,6 +11,9 @@ import {
   WifiOff,
   Smartphone,
   BookOpen,
+  Lock,
+  ShieldCheck,
+  LogOut,
 } from 'lucide-react';
 import { ExamSet } from '../types/exam';
 import { isAudioEnabled, setAudioEnabled, playClickSound } from '../utils/audio';
@@ -37,6 +40,9 @@ interface HeaderProps {
   onChangeFontSize?: (size: 'normal' | 'large' | 'xlarge') => void;
   isOnline?: boolean;
   onOpenPWAInfo?: () => void;
+  isTeacher: boolean;
+  onOpenTeacherLogin: () => void;
+  onLogoutTeacher: () => void;
   headerRef?: React.RefObject<HTMLElement | null>;
 }
 
@@ -59,6 +65,9 @@ export const Header: React.FC<HeaderProps> = ({
   activeLessonLabel,
   isOnline = true,
   onOpenPWAInfo,
+  isTeacher,
+  onOpenTeacherLogin,
+  onLogoutTeacher,
   headerRef,
 }) => {
   const [soundOn, setSoundOn] = useState<boolean>(() => isAudioEnabled());
@@ -161,28 +170,32 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenImportWord}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/20 hover:text-white transition-all whitespace-nowrap font-bold"
-              title="Tạo đề bằng file Word (.docx) hoặc PDF (.pdf)"
-            >
-              <FileText className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Tạo Đề Word / PDF</span>
-            </button>
+            {isTeacher && (
+              <>
+                <button
+                  type="button"
+                  onClick={onOpenImportWord}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/20 hover:text-white transition-all whitespace-nowrap font-bold"
+                  title="Tạo đề bằng file Word (.docx) hoặc PDF (.pdf)"
+                >
+                  <FileText className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Tạo Đề Word / PDF</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={onOpenLeaderboard}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-400/50 hover:bg-amber-500/25 hover:text-white transition-all whitespace-nowrap font-bold shadow-xs"
-              title="Thống kê kết quả làm bài từ Google Drive & Bảng Xếp Hạng"
-            >
-              <Trophy className="w-3.5 h-3.5 text-amber-400" />
-              <span>Thống Kê Kết Quả</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-amber-400/25 text-amber-200 text-[10px] font-mono">
-                {leaderboardCount}
-              </span>
-            </button>
+                <button
+                  type="button"
+                  onClick={onOpenLeaderboard}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-400/50 hover:bg-amber-500/25 hover:text-white transition-all whitespace-nowrap font-bold shadow-xs"
+                  title="Thống kê kết quả làm bài từ Google Drive & Bảng Xếp Hạng"
+                >
+                  <Trophy className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Thống Kê Kết Quả</span>
+                  <span className="px-1.5 py-0.2 rounded-full bg-amber-400/25 text-amber-200 text-[10px] font-mono">
+                    {leaderboardCount}
+                  </span>
+                </button>
+              </>
+            )}
 
             <button
               type="button"
@@ -231,6 +244,29 @@ export const Header: React.FC<HeaderProps> = ({
                 <span>{isOnline ? 'App ĐT / Offline' : 'Đang Offline'}</span>
               </button>
             )}
+
+            {isTeacher ? (
+              <button
+                type="button"
+                onClick={onLogoutTeacher}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400/20 text-amber-200 border border-amber-400/60 hover:bg-rose-500/20 hover:text-rose-200 hover:border-rose-400/60 transition-all whitespace-nowrap font-extrabold"
+                title="Đang ở Giao diện Giáo viên — Bấm để đăng xuất về Giao diện Học sinh"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-300" />
+                <span>Giáo viên</span>
+                <LogOut className="w-3.5 h-3.5 opacity-80" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenTeacherLogin}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0b1739] text-sky-300 border border-sky-800/80 hover:border-amber-400/50 hover:text-amber-200 transition-all whitespace-nowrap font-bold"
+                title="Đăng nhập Giao diện Giáo viên (Quản lý đề thi & Thống kê kết quả)"
+              >
+                <Lock className="w-3.5 h-3.5 text-amber-400" />
+                <span>Giáo viên</span>
+              </button>
+            )}
           </nav>
 
           {/* Zone 3: Quick Icon Controls (Mobile < lg) + Primary Action (Desktop) */}
@@ -248,25 +284,29 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
               )}
 
-              <button
-                type="button"
-                onClick={onOpenImportWord}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-[#0b1739] border border-sky-800/60 text-cyan-300 active:bg-sky-900"
-                title="Tạo đề từ Word / PDF"
-                aria-label="Tạo đề từ Word / PDF"
-              >
-                <FileText className="w-4 h-4" />
-              </button>
+              {isTeacher && (
+                <>
+                  <button
+                    type="button"
+                    onClick={onOpenImportWord}
+                    className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-[#0b1739] border border-sky-800/60 text-cyan-300 active:bg-sky-900"
+                    title="Tạo đề từ Word / PDF"
+                    aria-label="Tạo đề từ Word / PDF"
+                  >
+                    <FileText className="w-4 h-4" />
+                  </button>
 
-              <button
-                type="button"
-                onClick={onOpenLeaderboard}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-300 active:bg-amber-500/30"
-                title="Bảng Xếp Hạng"
-                aria-label="Bảng Xếp Hạng"
-              >
-                <Trophy className="w-4 h-4" />
-              </button>
+                  <button
+                    type="button"
+                    onClick={onOpenLeaderboard}
+                    className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-300 active:bg-amber-500/30"
+                    title="Thống Kê Kết Quả & Bảng Xếp Hạng"
+                    aria-label="Thống Kê Kết Quả & Bảng Xếp Hạng"
+                  >
+                    <Trophy className="w-4 h-4" />
+                  </button>
+                </>
+              )}
 
               <button
                 type="button"
@@ -295,6 +335,29 @@ export const Header: React.FC<HeaderProps> = ({
                   aria-label="Chế độ Điện thoại & Offline"
                 >
                   {isOnline ? <Smartphone className="w-4 h-4" /> : <WifiOff className="w-4 h-4" />}
+                </button>
+              )}
+
+              {isTeacher ? (
+                <button
+                  type="button"
+                  onClick={onLogoutTeacher}
+                  className="min-w-[36px] min-h-[36px] px-2 flex items-center justify-center gap-1 rounded-xl bg-amber-400/20 border border-amber-400/60 text-amber-200 text-[11px] font-extrabold active:bg-rose-500/30"
+                  title="Đăng xuất Giáo viên về Giao diện Học sinh"
+                  aria-label="Đăng xuất Giáo viên"
+                >
+                  <ShieldCheck className="w-4 h-4 text-amber-300 shrink-0" />
+                  <LogOut className="w-3.5 h-3.5 shrink-0" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onOpenTeacherLogin}
+                  className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-[#0b1739] border border-sky-800/80 text-amber-400 active:bg-sky-900"
+                  title="Đăng nhập Giáo viên"
+                  aria-label="Đăng nhập Giáo viên"
+                >
+                  <Lock className="w-4 h-4" />
                 </button>
               )}
             </div>

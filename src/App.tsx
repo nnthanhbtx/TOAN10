@@ -33,6 +33,8 @@ import {
 } from './components/LeaderboardModal';
 import { PWAInstallModal } from './components/PWAInstallModal';
 import { GoogleSheetSyncModal } from './components/GoogleSheetSyncModal';
+import { TeacherLoginModal } from './components/TeacherLoginModal';
+import { logoutTeacher } from './utils/teacherAuth';
 import {
   DEFAULT_GOOGLE_SHEET_WEBAPP_URL,
   getSavedGoogleSheetUrl,
@@ -331,6 +333,8 @@ export default function App() {
     return new Set();
   });
 
+  const [isTeacher, setIsTeacher] = useState<boolean>(false);
+  const [isTeacherLoginOpen, setIsTeacherLoginOpen] = useState<boolean>(false);
   const [isImportWordOpen, setIsImportWordOpen] = useState(false);
   const [isLessonCatalogOpen, setIsLessonCatalogOpen] = useState(false);
   const [targetLessonForImport, setTargetLessonForImport] = useState<LessonCatalogItem | null>(
@@ -357,6 +361,16 @@ export default function App() {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
   const [studentInfoError, setStudentInfoError] = useState<string>('');
+
+  const handleLogoutTeacher = useCallback(() => {
+    void logoutTeacher();
+    setIsTeacher(false);
+    setIsImportWordOpen(false);
+    setIsGoogleSheetModalOpen(false);
+    setIsLeaderboardOpen(false);
+    setIncomingToast(null);
+    setTargetLessonForImport(null);
+  }, []);
 
   // Student info & Leaderboard state
   const [studentName, setStudentName] = useState<string>(() => {
@@ -863,8 +877,9 @@ export default function App() {
     resetSessionState(exam);
   };
 
-  // Xoá đề thi khỏi danh sách
+  // Xoá đề thi khỏi danh sách (chỉ dành cho Giáo viên)
   const handleDeleteExam = (examId: string) => {
+    if (!isTeacher) return;
     stopSpeech();
     const remaining = allExams.filter((e) => e.id !== examId);
     setAllExams(remaining);
@@ -873,16 +888,18 @@ export default function App() {
     resetSessionState(nextExam);
   };
 
-  // Khôi phục Đề mặc định
+  // Khôi phục Đề mặc định (chỉ dành cho Giáo viên)
   const handleRestoreDefaultExam = () => {
+    if (!isTeacher) return;
     stopSpeech();
     setAllExams(examSets);
     setSelectedExamId(examSets[0].id);
     resetSessionState(examSets[0]);
   };
 
-  // Áp dụng đề thi mới tạo từ file Word / PDF (hỗ trợ gắn vào danh mục Đề ôn của Bài học nếu đang chọn)
+  // Áp dụng đề thi mới tạo từ file Word / PDF (chỉ dành cho Giáo viên)
   const handleApplyWordExam = (newExam: ExamSet) => {
+    if (!isTeacher) return;
     stopSpeech();
     const enrichedExam: ExamSet = targetLessonForImport
       ? {
@@ -1124,10 +1141,11 @@ export default function App() {
     resetSessionState(currentExam);
   };
 
-  // Leaderboard helpers
+  // Leaderboard helpers (chỉ dành cho Giáo viên)
   const handleAddManualLeaderboardEntry = (
     entry: Omit<LeaderboardEntry, 'id' | 'submittedAt'>
   ) => {
+    if (!isTeacher) return;
     const created: LeaderboardEntry = {
       ...entry,
       id: `manual-${Date.now()}`,
@@ -1151,21 +1169,25 @@ export default function App() {
   };
 
   const handleDeleteLeaderboardEntry = (id: string) => {
+    if (!isTeacher) return;
     setLeaderboardEntries((prev) => prev.filter((item) => item.id !== id));
     void deleteResultOnServer(id);
   };
 
   const handleResetLeaderboardDefault = () => {
+    if (!isTeacher) return;
     setLeaderboardEntries(INITIAL_LEADERBOARD_ENTRIES);
     void clearAllResultsOnServer();
   };
 
   const handleChangeGoogleSheetUrl = (url: string) => {
+    if (!isTeacher) return;
     setGoogleSheetUrl(url);
     saveGoogleSheetUrl(url);
   };
 
   const handleChangeAutoSyncSheet = (enabled: boolean) => {
+    if (!isTeacher) return;
     setAutoSyncSheet(enabled);
     saveAutoSyncSheet(enabled);
   };
@@ -1234,42 +1256,38 @@ export default function App() {
     []
   );
 
-  // Tự động nhận Link giao đề cho học sinh (?exam=...&sheet=...) và khởi tạo cấu hình Google Sheet
+  // Tự động nhận Link giao đề cho học sinh (?exam=...&sheet=...) hoặc ?mode=teacher để mở đăng nhập GV
   useEffect(() => {
     let urlSheetParam = '';
     try {
       const params = new URLSearchParams(window.location.search);
       const sheetParam = params.get('sheet');
       const examParam = params.get('exam');
+      const modeParam = params.get('mode');
 
       if (sheetParam && sheetParam.startsWith('https://script.google.com/')) {
         urlSheetParam = sheetParam.trim();
         setGoogleSheetUrl(urlSheetParam);
-        saveGoogleSheetUrl(urlSheetParam);
         setAutoSyncSheet(true);
-        saveAutoSyncSheet(true);
       }
 
       if (examParam) {
         setSelectedExamId(examParam);
+      }
+
+      if (modeParam === 'teacher') {
+        setIsTeacherLoginOpen(true);
       }
     } catch {
       // ignore URL parse error
     }
 
     const localSavedUrl = urlSheetParam || getSavedGoogleSheetUrl();
-    if (localSavedUrl && localSavedUrl.startsWith('https://script.google.com/')) {
-      saveGoogleSheetUrl(localSavedUrl);
-    } else {
+    if (!localSavedUrl || !localSavedUrl.startsWith('https://script.google.com/')) {
       fetchServerSheetConfig()
         .then((cfg) => {
           if (cfg && cfg.webAppUrl && cfg.webAppUrl.startsWith('https://script.google.com/')) {
             setGoogleSheetUrl(cfg.webAppUrl);
-            try {
-              localStorage.setItem('math10_google_sheet_webapp_url_v1', cfg.webAppUrl);
-            } catch {
-              // ignore
-            }
             setAutoSyncSheet(cfg.autoSync);
           }
         })
@@ -1337,6 +1355,23 @@ export default function App() {
   );
 
   useEffect(() => {
+    const effectiveUrl = (googleSheetUrl || DEFAULT_GOOGLE_SHEET_WEBAPP_URL).trim();
+
+    if (!isTeacher) {
+      // Ở Giao diện Học sinh: chỉ gửi bù bài làm ngoại tuyến khi có mạng, không chạy polling thống kê của Giáo viên
+      const flushOnly = () => {
+        if (navigator.onLine) {
+          void flushPendingSheetSubmissions(effectiveUrl);
+        }
+      };
+      flushOnly();
+      window.addEventListener('online', flushOnly);
+      return () => {
+        window.removeEventListener('online', flushOnly);
+      };
+    }
+
+    // Ở Giao diện Giáo viên: đồng bộ trực tiếp mỗi 5 giây & hiển thị thông báo nổi tức thì khi học sinh nộp bài
     void syncLiveResultsNow(false);
 
     const intervalId = window.setInterval(() => {
@@ -1361,7 +1396,7 @@ export default function App() {
       window.removeEventListener('focus', handleVisibilityOrOnline);
       document.removeEventListener('visibilitychange', handleVisibilityOrOnline);
     };
-  }, [syncLiveResultsNow]);
+  }, [isTeacher, googleSheetUrl, syncLiveResultsNow]);
 
   const sortedAllEntries = useMemo(() => {
     return sortLeaderboardEntries(leaderboardEntries);
@@ -1572,6 +1607,7 @@ export default function App() {
     isViolationModalOpen ||
     isPWAInfoOpen ||
     isGoogleSheetModalOpen ||
+    isTeacherLoginOpen ||
     showSubmitConfirm;
 
   // Count answered questions accurately
@@ -1602,7 +1638,7 @@ export default function App() {
         allExams={allExams}
         activeLessonExams={activeLessonExams}
         onSelectExam={handleSelectExam}
-        onDeleteExam={handleDeleteExam}
+        onDeleteExam={isTeacher ? handleDeleteExam : undefined}
         examMode={examMode}
         onToggleExamMode={() => setExamMode((m) => (m === 'exam' ? 'practice' : 'exam'))}
         isStarted={isExamStarted}
@@ -1611,6 +1647,7 @@ export default function App() {
         onSubmitExam={() => setShowSubmitConfirm(true)}
         onResetExam={handleResetExam}
         onOpenImportWord={() => {
+          if (!isTeacher) return;
           setTargetLessonForImport(null);
           setIsImportWordOpen(true);
         }}
@@ -1626,8 +1663,30 @@ export default function App() {
         onChangeFontSize={setFontSize}
         isOnline={isOnline}
         onOpenPWAInfo={() => setIsPWAInfoOpen(true)}
+        isTeacher={isTeacher}
+        onOpenTeacherLogin={() => setIsTeacherLoginOpen(true)}
+        onLogoutTeacher={handleLogoutTeacher}
         headerRef={headerElRef}
       />
+
+      {/* Thanh trạng thái phân biệt rõ Giao diện Giáo viên đang hoạt động */}
+      {isTeacher && (
+        <div className="bg-amber-500/15 border-b border-amber-400/40 px-3 py-1.5 text-xs text-amber-200 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 no-print">
+          <span className="inline-flex items-center gap-1.5 font-bold">
+            <ShieldCheck className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            <span>
+              Đang ở <strong>Giao diện Giáo Viên</strong> (Toàn quyền tạo đề, thống kê tức thì & cấu hình)
+            </span>
+          </span>
+          <button
+            type="button"
+            onClick={handleLogoutTeacher}
+            className="underline decoration-amber-300/70 hover:text-white font-semibold"
+          >
+            Chuyển về Giao diện Học sinh
+          </button>
+        </div>
+      )}
 
       {/* Offline Banner Notification (hiển thị gọn gàng khi thiết bị tắt Wi-Fi / 4G) */}
       {!isOnline && (
@@ -1736,7 +1795,7 @@ export default function App() {
 
                 {/* Đồng hồ làm bài (CHỈ xuất hiện khi học sinh đã nhấn Bắt Đầu Làm Bài), Nút Báo Vi Phạm & Tuỳ chỉnh cỡ chữ */}
                 <div className="flex items-center justify-between sm:justify-end gap-2 flex-wrap">
-                  {allExams.length === 0 && (
+                  {isTeacher && allExams.length === 0 && (
                     <button
                       type="button"
                       onClick={handleRestoreDefaultExam}
@@ -2410,29 +2469,35 @@ export default function App() {
         selectedLessonId={selectedLessonId}
         onSelectLesson={setSelectedLessonId}
         onSelectPracticeExam={handleSelectLessonPracticeExam}
-        onOpenImportForLesson={(lesson) => {
-          setTargetLessonForImport(lesson);
-          setIsImportWordOpen(true);
-        }}
-      />
-
-      {/* Import Word Modal */}
-      <ImportWordModal
-        isOpen={isImportWordOpen}
-        onClose={() => {
-          setIsImportWordOpen(false);
-          setTargetLessonForImport(null);
-        }}
-        onApplyExam={handleApplyWordExam}
-        defaultTitle={
-          targetLessonForImport
-            ? `Đề ôn ${targetLessonForImport.name}`
-            : 'Đề tự luyện'
+        onOpenImportForLesson={
+          isTeacher
+            ? (lesson) => {
+                setTargetLessonForImport(lesson);
+                setIsImportWordOpen(true);
+              }
+            : undefined
         }
       />
 
-      {/* Thông báo nổi tức thì khi có học sinh từ thiết bị khác vừa nộp bài */}
-      {incomingToast && (
+      {/* Import Word Modal (Chỉ hiển thị khi Giáo viên đã đăng nhập) */}
+      {isTeacher && (
+        <ImportWordModal
+          isOpen={isImportWordOpen}
+          onClose={() => {
+            setIsImportWordOpen(false);
+            setTargetLessonForImport(null);
+          }}
+          onApplyExam={handleApplyWordExam}
+          defaultTitle={
+            targetLessonForImport
+              ? `Đề ôn ${targetLessonForImport.name}`
+              : 'Đề tự luyện'
+          }
+        />
+      )}
+
+      {/* Thông báo nổi tức thì khi có học sinh từ thiết bị khác vừa nộp bài (chỉ dành cho Giáo viên) */}
+      {isTeacher && incomingToast && (
         <div className="fixed top-20 right-3 sm:right-5 z-50 max-w-sm w-[calc(100vw-24px)] bg-[#07152e]/95 backdrop-blur-md border-2 border-emerald-400/70 rounded-2xl p-3.5 shadow-2xl animate-fadeIn no-print">
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-xl bg-emerald-400 text-[#04120e] flex items-center justify-center shrink-0 shadow-md">
@@ -2486,7 +2551,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Leaderboard & Google Drive Statistics Modal */}
+      {/* Leaderboard & Google Drive Statistics Modal (Chế độ Học sinh chỉ được xem Bảng Xếp Hạng, không chỉnh sửa) */}
       <LeaderboardModal
         isOpen={isLeaderboardOpen}
         onClose={() => setIsLeaderboardOpen(false)}
@@ -2500,26 +2565,40 @@ export default function App() {
         onDeleteEntry={handleDeleteLeaderboardEntry}
         onResetDefault={handleResetLeaderboardDefault}
         webAppUrl={googleSheetUrl}
-        onChangeWebAppUrl={handleChangeGoogleSheetUrl}
+        onChangeWebAppUrl={isTeacher ? handleChangeGoogleSheetUrl : undefined}
         onMergeEntriesFromSheet={(sheetEntries) => handleMergeEntriesFromSheet(sheetEntries, false)}
         lastSyncedAt={lastSyncedAt}
         onSyncLiveNow={() => syncLiveResultsNow(false)}
-        onOpenGoogleSheetSync={() => {
-          setIsLeaderboardOpen(false);
-          setIsGoogleSheetModalOpen(true);
-        }}
+        readOnly={!isTeacher}
+        onOpenGoogleSheetSync={
+          isTeacher
+            ? () => {
+                setIsLeaderboardOpen(false);
+                setIsGoogleSheetModalOpen(true);
+              }
+            : undefined
+        }
       />
 
-      {/* Google Sheet Sync & Code Guide Modal */}
-      <GoogleSheetSyncModal
-        isOpen={isGoogleSheetModalOpen}
-        onClose={() => setIsGoogleSheetModalOpen(false)}
-        webAppUrl={googleSheetUrl}
-        onChangeWebAppUrl={handleChangeGoogleSheetUrl}
-        autoSync={autoSyncSheet}
-        onChangeAutoSync={handleChangeAutoSyncSheet}
-        entries={leaderboardEntries}
-        onMergeEntriesFromSheet={handleMergeEntriesFromSheet}
+      {/* Google Sheet Sync & Code Guide Modal (Chỉ hiển thị khi Giáo viên đã đăng nhập) */}
+      {isTeacher && (
+        <GoogleSheetSyncModal
+          isOpen={isGoogleSheetModalOpen}
+          onClose={() => setIsGoogleSheetModalOpen(false)}
+          webAppUrl={googleSheetUrl}
+          onChangeWebAppUrl={handleChangeGoogleSheetUrl}
+          autoSync={autoSyncSheet}
+          onChangeAutoSync={handleChangeAutoSyncSheet}
+          entries={leaderboardEntries}
+          onMergeEntriesFromSheet={handleMergeEntriesFromSheet}
+        />
+      )}
+
+      {/* Teacher Login Modal */}
+      <TeacherLoginModal
+        isOpen={isTeacherLoginOpen}
+        onClose={() => setIsTeacherLoginOpen(false)}
+        onSuccess={() => setIsTeacher(true)}
       />
 
       {/* PWA & Offline Info Modal */}
