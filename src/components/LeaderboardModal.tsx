@@ -1,9 +1,13 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { ExamSet, LeaderboardEntry } from '../types/exam';
 import {
+  DEFAULT_VERCEL_APP_URL,
+  DEFAULT_GOOGLE_SHEET_WEBAPP_URL,
   fetchExamResultsFromGoogleDrive,
   parseResultsFromCsvOrJsonText,
   formatDurationVi,
+  formatSubmittedAtVi,
+  parseSubmittedAtMs,
   fetchResultsFromServer,
   buildStudentShareLink,
 } from '../utils/googleSheetWebhook';
@@ -18,7 +22,6 @@ import {
   Trash2,
   RotateCcw,
   Plus,
-  Sparkles,
   Users,
   Award,
   Filter,
@@ -40,6 +43,11 @@ import {
   Copy,
   Check,
   RefreshCw,
+  ArrowUpDown,
+  ChevronDown,
+  ChevronUp,
+  Radio,
+  BookOpen,
 } from 'lucide-react';
 
 export const INITIAL_LEADERBOARD_ENTRIES: LeaderboardEntry[] = [];
@@ -65,6 +73,7 @@ interface LeaderboardModalProps {
   onClose: () => void;
   entries: LeaderboardEntry[];
   allExams: ExamSet[];
+  allLessonPracticeExams?: ExamSet[];
   selectedExamId: string;
   defaultStudentName?: string;
   defaultStudentClass?: string;
@@ -75,13 +84,29 @@ interface LeaderboardModalProps {
   webAppUrl?: string;
   onChangeWebAppUrl?: (url: string) => void;
   onMergeEntriesFromSheet?: (sheetEntries: LeaderboardEntry[]) => void;
+  lastSyncedAt?: string;
+  onSyncLiveNow?: () => Promise<void> | void;
 }
+
+const computeQuartile = (sorted: number[], p: number): number => {
+  if (sorted.length === 0) return 0;
+  if (sorted.length === 1) return sorted[0];
+  const pos = (sorted.length - 1) * p;
+  const base = Math.floor(pos);
+  const rest = pos - base;
+  const val =
+    sorted[base + 1] !== undefined
+      ? sorted[base] + rest * (sorted[base + 1] - sorted[base])
+      : sorted[base];
+  return Math.round(val * 100) / 100;
+};
 
 export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
   isOpen,
   onClose,
   entries,
   allExams,
+  allLessonPracticeExams = [],
   selectedExamId,
   defaultStudentName = '',
   defaultStudentClass = '10A1',
@@ -92,26 +117,42 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
   webAppUrl = '',
   onChangeWebAppUrl,
   onMergeEntriesFromSheet,
+  lastSyncedAt = '',
+  onSyncLiveNow,
 }) => {
   const [activeTab, setActiveTab] = useState<'stats' | 'leaderboard'>('stats');
   const [examFilter, setExamFilter] = useState<string>('all');
   const [classFilter, setClassFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [sortMode, setSortMode] = useState<
+    'score_desc' | 'newest' | 'score_asc' | 'duration_asc' | 'violations_desc'
+  >('score_desc');
+  const [expandedEntryId, setExpandedEntryId] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState<boolean>(false);
   const [confirmReset, setConfirmReset] = useState<boolean>(false);
 
   // Google Drive / Sheet & Live Server sync states
-  const [driveUrlInput, setDriveUrlInput] = useState<string>(webAppUrl);
+  const [driveUrlInput, setDriveUrlInput] = useState<string>(
+    webAppUrl || DEFAULT_GOOGLE_SHEET_WEBAPP_URL
+  );
   const [isFetchingDrive, setIsFetchingDrive] = useState<boolean>(false);
   const [isSyncingServer, setIsSyncingServer] = useState<boolean>(false);
   const [copiedShareLink, setCopiedShareLink] = useState<boolean>(false);
   const [shareExamId, setShareExamId] = useState<string>(selectedExamId);
+  const [shareBaseOrigin, setShareBaseOrigin] = useState<string>(() => {
+    try {
+      const origin = window.location.origin;
+      if (origin.includes('vercel.app')) return origin;
+    } catch {
+      // ignore
+    }
+    return DEFAULT_VERCEL_APP_URL;
+  });
   const [driveStatus, setDriveStatus] = useState<{
     type: 'success' | 'error' | 'info';
     text: string;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const hasAutoFetchedRef = useRef<boolean>(false);
 
   // Form states for adding manual entry
   const [newName, setNewName] = useState<string>(defaultStudentName);
@@ -129,7 +170,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
   }, [selectedExamId]);
 
   useEffect(() => {
-    setDriveUrlInput(webAppUrl);
+    setDriveUrlInput(webAppUrl || DEFAULT_GOOGLE_SHEET_WEBAPP_URL);
   }, [webAppUrl, isOpen]);
 
   useEffect(() => {
@@ -137,48 +178,34 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
     if (defaultStudentClass) setNewClass(defaultStudentClass);
   }, [defaultStudentName, defaultStudentClass]);
 
-  // Tự động đồng bộ kết quả bài làm của học sinh từ máy chủ App (/api/exam-results) và Google Drive / Sheet
+  // Đồng bộ trực tiếp mỗi 5 giây khi giáo viên đang mở cửa sổ Thống Kê Kết Quả
   useEffect(() => {
-    if (!isOpen) {
-      hasAutoFetchedRef.current = false;
-      return;
-    }
+    if (!isOpen) return;
 
-    const syncFromServer = async () => {
+    const refreshLive = async () => {
+      if (!navigator.onLine) return;
+      if (onSyncLiveNow) {
+        await onSyncLiveNow();
+        return;
+      }
       if (!onMergeEntriesFromSheet) return;
-      const serverEntries = await fetchResultsFromServer();
-      if (serverEntries.length > 0) {
-        onMergeEntriesFromSheet(serverEntries);
+      const clean = (webAppUrl || DEFAULT_GOOGLE_SHEET_WEBAPP_URL).trim();
+      const [serverEntries, driveRes] = await Promise.all([
+        fetchResultsFromServer(),
+        clean ? fetchExamResultsFromGoogleDrive(clean) : Promise.resolve(null),
+      ]);
+      const combined: LeaderboardEntry[] = [];
+      if (driveRes && driveRes.ok && driveRes.entries) combined.push(...driveRes.entries);
+      if (serverEntries.length > 0) combined.push(...serverEntries);
+      if (combined.length > 0) {
+        onMergeEntriesFromSheet(combined);
       }
     };
 
-    void syncFromServer();
-    const intervalId = window.setInterval(syncFromServer, 6000);
-
-    const clean = webAppUrl.trim();
-    if (clean && !hasAutoFetchedRef.current && navigator.onLine && onMergeEntriesFromSheet) {
-      hasAutoFetchedRef.current = true;
-      setIsFetchingDrive(true);
-      fetchExamResultsFromGoogleDrive(clean)
-        .then((res) => {
-          if (res.ok && res.entries) {
-            onMergeEntriesFromSheet(res.entries);
-            setDriveStatus({
-              type: 'success',
-              text: res.message,
-            });
-          }
-        })
-        .catch(() => {
-          // ignore silent background refresh
-        })
-        .finally(() => {
-          setIsFetchingDrive(false);
-        });
-    }
-
+    void refreshLive();
+    const intervalId = window.setInterval(refreshLive, 5000);
     return () => window.clearInterval(intervalId);
-  }, [isOpen, webAppUrl, onMergeEntriesFromSheet]);
+  }, [isOpen, webAppUrl, onMergeEntriesFromSheet, onSyncLiveNow]);
 
   const distinctClasses = useMemo(() => {
     const set = new Set<string>();
@@ -193,13 +220,16 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
   const distinctExamsInEntries = useMemo(() => {
     const map = new Map<string, string>();
     allExams.forEach((ex) => map.set(ex.id, ex.title));
+    allLessonPracticeExams.forEach((ex) => {
+      if (!map.has(ex.id)) map.set(ex.id, ex.title);
+    });
     entries.forEach((e) => {
       if (!map.has(e.examId)) {
         map.set(e.examId, e.examTitle || e.examId);
       }
     });
     return Array.from(map.entries()).map(([id, title]) => ({ id, title }));
-  }, [allExams, entries]);
+  }, [allExams, allLessonPracticeExams, entries]);
 
   const filteredEntries = useMemo(() => {
     const filtered = entries.filter((item) => {
@@ -221,14 +251,52 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
     return sortLeaderboardEntries(filtered);
   }, [entries, examFilter, classFilter, searchQuery]);
 
-  // Tính toán bộ chỉ số thống kê chi tiết cho danh sách kết quả hiện tại
+  const displayedEntries = useMemo(() => {
+    const list = [...filteredEntries];
+    switch (sortMode) {
+      case 'newest':
+        return list.sort(
+          (a, b) => parseSubmittedAtMs(b.submittedAt) - parseSubmittedAtMs(a.submittedAt)
+        );
+      case 'score_asc':
+        return list.sort((a, b) =>
+          a.totalScore !== b.totalScore
+            ? a.totalScore - b.totalScore
+            : a.durationSeconds - b.durationSeconds
+        );
+      case 'duration_asc':
+        return list.sort((a, b) => a.durationSeconds - b.durationSeconds);
+      case 'violations_desc':
+        return list.sort((a, b) => {
+          const va = a.violationCount || 0;
+          const vb = b.violationCount || 0;
+          if (vb !== va) return vb - va;
+          return b.totalScore - a.totalScore;
+        });
+      case 'score_desc':
+      default:
+        return list;
+    }
+  }, [filteredEntries, sortMode]);
+
+  // Tính toán bộ chỉ số thống kê chi tiết đầy đủ cho danh sách kết quả hiện tại
   const statsSummary = useMemo(() => {
     const n = filteredEntries.length;
+    const emptyBins = Array.from({ length: 10 }, (_, idx) => ({
+      label: idx === 9 ? '9–10' : `${idx}–${idx + 1}`,
+      count: 0,
+      pct: 0,
+    }));
+
     if (n === 0) {
       return {
         count: 0,
         avgScore: 0,
         medianScore: 0,
+        stdDev: 0,
+        q1: 0,
+        q3: 0,
+        iqr: 0,
         maxScore: 0,
         minScore: 0,
         avgDurationSec: 0,
@@ -239,6 +307,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
         violationStudentCount: 0,
         totalViolations: 0,
         partAvg: { p1: 0, p2: 0, p3: 0, p4: 0 },
+        scoreBins: emptyBins,
         distribution: [
           { label: 'Xuất sắc (9.0 – 10đ)', short: '9.0 – 10', count: 0, pct: 0, color: 'bg-amber-400' },
           { label: 'Giỏi (8.0 – 8.99đ)', short: '8.0 – 8.99', count: 0, pct: 0, color: 'bg-cyan-400' },
@@ -254,6 +323,22 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
           min: number;
           passRate: number;
           goodRate: number;
+          violations: number;
+        }[],
+        byExam: [] as {
+          examId: string;
+          examTitle: string;
+          count: number;
+          avg: number;
+          max: number;
+          min: number;
+          passRate: number;
+          goodRate: number;
+          p1Avg: number;
+          p2Avg: number;
+          p3Avg: number;
+          p4Avg: number;
+          violations: number;
         }[],
       };
     }
@@ -261,10 +346,12 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
     const scores = filteredEntries.map((e) => e.totalScore).sort((a, b) => a - b);
     const sum = scores.reduce((acc, s) => acc + s, 0);
     const avgScore = Math.round((sum / n) * 100) / 100;
-    const medianScore =
-      n % 2 === 1
-        ? scores[Math.floor(n / 2)]
-        : Math.round(((scores[n / 2 - 1] + scores[n / 2]) / 2) * 100) / 100;
+    const medianScore = computeQuartile(scores, 0.5);
+    const q1 = computeQuartile(scores, 0.25);
+    const q3 = computeQuartile(scores, 0.75);
+    const iqr = Math.round((q3 - q1) * 100) / 100;
+    const variance = scores.reduce((acc, s) => acc + (s - avgScore) ** 2, 0) / n;
+    const stdDev = Math.round(Math.sqrt(variance) * 100) / 100;
     const maxScore = scores[n - 1];
     const minScore = scores[0];
 
@@ -298,6 +385,19 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
       Math.round(
         (filteredEntries.reduce((acc, e) => acc + (e.part4Score || 0), 0) / n) * 100
       ) / 100;
+
+    // 10-band score histogram (0-1, 1-2, ..., 9-10)
+    const binCounts = new Array<number>(10).fill(0);
+    scores.forEach((sc) => {
+      const clamped = Math.max(0, Math.min(10, sc));
+      const idx = clamped >= 10 ? 9 : Math.floor(clamped);
+      binCounts[idx]++;
+    });
+    const scoreBins = binCounts.map((count, idx) => ({
+      label: idx === 9 ? '9–10' : `${idx}–${idx + 1}`,
+      count,
+      pct: Math.round((count / n) * 1000) / 10,
+    }));
 
     const cXuatSac = filteredEntries.filter((e) => e.totalScore >= 9.0).length;
     const cGioi = filteredEntries.filter(
@@ -364,6 +464,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
         const cMin = Math.min(...list.map((i) => i.totalScore));
         const cPass = list.filter((i) => i.totalScore >= 5.0).length;
         const cGood = list.filter((i) => i.totalScore >= 8.0).length;
+        const cViol = list.reduce((acc, i) => acc + (i.violationCount || 0), 0);
         return {
           className: cls,
           count: cn,
@@ -372,14 +473,58 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
           min: cMin,
           passRate: Math.round((cPass / cn) * 1000) / 10,
           goodRate: Math.round((cGood / cn) * 1000) / 10,
+          violations: cViol,
         };
       })
       .sort((a, b) => b.avg - a.avg);
+
+    const examGroups = new Map<string, { title: string; list: LeaderboardEntry[] }>();
+    filteredEntries.forEach((e) => {
+      const key = e.examId || e.examTitle;
+      const existing = examGroups.get(key);
+      if (existing) {
+        existing.list.push(e);
+      } else {
+        examGroups.set(key, { title: e.examTitle || e.examId, list: [e] });
+      }
+    });
+
+    const byExam = Array.from(examGroups.entries())
+      .map(([exId, group]) => {
+        const list = group.list;
+        const en = list.length;
+        const eSum = list.reduce((acc, item) => acc + item.totalScore, 0);
+        const eMax = Math.max(...list.map((i) => i.totalScore));
+        const eMin = Math.min(...list.map((i) => i.totalScore));
+        const ePass = list.filter((i) => i.totalScore >= 5.0).length;
+        const eGood = list.filter((i) => i.totalScore >= 8.0).length;
+        const eViol = list.reduce((acc, i) => acc + (i.violationCount || 0), 0);
+        return {
+          examId: exId,
+          examTitle: group.title,
+          count: en,
+          avg: Math.round((eSum / en) * 100) / 100,
+          max: eMax,
+          min: eMin,
+          passRate: Math.round((ePass / en) * 1000) / 10,
+          goodRate: Math.round((eGood / en) * 1000) / 10,
+          p1Avg: Math.round((list.reduce((a, i) => a + (i.part1Score || 0), 0) / en) * 100) / 100,
+          p2Avg: Math.round((list.reduce((a, i) => a + (i.part2Score || 0), 0) / en) * 100) / 100,
+          p3Avg: Math.round((list.reduce((a, i) => a + (i.part3Score || 0), 0) / en) * 100) / 100,
+          p4Avg: Math.round((list.reduce((a, i) => a + (i.part4Score || 0), 0) / en) * 100) / 100,
+          violations: eViol,
+        };
+      })
+      .sort((a, b) => b.count - a.count);
 
     return {
       count: n,
       avgScore,
       medianScore,
+      stdDev,
+      q1,
+      q3,
+      iqr,
       maxScore,
       minScore,
       avgDurationSec,
@@ -390,8 +535,10 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
       violationStudentCount,
       totalViolations,
       partAvg: { p1: p1Avg, p2: p2Avg, p3: p3Avg, p4: p4Avg },
+      scoreBins,
       distribution,
       byClass,
+      byExam,
     };
   }, [filteredEntries]);
 
@@ -474,9 +621,9 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
       'Số lần vi phạm',
       'Chi tiết vi phạm',
     ];
-    const rows = filteredEntries.map((item, idx) => [
+    const rows = displayedEntries.map((item, idx) => [
       idx + 1,
-      `"${new Date(item.submittedAt || Date.now()).toLocaleString('vi-VN', { hour12: false })}"`,
+      `"${formatSubmittedAtVi(item.submittedAt).replace(/"/g, '""')}"`,
       `"${(item.studentName || '').replace(/"/g, '""')}"`,
       `"${(item.className || '').replace(/"/g, '""')}"`,
       `"${(item.examTitle || '').replace(/"/g, '""')}"`,
@@ -571,13 +718,15 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                 <h2 className="text-base sm:text-xl font-extrabold text-white tracking-tight truncate">
                   Thống Kê Kết Quả Làm Bài & Bảng Xếp Hạng
                 </h2>
-                <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                  <Sparkles className="w-3 h-3" />
-                  Đồng bộ Google Drive / Sheet
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                  <Radio className="w-3 h-3 animate-pulse text-emerald-400" />
+                  <span>
+                    Trực tiếp mỗi 5s{lastSyncedAt ? ` · ${lastSyncedAt}` : ''}
+                  </span>
                 </span>
               </div>
               <p className="text-xs text-sky-300 mt-0.5 truncate">
-                Tổng hợp kết quả làm bài từ Google Drive, phân tích phổ điểm, tỉ lệ đạt và xếp hạng học sinh
+                Tự động thu bài học sinh tức thì từ link Vercel & Google Sheet — Thống kê phổ điểm, tứ phân vị, theo lớp và từng đề
               </p>
             </div>
           </div>
@@ -800,45 +949,71 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
             </form>
           )}
 
-          {/* Khung Tạo Link Gửi Học Sinh Làm Bài & Tự Động Thu Bài Về App Trên Máy Giáo Viên */}
+          {/* Khung Tạo Link Vercel Gửi Học Sinh Làm Bài & Tự Động Thu Bài Tức Thì */}
           <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#0c1d47] via-[#091635] to-[#071126] border border-cyan-400/50 space-y-3 shadow-lg">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Share2 className="w-4 h-4 text-cyan-400 shrink-0" />
                 <span className="text-xs sm:text-sm font-extrabold text-cyan-300 uppercase tracking-wide">
-                  Gửi Link Cho Học Sinh Làm Bài — Tự Động Lưu Kết Quả Về App Trên Máy Của Thầy/Cô
+                  Gửi Link Vercel Cho Học Sinh — Trả Kết Quả Tức Thì Về Máy Thầy/Cô
                 </span>
               </div>
 
-              <button
-                type="button"
-                disabled={isSyncingServer}
-                onClick={async () => {
-                  setIsSyncingServer(true);
-                  const serverEntries = await fetchResultsFromServer();
-                  if (onMergeEntriesFromSheet && serverEntries.length > 0) {
-                    onMergeEntriesFromSheet(serverEntries);
-                  }
-                  if (driveUrlInput.trim()) {
-                    const driveRes = await fetchExamResultsFromGoogleDrive(driveUrlInput.trim());
-                    if (driveRes.ok && driveRes.entries && onMergeEntriesFromSheet) {
-                      onMergeEntriesFromSheet(driveRes.entries);
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const currentOrigin =
+                      typeof window !== 'undefined' ? window.location.origin : DEFAULT_VERCEL_APP_URL;
+                    setShareBaseOrigin((prev) =>
+                      prev === DEFAULT_VERCEL_APP_URL ? currentOrigin : DEFAULT_VERCEL_APP_URL
+                    );
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#071126] hover:bg-sky-900 text-sky-200 border border-sky-700 text-[11px] font-bold transition-colors"
+                  title="Chuyển đổi tên miền link gửi học sinh giữa Vercel và đường dẫn hiện tại"
+                >
+                  <span>
+                    {shareBaseOrigin === DEFAULT_VERCEL_APP_URL
+                      ? 'Đang dùng link Vercel'
+                      : 'Chuyển sang link Vercel'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isSyncingServer}
+                  onClick={async () => {
+                    setIsSyncingServer(true);
+                    let latestCount = entries.length;
+                    if (onSyncLiveNow) {
+                      await onSyncLiveNow();
+                    } else {
+                      const serverEntries = await fetchResultsFromServer();
+                      if (onMergeEntriesFromSheet && serverEntries.length > 0) {
+                        onMergeEntriesFromSheet(serverEntries);
+                        latestCount = Math.max(latestCount, serverEntries.length);
+                      }
+                      const cleanSheet = (driveUrlInput || webAppUrl || DEFAULT_GOOGLE_SHEET_WEBAPP_URL).trim();
+                      if (cleanSheet) {
+                        const driveRes = await fetchExamResultsFromGoogleDrive(cleanSheet);
+                        if (driveRes.ok && driveRes.entries && onMergeEntriesFromSheet) {
+                          onMergeEntriesFromSheet(driveRes.entries);
+                          latestCount = Math.max(latestCount, driveRes.entries.length);
+                        }
+                      }
                     }
-                  }
-                  setIsSyncingServer(false);
-                  setDriveStatus({
-                    type: 'success',
-                    text: `Đã cập nhật danh sách kết quả mới nhất học sinh vừa nộp về App (${Math.max(
-                      entries.length,
-                      serverEntries.length
-                    )} bài làm)!`,
-                  });
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/50 text-xs font-bold transition-colors"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${isSyncingServer ? 'animate-spin' : ''}`} />
-                <span>Cập nhật bài học sinh vừa nộp</span>
-              </button>
+                    setIsSyncingServer(false);
+                    setDriveStatus({
+                      type: 'success',
+                      text: `Đã cập nhật trực tiếp toàn bộ bài học sinh vừa nộp về App (${latestCount} bài làm)!`,
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/50 text-xs font-bold transition-colors"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isSyncingServer ? 'animate-spin' : ''}`} />
+                  <span>Cập nhật tức thì</span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
@@ -849,11 +1024,25 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                   className="w-full px-3 py-2.5 rounded-xl bg-[#050c1d] border border-sky-700/80 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-cyan-400"
                   title="Chọn đề thi muốn gửi link cho học sinh"
                 >
-                  {allExams.map((ex) => (
-                    <option key={ex.id} value={ex.id} className="bg-[#071126]">
-                      Giao đề: {ex.title}
-                    </option>
-                  ))}
+                  <option value="" className="bg-[#071126]">
+                    Trang chủ (Học sinh tự chọn đề)
+                  </option>
+                  <optgroup label="Đề ôn Kiểm tra & Tự tạo" className="bg-[#071126]">
+                    {allExams.map((ex) => (
+                      <option key={ex.id} value={ex.id} className="bg-[#071126]">
+                        Giao đề: {ex.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                  {allLessonPracticeExams.length > 0 && (
+                    <optgroup label="Đề ôn theo Bài 1 – Bài 27" className="bg-[#071126]">
+                      {allLessonPracticeExams.map((ex) => (
+                        <option key={ex.id} value={ex.id} className="bg-[#071126]">
+                          {ex.title}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
                 </select>
               </div>
 
@@ -861,7 +1050,11 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                 <input
                   type="text"
                   readOnly
-                  value={buildStudentShareLink(shareExamId, driveUrlInput || webAppUrl)}
+                  value={buildStudentShareLink(
+                    shareExamId,
+                    driveUrlInput || webAppUrl,
+                    shareBaseOrigin
+                  )}
                   className="w-full px-3 py-2.5 rounded-xl bg-[#050c1d] border border-sky-800 text-sky-200 text-xs font-mono select-all focus:outline-none"
                 />
               </div>
@@ -870,7 +1063,11 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    const link = buildStudentShareLink(shareExamId, driveUrlInput || webAppUrl);
+                    const link = buildStudentShareLink(
+                      shareExamId,
+                      driveUrlInput || webAppUrl,
+                      shareBaseOrigin
+                    );
                     void copyTextSafe(link);
                     setCopiedShareLink(true);
                     setTimeout(() => setCopiedShareLink(false), 2500);
@@ -893,7 +1090,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
             </div>
 
             <div className="text-[11px] text-sky-200/90 leading-relaxed">
-              Khi thầy/cô bấm <strong>Copy Link Gửi HS</strong> và gửi qua Zalo / Messenger / Nhóm lớp, học sinh mở link trên điện thoại sẽ vào thẳng đề thi đã chọn. Ngay khi học sinh bấm <strong>"Nộp Bài Thi"</strong>, điểm số, thời gian làm bài và cảnh báo vi phạm sẽ <strong>tự động gửi về lưu trực tiếp trong App trên máy của thầy/cô</strong> (đồng thời tự động ghi vào Google Sheet / Google Drive nếu đã gắn link).
+              Gửi link ngắn gọn trên qua Zalo / Messenger / Nhóm lớp. Khi học sinh làm bài trên điện thoại hoặc máy tính và bấm <strong>"Nộp Bài Thi"</strong>, hệ thống <strong>tự động gửi điểm chi tiết 4 phần, thời gian làm bài và nhật ký giám sát về Google Sheet & hiện thông báo tức thì trên máy thầy/cô sau vài giây</strong> (tự động lưu hàng đợi nếu máy học sinh mất mạng tạm thời).
             </div>
           </div>
 
@@ -1122,11 +1319,57 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                 </div>
               </div>
 
+              {/* Thanh Chỉ Số Thống Kê Toán Học Chi Tiết (Tứ phân vị Q1, Me, Q3, Khoảng tứ phân vị & Độ lệch chuẩn s) */}
+              {statsSummary.count > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 p-3.5 rounded-2xl bg-[#091532] border border-sky-800/70">
+                  <div className="p-2.5 rounded-xl bg-[#071126] border border-sky-900/70 text-center">
+                    <div className="text-[11px] text-sky-300 font-semibold">
+                      <InlineKatexText content="Tứ phân vị $Q_1$" />
+                    </div>
+                    <div className="text-base font-black font-mono text-white mt-0.5">
+                      {statsSummary.q1.toFixed(2)}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#071126] border border-cyan-500/30 text-center">
+                    <div className="text-[11px] text-cyan-300 font-semibold">
+                      <InlineKatexText content="Trung vị $M_e (Q_2)$" />
+                    </div>
+                    <div className="text-base font-black font-mono text-cyan-300 mt-0.5">
+                      {statsSummary.medianScore.toFixed(2)}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#071126] border border-sky-900/70 text-center">
+                    <div className="text-[11px] text-sky-300 font-semibold">
+                      <InlineKatexText content="Tứ phân vị $Q_3$" />
+                    </div>
+                    <div className="text-base font-black font-mono text-white mt-0.5">
+                      {statsSummary.q3.toFixed(2)}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#071126] border border-sky-900/70 text-center">
+                    <div className="text-[11px] text-amber-300 font-semibold">
+                      <InlineKatexText content="Khoảng $\Delta_Q = Q_3 - Q_1$" />
+                    </div>
+                    <div className="text-base font-black font-mono text-amber-300 mt-0.5">
+                      {statsSummary.iqr.toFixed(2)}
+                    </div>
+                  </div>
+                  <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-[#071126] border border-indigo-500/30 text-center">
+                    <div className="text-[11px] text-indigo-300 font-semibold">
+                      <InlineKatexText content="Độ lệch chuẩn $s$" />
+                    </div>
+                    <div className="text-base font-black font-mono text-indigo-300 mt-0.5">
+                      {statsSummary.stdDev.toFixed(2)}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Phổ Điểm & Điểm Trung Bình Theo 4 Phần Cấu Trúc Đề */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 {/* Biểu đồ phổ điểm theo xếp loại */}
                 <div className="lg:col-span-7 p-4 sm:p-5 rounded-2xl bg-[#0b1739] border border-sky-800/80 space-y-3.5 shadow-md">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-cyan-300 uppercase tracking-wide">
                       <BarChart3 className="w-4 h-4 text-cyan-400" />
                       <span>Phổ Điểm & Tỉ Lệ Xếp Loại Học Lực</span>
@@ -1215,6 +1458,142 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                 </div>
               </div>
 
+              {/* Biểu Đồ Phổ Điểm Chi Tiết 10 Mốc Điểm (0–1, 1–2, ..., 9–10) */}
+              {statsSummary.count > 0 && (
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#0b1739] border border-sky-800/80 space-y-3 shadow-md">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-emerald-300 uppercase tracking-wide">
+                      <BarChart3 className="w-4 h-4 text-emerald-400" />
+                      <span>Biểu Đồ Phổ Điểm Chi Tiết Theo Từng Mốc Điểm (0 – 10)</span>
+                    </div>
+                    <span className="text-[11px] text-sky-300">
+                      Đơn vị: số lượng học sinh ở từng khoảng điểm
+                    </span>
+                  </div>
+
+                  {(() => {
+                    const maxBinCount = Math.max(
+                      1,
+                      ...statsSummary.scoreBins.map((b) => b.count)
+                    );
+                    return (
+                      <div className="grid grid-cols-10 gap-1.5 sm:gap-2.5 items-end h-36 pt-5">
+                        {statsSummary.scoreBins.map((bin, idx) => {
+                          const heightPct =
+                            bin.count > 0
+                              ? Math.max(12, Math.round((bin.count / maxBinCount) * 100))
+                              : 3;
+                          const barColor =
+                            idx >= 9
+                              ? 'bg-amber-400'
+                              : idx >= 8
+                              ? 'bg-cyan-400'
+                              : idx >= 6
+                              ? 'bg-emerald-400'
+                              : idx >= 5
+                              ? 'bg-sky-400'
+                              : 'bg-rose-400/80';
+                          return (
+                            <div
+                              key={bin.label}
+                              className="flex flex-col items-center justify-end h-full gap-1"
+                              title={`Khoảng ${bin.label} điểm: ${bin.count} học sinh (${bin.pct}%)`}
+                            >
+                              <span className="text-[10px] sm:text-xs font-mono font-bold text-white">
+                                {bin.count > 0 ? bin.count : ''}
+                              </span>
+                              <div className="w-full flex-1 flex items-end justify-center bg-[#060d20] rounded-t-lg border border-sky-900/60 overflow-hidden">
+                                <div
+                                  className={`w-full rounded-t-md transition-all duration-300 ${barColor}`}
+                                  style={{ height: `${heightPct}%` }}
+                                />
+                              </div>
+                              <span className="text-[10px] sm:text-[11px] font-mono font-bold text-sky-300 whitespace-nowrap">
+                                {bin.label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+
+              {/* Bảng Thống Kê Chi Tiết Theo Từng Đề Thi */}
+              {statsSummary.byExam.length > 0 && (
+                <div className="rounded-2xl border border-sky-800/80 bg-[#0b1739] overflow-hidden shadow-md">
+                  <div className="px-4 py-3 bg-[#09132e] border-b border-sky-800/80 flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-amber-300 uppercase tracking-wide">
+                      <BookOpen className="w-4 h-4 text-amber-400" />
+                      <span>
+                        Bảng Thống Kê Chi Tiết Theo Từng Đề Thi ({statsSummary.byExam.length} đề)
+                      </span>
+                    </div>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                      <thead>
+                        <tr className="bg-[#071126] border-b border-sky-900 text-[11px] font-bold uppercase text-sky-300">
+                          <th className="py-2.5 px-4">Đề thi</th>
+                          <th className="py-2.5 px-3 text-center">Số lượt</th>
+                          <th className="py-2.5 px-3 text-center">Điểm TB</th>
+                          <th className="py-2.5 px-3 text-center hidden md:table-cell">
+                            TB 4 Phần (I / II / III / IV)
+                          </th>
+                          <th className="py-2.5 px-3 text-center">Cao / Thấp</th>
+                          <th className="py-2.5 px-3 text-center">Đạt ≥ 5đ</th>
+                          <th className="py-2.5 px-3 text-center">Giỏi–XS ≥ 8đ</th>
+                          <th className="py-2.5 px-3 text-center">Vi phạm</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-sky-900/60">
+                        {statsSummary.byExam.map((exRow) => (
+                          <tr key={exRow.examId} className="hover:bg-sky-900/30">
+                            <td className="py-2.5 px-4 font-extrabold text-cyan-200">
+                              {exRow.examTitle.toLowerCase().startsWith('đề')
+                                ? exRow.examTitle
+                                : `Đề ${exRow.examTitle}`}
+                            </td>
+                            <td className="py-2.5 px-3 text-center font-mono font-bold text-white">
+                              {exRow.count}
+                            </td>
+                            <td className="py-2.5 px-3 text-center font-mono font-black text-cyan-300">
+                              {exRow.avg.toFixed(2)}
+                            </td>
+                            <td className="py-2.5 px-3 text-center hidden md:table-cell font-mono text-xs text-sky-200">
+                              {exRow.p1Avg.toFixed(2)} / {exRow.p2Avg.toFixed(2)} /{' '}
+                              {exRow.p3Avg.toFixed(2)} / {exRow.p4Avg.toFixed(2)}
+                            </td>
+                            <td className="py-2.5 px-3 text-center font-mono text-xs">
+                              <span className="font-bold text-amber-300">
+                                {exRow.max.toFixed(2)}
+                              </span>
+                              <span className="text-sky-400"> / {exRow.min.toFixed(2)}</span>
+                            </td>
+                            <td className="py-2.5 px-3 text-center font-mono font-bold text-emerald-300">
+                              {exRow.passRate}%
+                            </td>
+                            <td className="py-2.5 px-3 text-center font-mono font-bold text-indigo-300">
+                              {exRow.goodRate}%
+                            </td>
+                            <td className="py-2.5 px-3 text-center font-mono font-bold">
+                              <span
+                                className={
+                                  exRow.violations > 0 ? 'text-rose-300' : 'text-emerald-300'
+                                }
+                              >
+                                {exRow.violations}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
               {/* Bảng Thống Kê Tổng Hợp Theo Từng Lớp */}
               {statsSummary.byClass.length > 0 && (
                 <div className="rounded-2xl border border-sky-800/80 bg-[#0b1739] overflow-hidden shadow-md">
@@ -1234,6 +1613,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                           <th className="py-2.5 px-3 text-center">Thấp nhất</th>
                           <th className="py-2.5 px-3 text-center">Tỉ lệ Đạt (≥ 5đ)</th>
                           <th className="py-2.5 px-3 text-center">Tỉ lệ Giỏi – XS (≥ 8đ)</th>
+                          <th className="py-2.5 px-3 text-center">Vi phạm</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-sky-900/60">
@@ -1259,6 +1639,15 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                             </td>
                             <td className="py-2.5 px-3 text-center font-mono font-bold text-indigo-300">
                               {clsRow.goodRate}%
+                            </td>
+                            <td className="py-2.5 px-3 text-center font-mono font-bold">
+                              <span
+                                className={
+                                  clsRow.violations > 0 ? 'text-rose-300' : 'text-emerald-300'
+                                }
+                              >
+                                {clsRow.violations}
+                              </span>
                             </td>
                           </tr>
                         ))}
@@ -1352,18 +1741,29 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
           <div className="rounded-2xl border border-sky-800/70 bg-[#0b1739] overflow-hidden shadow-lg">
             <div className="px-4 py-3 bg-[#09132e] border-b border-sky-800/80 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs sm:text-sm font-extrabold text-white uppercase tracking-wide">
-                Danh Sách Chi Tiết Kết Quả Làm Bài Của Học Sinh ({filteredEntries.length})
+                Danh Sách Chi Tiết Kết Quả Làm Bài Của Học Sinh ({displayedEntries.length})
               </span>
-              <span className="text-[11px] text-sky-300">
-                Sắp xếp theo Tổng điểm từ cao xuống thấp & Thời gian hoàn thành nhanh nhất
-              </span>
+              <div className="flex items-center gap-2">
+                <ArrowUpDown className="w-3.5 h-3.5 text-cyan-400" />
+                <select
+                  value={sortMode}
+                  onChange={(e) => setSortMode(e.target.value as typeof sortMode)}
+                  className="px-2.5 py-1 rounded-lg bg-[#071126] border border-sky-800 text-xs font-bold text-sky-200 focus:outline-none focus:border-cyan-400"
+                >
+                  <option value="score_desc">Điểm cao → thấp</option>
+                  <option value="newest">Mới nộp gần nhất</option>
+                  <option value="score_asc">Điểm thấp → cao</option>
+                  <option value="duration_asc">Thời gian nhanh nhất</option>
+                  <option value="violations_desc">Vi phạm nhiều nhất</option>
+                </select>
+              </div>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-[#071126] border-b border-sky-800/80 text-[11px] font-bold uppercase tracking-wider text-sky-300">
                     <th className="py-3.5 px-3 text-center w-14">Hạng</th>
-                    <th className="py-3.5 px-4">Họ và Tên Học Sinh</th>
+                    <th className="py-3.5 px-4">Họ và Tên · Giờ Nộp</th>
                     <th className="py-3.5 px-3 text-center">Lớp</th>
                     <th className="py-3.5 px-3">Đề Thi</th>
                     <th className="py-3.5 px-3 text-center hidden md:table-cell">
@@ -1373,132 +1773,210 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                     <th className="py-3.5 px-3 text-center">Thời Gian</th>
                     <th className="py-3.5 px-3 text-center">Giám Sát Thi</th>
                     <th className="py-3.5 px-3 text-center hidden sm:table-cell">Xếp Loại</th>
-                    <th className="py-3.5 px-3 text-center w-12">Xóa</th>
+                    <th className="py-3.5 px-3 text-center w-16">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-sky-900/60 text-xs sm:text-sm">
-                  {filteredEntries.length === 0 ? (
+                  {displayedEntries.length === 0 ? (
                     <tr>
                       <td colSpan={10} className="py-10 px-4 text-center text-sky-300">
-                        Chưa có dữ liệu kết quả làm bài. Hãy dán link bảng tính <strong>Google Drive / Google Sheet</strong> ở khung phía trên và bấm <strong>"Lấy Kết Quả Từ Google Drive"</strong> (hoặc chọn file .CSV / .JSON từ Drive) để xem thống kê chi tiết.
+                        Chưa có dữ liệu kết quả làm bài. Hãy gửi link Vercel phía trên cho học sinh làm bài hoặc bấm <strong>"Cập nhật tức thì"</strong> để tải dữ liệu từ Google Sheet.
                       </td>
                     </tr>
                   ) : (
-                    filteredEntries.map((entry, index) => {
+                    displayedEntries.map((entry, index) => {
                       const rankNum = index + 1;
                       const vCount = entry.violationCount || 0;
+                      const isExpanded = expandedEntryId === entry.id;
                       return (
-                        <tr
-                          key={entry.id}
-                          className={`transition-colors hover:bg-sky-900/30 ${
-                            entry.isCurrentUser ? 'bg-cyan-500/10' : ''
-                          }`}
-                        >
-                          <td className="py-3 px-3 text-center font-mono font-black">
-                            {rankNum === 1 ? (
-                              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-400 text-[#040817] text-xs font-black shadow-sm">
-                                1
-                              </span>
-                            ) : rankNum === 2 ? (
-                              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-200 text-[#040817] text-xs font-black">
-                                2
-                              </span>
-                            ) : rankNum === 3 ? (
-                              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-orange-400 text-[#040817] text-xs font-black">
-                                3
-                              </span>
-                            ) : (
-                              <span className="text-sky-300 font-bold">#{rankNum}</span>
-                            )}
-                          </td>
+                        <React.Fragment key={entry.id}>
+                          <tr
+                            onClick={() =>
+                              setExpandedEntryId((prev) => (prev === entry.id ? null : entry.id))
+                            }
+                            className={`cursor-pointer transition-colors hover:bg-sky-900/30 ${
+                              entry.isCurrentUser ? 'bg-cyan-500/10' : ''
+                            } ${isExpanded ? 'bg-sky-900/40' : ''}`}
+                          >
+                            <td className="py-3 px-3 text-center font-mono font-black">
+                              {rankNum === 1 && sortMode === 'score_desc' ? (
+                                <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-400 text-[#040817] text-xs font-black shadow-sm">
+                                  1
+                                </span>
+                              ) : rankNum === 2 && sortMode === 'score_desc' ? (
+                                <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-200 text-[#040817] text-xs font-black">
+                                  2
+                                </span>
+                              ) : rankNum === 3 && sortMode === 'score_desc' ? (
+                                <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-orange-400 text-[#040817] text-xs font-black">
+                                  3
+                                </span>
+                              ) : (
+                                <span className="text-sky-300 font-bold">#{rankNum}</span>
+                              )}
+                            </td>
 
-                          <td className="py-3 px-4 font-bold text-white">
-                            <div className="flex items-center gap-2">
-                              <span>{entry.studentName}</span>
-                              {entry.isCurrentUser && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
-                                  Bạn
+                            <td className="py-3 px-4 font-bold text-white">
+                              <div className="flex items-center gap-2">
+                                <span>{entry.studentName}</span>
+                                {entry.isCurrentUser && (
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+                                    Bạn
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[11px] font-normal text-sky-400 font-mono mt-0.5">
+                                Nộp lúc: {formatSubmittedAtVi(entry.submittedAt)}
+                              </div>
+                            </td>
+
+                            <td className="py-3 px-3 text-center">
+                              <span className="px-2.5 py-1 rounded-lg bg-[#071126] border border-sky-800/80 text-sky-200 text-xs font-semibold">
+                                {entry.className}
+                              </span>
+                            </td>
+
+                            <td className="py-3 px-3 text-cyan-300 font-semibold text-xs">
+                              {entry.examTitle.toLowerCase().startsWith('đề')
+                                ? entry.examTitle
+                                : `Đề ${entry.examTitle}`}
+                            </td>
+
+                            <td className="py-3 px-3 text-center hidden md:table-cell font-mono text-xs text-sky-200">
+                              <span className="px-1.5 py-0.5 rounded bg-[#071126] border border-sky-900">
+                                {entry.part1Score}
+                              </span>{' '}
+                              /{' '}
+                              <span className="px-1.5 py-0.5 rounded bg-[#071126] border border-sky-900">
+                                {entry.part2Score}
+                              </span>{' '}
+                              /{' '}
+                              <span className="px-1.5 py-0.5 rounded bg-[#071126] border border-sky-900">
+                                {entry.part3Score}
+                              </span>{' '}
+                              /{' '}
+                              <span className="px-1.5 py-0.5 rounded bg-[#071126] border border-sky-900">
+                                {entry.part4Score}
+                              </span>
+                            </td>
+
+                            <td className="py-3 px-4 text-center font-mono font-black text-base text-amber-300 tabular-nums">
+                              {entry.totalScore.toFixed(2)}
+                            </td>
+
+                            <td className="py-3 px-3 text-center font-mono text-xs text-sky-300">
+                              {formatDuration(entry.durationSeconds)}
+                            </td>
+
+                            <td className="py-3 px-3 text-center">
+                              {vCount > 0 ? (
+                                <span
+                                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                                  title={entry.violationDetails || `Vi phạm ${vCount} lần`}
+                                >
+                                  <ShieldAlert className="w-3 h-3 text-rose-400" />
+                                  <span>Vi phạm ({vCount})</span>
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                  <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                                  <span>0 lỗi</span>
                                 </span>
                               )}
-                            </div>
-                          </td>
+                            </td>
 
-                          <td className="py-3 px-3 text-center">
-                            <span className="px-2.5 py-1 rounded-lg bg-[#071126] border border-sky-800/80 text-sky-200 text-xs font-semibold">
-                              {entry.className}
-                            </span>
-                          </td>
-
-                          <td className="py-3 px-3 text-cyan-300 font-semibold text-xs">
-                            {entry.examTitle.toLowerCase().startsWith('đề')
-                              ? entry.examTitle
-                              : `Đề ${entry.examTitle}`}
-                          </td>
-
-                          <td className="py-3 px-3 text-center hidden md:table-cell font-mono text-xs text-sky-200">
-                            <span className="px-1.5 py-0.5 rounded bg-[#071126] border border-sky-900">
-                              {entry.part1Score}
-                            </span>{' '}
-                            /{' '}
-                            <span className="px-1.5 py-0.5 rounded bg-[#071126] border border-sky-900">
-                              {entry.part2Score}
-                            </span>{' '}
-                            /{' '}
-                            <span className="px-1.5 py-0.5 rounded bg-[#071126] border border-sky-900">
-                              {entry.part3Score}
-                            </span>{' '}
-                            /{' '}
-                            <span className="px-1.5 py-0.5 rounded bg-[#071126] border border-sky-900">
-                              {entry.part4Score}
-                            </span>
-                          </td>
-
-                          <td className="py-3 px-4 text-center font-mono font-black text-base text-amber-300 tabular-nums">
-                            {entry.totalScore.toFixed(2)}
-                          </td>
-
-                          <td className="py-3 px-3 text-center font-mono text-xs text-sky-300">
-                            {formatDuration(entry.durationSeconds)}
-                          </td>
-
-                          <td className="py-3 px-3 text-center">
-                            {vCount > 0 ? (
+                            <td className="py-3 px-3 text-center hidden sm:table-cell">
                               <span
-                                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40"
-                                title={entry.violationDetails || `Vi phạm ${vCount} lần`}
+                                className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${getRankBadgeStyle(
+                                  entry.rank
+                                )}`}
                               >
-                                <ShieldAlert className="w-3 h-3 text-rose-400" />
-                                <span>Vi phạm ({vCount})</span>
+                                {entry.rank}
                               </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                                <span>0 lỗi</span>
-                              </span>
-                            )}
-                          </td>
+                            </td>
 
-                          <td className="py-3 px-3 text-center hidden sm:table-cell">
-                            <span
-                              className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${getRankBadgeStyle(
-                                entry.rank
-                              )}`}
-                            >
-                              {entry.rank}
-                            </span>
-                          </td>
+                            <td className="py-3 px-3 text-center">
+                              <div className="flex items-center justify-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setExpandedEntryId((prev) =>
+                                      prev === entry.id ? null : entry.id
+                                    );
+                                  }}
+                                  className="p-1.5 rounded-lg text-cyan-300 hover:bg-cyan-500/15 transition-colors"
+                                  title="Xem chi tiết bài làm"
+                                >
+                                  {isExpanded ? (
+                                    <ChevronUp className="w-4 h-4" />
+                                  ) : (
+                                    <ChevronDown className="w-4 h-4" />
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onDeleteEntry(entry.id);
+                                  }}
+                                  className="p-1.5 rounded-lg text-sky-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                                  title="Xóa kết quả này"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
 
-                          <td className="py-3 px-3 text-center">
-                            <button
-                              type="button"
-                              onClick={() => onDeleteEntry(entry.id)}
-                              className="p-1.5 rounded-lg text-sky-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
-                              title="Xóa kết quả này"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </td>
-                        </tr>
+                          {isExpanded && (
+                            <tr className="bg-[#060f24]">
+                              <td colSpan={10} className="p-3.5 sm:p-4 border-t border-sky-900/70">
+                                <div className="grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
+                                  <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    <div className="p-2.5 rounded-xl bg-[#0b1739] border border-sky-800/70">
+                                      <div className="text-[11px] text-sky-300">Phần I (TN 4 chọn)</div>
+                                      <div className="font-mono font-black text-cyan-300 text-sm mt-0.5">
+                                        {entry.part1Score}đ
+                                      </div>
+                                    </div>
+                                    <div className="p-2.5 rounded-xl bg-[#0b1739] border border-sky-800/70">
+                                      <div className="text-[11px] text-sky-300">Phần II (Đúng/Sai)</div>
+                                      <div className="font-mono font-black text-emerald-300 text-sm mt-0.5">
+                                        {entry.part2Score}đ
+                                      </div>
+                                    </div>
+                                    <div className="p-2.5 rounded-xl bg-[#0b1739] border border-sky-800/70">
+                                      <div className="text-[11px] text-sky-300">Phần III (Trả lời ngắn)</div>
+                                      <div className="font-mono font-black text-amber-300 text-sm mt-0.5">
+                                        {entry.part3Score}đ
+                                      </div>
+                                    </div>
+                                    <div className="p-2.5 rounded-xl bg-[#0b1739] border border-sky-800/70">
+                                      <div className="text-[11px] text-sky-300">Phần IV (Tự luận)</div>
+                                      <div className="font-mono font-black text-indigo-300 text-sm mt-0.5">
+                                        {entry.part4Score}đ
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <div className="md:col-span-5 p-2.5 rounded-xl bg-[#0b1739] border border-sky-800/70 space-y-1">
+                                    <div className="flex items-center justify-between text-[11px] text-sky-300">
+                                      <span>Mã bài làm: <strong className="font-mono text-white">{entry.id}</strong></span>
+                                      <span>Xếp loại: <strong className="text-amber-300">{entry.rank}</strong></span>
+                                    </div>
+                                    <div className="text-[11px] text-sky-200 leading-relaxed">
+                                      <strong className={vCount > 0 ? 'text-rose-300' : 'text-emerald-300'}>
+                                        Nhật ký giám sát:
+                                      </strong>{' '}
+                                      {entry.violationDetails || 'Không vi phạm'}
+                                    </div>
+                                  </div>
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                        </React.Fragment>
                       );
                     })
                   )}

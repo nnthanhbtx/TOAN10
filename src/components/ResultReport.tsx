@@ -12,6 +12,9 @@ import {
   Clock,
   ShieldAlert,
   ShieldCheck,
+  CheckCircle2,
+  Loader2,
+  RefreshCw,
 } from 'lucide-react';
 import { formatDuration } from './LeaderboardModal';
 
@@ -24,6 +27,8 @@ interface ResultReportProps {
   rankPosition?: number;
   totalRanked?: number;
   violations?: ExamViolation[];
+  submitSyncStatus?: 'idle' | 'syncing' | 'synced' | 'queued';
+  onRetrySubmitSync?: () => void;
   onResetExam: () => void;
   onScrollToQuestions: () => void;
   onOpenLeaderboard?: () => void;
@@ -38,6 +43,8 @@ export const ResultReport: React.FC<ResultReportProps> = ({
   rankPosition,
   totalRanked,
   violations = [],
+  submitSyncStatus = 'idle',
+  onRetrySubmitSync,
   onResetExam,
   onScrollToQuestions,
   onOpenLeaderboard,
@@ -217,6 +224,31 @@ export const ResultReport: React.FC<ResultReportProps> = ({
                   Hạng #{rankPosition}
                   {totalRanked ? ` / ${totalRanked}` : ''} trên Bảng Xếp Hạng
                 </span>
+              </button>
+            )}
+
+            {submitSyncStatus === 'syncing' && (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-950/80 border border-cyan-500/40 text-xs text-cyan-200 font-semibold">
+                <Loader2 className="w-3.5 h-3.5 text-cyan-400 animate-spin" />
+                <span>Đang gửi kết quả về máy giáo viên...</span>
+              </div>
+            )}
+
+            {submitSyncStatus === 'synced' && (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-400/50 text-xs text-emerald-200 font-bold">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Đã gửi kết quả tức thì về máy giáo viên & Google Sheet</span>
+              </div>
+            )}
+
+            {submitSyncStatus === 'queued' && (
+              <button
+                type="button"
+                onClick={onRetrySubmitSync}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-950/80 hover:bg-amber-900/70 border border-amber-400/50 text-xs text-amber-200 font-bold transition-colors"
+              >
+                <RefreshCw className="w-3.5 h-3.5 text-amber-300" />
+                <span>Đã lưu tạm (chờ mạng) · Bấm gửi lại ngay</span>
               </button>
             )}
           </div>

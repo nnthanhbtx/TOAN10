@@ -34,12 +34,15 @@ import {
 import { PWAInstallModal } from './components/PWAInstallModal';
 import { GoogleSheetSyncModal } from './components/GoogleSheetSyncModal';
 import {
+  DEFAULT_GOOGLE_SHEET_WEBAPP_URL,
   getSavedGoogleSheetUrl,
   saveGoogleSheetUrl,
   getSavedAutoSyncSheet,
   saveAutoSyncSheet,
   fetchServerSheetConfig,
   sendEntryToGoogleSheet,
+  fetchExamResultsFromGoogleDrive,
+  flushPendingSheetSubmissions,
   pushResultToServer,
   fetchResultsFromServer,
   deleteResultOnServer,
@@ -87,6 +90,8 @@ import {
   ArrowUp,
   ChevronUp,
   ChevronDown,
+  BellRing,
+  BarChart3,
 } from 'lucide-react';
 
 const LEADERBOARD_STORAGE_KEY = 'math10_leaderboard_v3_empty';
@@ -335,6 +340,18 @@ export default function App() {
   const [isGoogleSheetModalOpen, setIsGoogleSheetModalOpen] = useState(false);
   const [googleSheetUrl, setGoogleSheetUrl] = useState<string>(() => getSavedGoogleSheetUrl());
   const [autoSyncSheet, setAutoSyncSheet] = useState<boolean>(() => getSavedAutoSyncSheet());
+  const [submitSyncStatus, setSubmitSyncStatus] = useState<
+    'idle' | 'syncing' | 'synced' | 'queued'
+  >('idle');
+  const [lastSyncedAt, setLastSyncedAt] = useState<string>('');
+  const [incomingToast, setIncomingToast] = useState<{
+    entry: LeaderboardEntry;
+    extraCount: number;
+  } | null>(null);
+  const lastSubmittedEntryRef = useRef<LeaderboardEntry | null>(null);
+  const hasCompletedInitialSyncRef = useRef<boolean>(false);
+  const isLiveSyncRunningRef = useRef<boolean>(false);
+  const toastTimeoutRef = useRef<number | null>(null);
   const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
   const [isPWAInfoOpen, setIsPWAInfoOpen] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
@@ -793,6 +810,7 @@ export default function App() {
     examStartTimeRef.current = null;
     timerElapsedSecondsRef.current = 0;
     setSubmittedDurationSeconds(0);
+    setSubmitSyncStatus('idle');
     setExamSessionKey((prev) => prev + 1);
     safeStorageRemove(ACTIVE_PROGRESS_STORAGE_KEY);
   };
@@ -1050,17 +1068,31 @@ export default function App() {
       ...prev.map((item) => ({ ...item, isCurrentUser: false })),
     ]);
 
-    // 1. Tự động gửi kết quả bài làm của học sinh về máy chủ App VÀ tự động cập nhật lên Google Sheet từ máy chủ
-    pushResultToServer(newEntry, googleSheetUrl)
-      .then((serverRes) => {
-        // Chỉ gọi dự phòng từ trình duyệt nếu máy chủ chưa đẩy lên Google Sheet
-        if (!serverRes.sheetSynced && googleSheetUrl.trim() && autoSyncSheet) {
-          return sendEntryToGoogleSheet(googleSheetUrl, newEntry);
+    lastSubmittedEntryRef.current = newEntry;
+    setSubmitSyncStatus('syncing');
+
+    const targetSheetUrl = (googleSheetUrl || DEFAULT_GOOGLE_SHEET_WEBAPP_URL).trim();
+
+    // 1. Gửi tức thì về máy chủ (nếu chạy có server.ts) VÀ trực tiếp lên Google Sheet trên Vercel để máy giáo viên nhận ngay lập tức
+    pushResultToServer(newEntry, targetSheetUrl)
+      .then(async (serverRes) => {
+        if (serverRes.sheetSynced) {
+          setSubmitSyncStatus('synced');
+          return;
+        }
+        if (targetSheetUrl && autoSyncSheet) {
+          const sheetRes = await sendEntryToGoogleSheet(targetSheetUrl, newEntry);
+          setSubmitSyncStatus(sheetRes.ok ? 'synced' : 'queued');
+        } else {
+          setSubmitSyncStatus(serverRes.ok ? 'synced' : 'idle');
         }
       })
-      .catch(() => {
-        if (googleSheetUrl.trim() && autoSyncSheet) {
-          sendEntryToGoogleSheet(googleSheetUrl, newEntry).catch(() => {});
+      .catch(async () => {
+        if (targetSheetUrl && autoSyncSheet) {
+          const sheetRes = await sendEntryToGoogleSheet(targetSheetUrl, newEntry);
+          setSubmitSyncStatus(sheetRes.ok ? 'synced' : 'queued');
+        } else {
+          setSubmitSyncStatus('queued');
         }
       });
 
@@ -1076,6 +1108,15 @@ export default function App() {
       resultReportRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, 100);
   };
+
+  const handleRetrySubmitSync = useCallback(async () => {
+    const targetSheetUrl = (googleSheetUrl || DEFAULT_GOOGLE_SHEET_WEBAPP_URL).trim();
+    const entry = lastSubmittedEntryRef.current;
+    if (!entry || !targetSheetUrl) return;
+    setSubmitSyncStatus('syncing');
+    const res = await sendEntryToGoogleSheet(targetSheetUrl, entry);
+    setSubmitSyncStatus(res.ok ? 'synced' : 'queued');
+  }, [googleSheetUrl]);
 
   // Reset exam
   const handleResetExam = () => {
@@ -1129,16 +1170,71 @@ export default function App() {
     saveAutoSyncSheet(enabled);
   };
 
-  const handleMergeEntriesFromSheet = useCallback((sheetEntries: LeaderboardEntry[]) => {
-    setLeaderboardEntries((prev) => {
-      const existingIds = new Set(prev.map((item) => item.id));
-      const newOnes = sheetEntries.filter((item) => item && item.id && !existingIds.has(item.id));
-      if (newOnes.length === 0) return prev;
-      return [...newOnes, ...prev];
-    });
-  }, []);
+  const handleMergeEntriesFromSheet = useCallback(
+    (sheetEntries: LeaderboardEntry[], notifyOnNew = false) => {
+      let newlyArrived: LeaderboardEntry[] = [];
+      setLeaderboardEntries((prev) => {
+        const existingMap = new Map<string, LeaderboardEntry>();
+        prev.forEach((item) => existingMap.set(item.id, item));
 
-  // Tự động nhận Link giao đề cho học sinh (?exam=...&sheet=...) và đồng bộ cấu hình Google Sheet + kết quả bài làm của học sinh về App trên máy giáo viên
+        const newOnes: LeaderboardEntry[] = [];
+        let updatedAny = false;
+
+        sheetEntries.forEach((item) => {
+          if (!item || !item.id) return;
+          const prevItem = existingMap.get(item.id);
+          if (!prevItem) {
+            newOnes.push(item);
+            existingMap.set(item.id, item);
+          } else if (
+            prevItem.examTitle !== item.examTitle ||
+            prevItem.examId !== item.examId ||
+            (item.violationCount || 0) > (prevItem.violationCount || 0)
+          ) {
+            existingMap.set(item.id, {
+              ...prevItem,
+              examId: item.examId,
+              examTitle: item.examTitle,
+              violationCount: Math.max(prevItem.violationCount || 0, item.violationCount || 0),
+              violationDetails:
+                (item.violationCount || 0) >= (prevItem.violationCount || 0) && item.violationDetails
+                  ? item.violationDetails
+                  : prevItem.violationDetails,
+            });
+            updatedAny = true;
+          }
+        });
+
+        newlyArrived = newOnes;
+        if (newOnes.length === 0 && !updatedAny) return prev;
+
+        const mergedPrev = prev.map((p) => existingMap.get(p.id) || p);
+        return [...newOnes, ...mergedPrev];
+      });
+
+      if (notifyOnNew && hasCompletedInitialSyncRef.current && newlyArrived.length > 0) {
+        const externalEntries = newlyArrived.filter(
+          (e) => e.id !== lastSubmittedEntryRef.current?.id
+        );
+        if (externalEntries.length > 0) {
+          setIncomingToast({
+            entry: externalEntries[0],
+            extraCount: externalEntries.length - 1,
+          });
+          if (toastTimeoutRef.current !== null) {
+            window.clearTimeout(toastTimeoutRef.current);
+          }
+          toastTimeoutRef.current = window.setTimeout(() => {
+            setIncomingToast(null);
+            toastTimeoutRef.current = null;
+          }, 9000);
+        }
+      }
+    },
+    []
+  );
+
+  // Tự động nhận Link giao đề cho học sinh (?exam=...&sheet=...) và khởi tạo cấu hình Google Sheet
   useEffect(() => {
     let urlSheetParam = '';
     try {
@@ -1161,7 +1257,6 @@ export default function App() {
       // ignore URL parse error
     }
 
-    // Đồng bộ cấu hình Google Sheet Web App giữa máy giáo viên và máy chủ để mọi thiết bị học sinh đều tự động đẩy điểm về đúng Google Sheet
     const localSavedUrl = urlSheetParam || getSavedGoogleSheetUrl();
     if (localSavedUrl && localSavedUrl.startsWith('https://script.google.com/')) {
       saveGoogleSheetUrl(localSavedUrl);
@@ -1181,7 +1276,6 @@ export default function App() {
         .catch(() => {});
     }
 
-    // Đồng bộ đề tự tạo từ máy giáo viên sang máy học sinh
     fetchCustomExamsFromServer()
       .then((serverExams) => {
         if (serverExams.length > 0) {
@@ -1193,23 +1287,81 @@ export default function App() {
         }
       })
       .catch(() => {});
+  }, []);
 
-    // Đồng bộ trực tiếp toàn bộ kết quả học sinh nộp từ các thiết bị khác về App trên máy giáo viên
-    const syncResults = () => {
-      if (!navigator.onLine) return;
-      fetchResultsFromServer()
-        .then((serverEntries) => {
-          if (serverEntries.length > 0) {
-            handleMergeEntriesFromSheet(serverEntries);
-          }
-        })
-        .catch(() => {});
+  // Đồng bộ kết quả học sinh THỜI GIAN THỰC từ Google Sheet & máy chủ về máy giáo viên (mỗi 5 giây + ngay khi quay lại tab)
+  const syncLiveResultsNow = useCallback(
+    async (notifyOnNew = true) => {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+      if (isLiveSyncRunningRef.current) return;
+      isLiveSyncRunningRef.current = true;
+      try {
+        const effectiveUrl = (googleSheetUrl || DEFAULT_GOOGLE_SHEET_WEBAPP_URL).trim();
+
+        // Gửi bù các bài làm lưu tạm khi mất mạng (nếu có)
+        await flushPendingSheetSubmissions(effectiveUrl);
+
+        const [serverEntries, driveRes] = await Promise.all([
+          fetchResultsFromServer(),
+          effectiveUrl ? fetchExamResultsFromGoogleDrive(effectiveUrl) : Promise.resolve(null),
+        ]);
+
+        const combined: LeaderboardEntry[] = [];
+        if (driveRes && driveRes.ok && Array.isArray(driveRes.entries)) {
+          combined.push(...driveRes.entries);
+        }
+        if (serverEntries.length > 0) {
+          combined.push(...serverEntries);
+        }
+
+        if (combined.length > 0) {
+          handleMergeEntriesFromSheet(combined, notifyOnNew);
+        }
+
+        hasCompletedInitialSyncRef.current = true;
+        setLastSyncedAt(
+          new Date().toLocaleTimeString('vi-VN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false,
+          })
+        );
+      } catch {
+        // ignore transient network error
+      } finally {
+        isLiveSyncRunningRef.current = false;
+      }
+    },
+    [googleSheetUrl, handleMergeEntriesFromSheet]
+  );
+
+  useEffect(() => {
+    void syncLiveResultsNow(false);
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void syncLiveResultsNow(true);
+      }
+    }, 5000);
+
+    const handleVisibilityOrOnline = () => {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
+        void syncLiveResultsNow(true);
+      }
     };
 
-    syncResults();
-    const timer = window.setInterval(syncResults, 8000);
-    return () => window.clearInterval(timer);
-  }, [handleMergeEntriesFromSheet]);
+    window.addEventListener('online', handleVisibilityOrOnline);
+    window.addEventListener('focus', handleVisibilityOrOnline);
+    document.addEventListener('visibilitychange', handleVisibilityOrOnline);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('online', handleVisibilityOrOnline);
+      window.removeEventListener('focus', handleVisibilityOrOnline);
+      document.removeEventListener('visibilitychange', handleVisibilityOrOnline);
+    };
+  }, [syncLiveResultsNow]);
 
   const sortedAllEntries = useMemo(() => {
     return sortLeaderboardEntries(leaderboardEntries);
@@ -1502,6 +1654,8 @@ export default function App() {
               rankPosition={currentUserRankPosition}
               totalRanked={leaderboardEntries.length}
               violations={violations}
+              submitSyncStatus={submitSyncStatus}
+              onRetrySubmitSync={handleRetrySubmitSync}
               onResetExam={handleResetExam}
               onScrollToQuestions={() => {
                 questionsContainerRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -2277,12 +2431,68 @@ export default function App() {
         }
       />
 
+      {/* Thông báo nổi tức thì khi có học sinh từ thiết bị khác vừa nộp bài */}
+      {incomingToast && (
+        <div className="fixed top-20 right-3 sm:right-5 z-50 max-w-sm w-[calc(100vw-24px)] bg-[#07152e]/95 backdrop-blur-md border-2 border-emerald-400/70 rounded-2xl p-3.5 shadow-2xl animate-fadeIn no-print">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-400 text-[#04120e] flex items-center justify-center shrink-0 shadow-md">
+              <BellRing className="w-5 h-5" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-300">
+                  Học sinh vừa nộp bài tức thì
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIncomingToast(null)}
+                  className="text-sky-400 hover:text-white p-0.5"
+                  aria-label="Đóng thông báo"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="text-sm font-extrabold text-white truncate mt-0.5">
+                {incomingToast.entry.studentName}{' '}
+                <span className="text-amber-300 font-bold">
+                  (Lớp {incomingToast.entry.className})
+                </span>
+              </div>
+              <div className="text-xs text-sky-200 mt-0.5">
+                {incomingToast.entry.examTitle} · Điểm:{' '}
+                <strong className="font-mono text-emerald-300">
+                  {incomingToast.entry.totalScore.toFixed(2)}/10đ
+                </strong>
+                {incomingToast.extraCount > 0 && (
+                  <span className="text-cyan-300">
+                    {' '}
+                    (+{incomingToast.extraCount} bài khác)
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIncomingToast(null);
+                  setIsLeaderboardOpen(true);
+                }}
+                className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-[#04120e] text-xs font-extrabold transition-colors"
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                <span>Xem Thống Kê Chi Tiết</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Leaderboard & Google Drive Statistics Modal */}
       <LeaderboardModal
         isOpen={isLeaderboardOpen}
         onClose={() => setIsLeaderboardOpen(false)}
         entries={leaderboardEntries}
         allExams={allExams}
+        allLessonPracticeExams={allLessonPracticeExams}
         selectedExamId={selectedExamId}
         defaultStudentName={studentName}
         defaultStudentClass={studentClass}
@@ -2291,7 +2501,9 @@ export default function App() {
         onResetDefault={handleResetLeaderboardDefault}
         webAppUrl={googleSheetUrl}
         onChangeWebAppUrl={handleChangeGoogleSheetUrl}
-        onMergeEntriesFromSheet={handleMergeEntriesFromSheet}
+        onMergeEntriesFromSheet={(sheetEntries) => handleMergeEntriesFromSheet(sheetEntries, false)}
+        lastSyncedAt={lastSyncedAt}
+        onSyncLiveNow={() => syncLiveResultsNow(false)}
         onOpenGoogleSheetSync={() => {
           setIsLeaderboardOpen(false);
           setIsGoogleSheetModalOpen(true);
